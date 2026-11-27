@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag is needed:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  // The notes live in Workers KV so every copy of the Worker sees the same data.
+  // Create the namespace once with: npx wrangler kv namespace create NOTES
+  // and put the printed id here. (A namespace id is not a secret.)
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "REPLACE_WITH_NOTES_NAMESPACE_ID"
+    }
+  ]
+}
