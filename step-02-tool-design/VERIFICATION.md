@@ -119,4 +119,8 @@ delete_note id=n_f15df764f41b, then get_note again:
   2. "Show me only my call notes." → "Listed Stockroom Step 02 account notes" (list_notes) showing that one note (`claude-2.png`).
   3. "Delete the Karachi Foods note." → "Used Stockroom Step 02", reply says the note was deleted permanently (`claude-3.png`).
 - Claude (assistant) then called the live tools through the same connector: `list_notes` returned "There are no notes yet. Use create_note to add one." (so the delete really removed it from KV), and `get_note` with `n_000000000000` returned the recoverable error "No note with ID n_000000000000. Call list_notes to see the IDs that exist."
-- ChatGPT: not tested yet.
+- ChatGPT (Plus, web): custom MCP server "Stockroom Step 02" added at chatgpt.com/plugins with No authentication. In one chat started with "Try in chat":
+  1. "@Stockroom Step 02 Save a note: called Ali at Karachi Foods, he wants a price list on Friday." → tool step "Recording Karachi Foods price list request", reply "Saved".
+  2. "Show me only my call notes." → tool step "Used Stockroom Step 02", listing the one call note.
+  3. "Delete the Karachi Foods note." → tool step "Deleting a specific account note", reply "Deleted the Karachi Foods note." (`chatgpt.png`, all three steps expanded)
+- Afterwards Claude (assistant) called the live `list_notes`: "There are no notes yet", so ChatGPT's delete really removed the note from KV.

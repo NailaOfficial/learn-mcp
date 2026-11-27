@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-02.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-27): deployed with the NOTES KV namespace bound; works in claude.ai (`claude.png`, `claude-2.png`, `claude-3.png`). ChatGPT still to test. Not tagged.
+> Status (2026-11-27): deployed with the NOTES KV namespace bound; works in claude.ai (`claude.png`, `claude-2.png`, `claude-3.png`) and ChatGPT (`chatgpt.png`). Tagged `step-02-done` (pushed by me).
 
 ## What changed from step 01
 
