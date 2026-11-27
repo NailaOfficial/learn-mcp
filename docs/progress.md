@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-27 (step 03 built), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -16,6 +16,10 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 - Step 01: deployed at https://learn-mcp-step-01.naila-mcp.workers.dev/mcp, works in claude.ai and ChatGPT, screenshots committed. Tagged `step-01-done` (commit c84c929). Evidence: `step-01-hello-world/VERIFICATION.md`.
 
 - Step 02: deployed at https://learn-mcp-step-02.naila-mcp.workers.dev/mcp (KV NOTES), works in claude.ai and ChatGPT, screenshots committed, tagged `step-02-done` (df667fe).
+
+## In progress
+
+- Step 03 (Resources and Prompts): code in `step-03-resources-and-prompts/` pushed to `main`. `note://{id}` resource template, `summarize_notes` prompt (optional `tag`), completions, list-changed notifications. Reuses the step 02 NOTES namespace. Typecheck clean, 25 tests pass, Inspector and curl checks recorded in `VERIFICATION.md`. Not deployed yet.
 
 ## Pending
 
@@ -37,4 +41,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Start step 03 (Resources and Prompts): read its README in full, copy step 02 into `step-03-resources-and-prompts/` (reuse the NOTES namespace or create a new one), build, test, then Naila deploys.
+Naila: `cd C:\Users\nc\learn-mcp`, `git pull`, then `cd step-03-resources-and-prompts`, `npm install`, `npm run deploy`. Add https://learn-mcp-step-03.naila-mcp.workers.dev/mcp as a connector in claude.ai and ChatGPT, attach a note as a resource and run "Summarize this week's notes" (or use the MCP Inspector where a client hides them), send screenshots. Claude then records the results, crops and blurs the screenshots, and Naila pushes the tag `step-03-done`.
