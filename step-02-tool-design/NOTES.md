@@ -47,7 +47,7 @@ npm run dev         # http://localhost:8787/mcp
 npx wrangler kv namespace create NOTES
 ```
 
-Copy the printed `id` into `wrangler.jsonc` in place of `REPLACE_WITH_NOTES_NAMESPACE_ID` (the id is not a secret), then:
+Copy the printed `id` into `wrangler.jsonc` (the id is not a secret; mine is already there), then:
 
 ```bash
 npm run deploy
