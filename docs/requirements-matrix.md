@@ -11,7 +11,7 @@ Owner: Naila Ameer (`NailaOfficial`). This file is mine, not the bootcamp's. It 
 
 | Rule | Source | Status | Notes |
 | --- | --- | --- | --- |
-| Work in my own fork `NailaOfficial/learn-mcp`, never a PR to panaversity | README "Set up", SUBMITTING §1 | blocked | Fork not created yet: Claude's GitHub access cannot create forks; Naila must click **Fork** |
+| Work in my own fork `NailaOfficial/learn-mcp`, never a PR to panaversity | README "Set up", SUBMITTING §1 | verified | Fork created 2026-11-27; API shows `fork: true`, parent `panaversity/learn-mcp`, owner `NailaOfficial` |
 | Code for each step in its own folder, starting from a copy of the previous step | AGENTS "Step folders" | in progress | Step 01 written |
 | Don't edit bootcamp files (README.md, AGENTS.md, SUBMITTING.md, `.claude/skills/`, step READMEs); notes go in each step's `NOTES.md` | README, SUBMITTING §3 | in progress | Followed so far |
 | Each step deployed as its own Worker `learn-mcp-step-NN` to my own Cloudflare account | SUBMITTING §5 | blocked | Needs Naila's Cloudflare login |

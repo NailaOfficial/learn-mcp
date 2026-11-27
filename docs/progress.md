@@ -8,8 +8,8 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 
 ## Git state
 
-- Fork `NailaOfficial/learn-mcp`: **does not exist yet** (checked 2026-11-27 via the connected GitHub account `NailaOfficial`, id 187413879). Claude cannot create forks through its GitHub access, so Naila clicks **Fork**.
-- Work so far lives in a cloud workspace clone of upstream, uncommitted. Once the fork exists it is pushed there.
+- Fork `NailaOfficial/learn-mcp` created by Naila on 2026-11-27 and verified: owner `NailaOfficial` (id 187413879), `fork: true`, parent `panaversity/learn-mcp`, public, default branch `main`.
+- `origin` = the fork, `upstream` = `panaversity/learn-mcp`. Step 01 code and these docs are pushed to `main`. No tags yet.
 
 ## Done and verified
 
@@ -19,7 +19,6 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 
 | Item | Who | Why |
 | --- | --- | --- |
-| Create the fork | Naila | Claude's GitHub access can't fork |
 | Step 00 answers in `step-00-readiness-check/NOTES.md`; commit, tag `step-00-done`, push | Naila | It is her self-test |
 | `npx wrangler login`, then `npm run deploy` in `step-01-hello-world` | Naila | Needs her Cloudflare account in a browser |
 | Connect `/mcp` in Claude and ChatGPT; save `claude.png`, `chatgpt.png` | Naila | Her accounts |
@@ -39,4 +38,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Push this work to `NailaOfficial/learn-mcp` as soon as the fork exists, then deploy step 01 from Naila's computer.
+Naila clones the fork on her computer, runs `npx wrangler login` and `npm run deploy` in `step-01-hello-world`, and sends the printed URL.
