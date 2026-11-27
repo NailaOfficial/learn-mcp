@@ -83,3 +83,13 @@ Custom connector "Stockroom Step 03" (Connected, No sign-in required; read-only 
 4. **Resource proof with the MCP Inspector CLI** against the live server (`inspector-resources.png`): `resources/list` → `note://n_74430d0fd6ee`, title `STEP03-TEST Karachi Foods`, description `call note, created 2026-11-27T13:13:35.431Z`, `text/plain`; `resources/read note://n_74430d0fd6ee` → `Title: STEP03-TEST Karachi Foods\nCategory: call\nCreated: 2026-11-27T13:13:35.431Z\nNote ID: n_74430d0fd6ee\n\nCalled Ali, he wants a price list on Friday.`
 
 The test note `STEP03-TEST Karachi Foods` (`n_74430d0fd6ee`) was left in KV on purpose; no other notes were touched.
+
+## ChatGPT (2026-11-27, about 18:58 to 19:09 PKT)
+
+Plus, web, GPT-6.1 Sol (Light). Custom MCP server added at chatgpt.com/plugins > Add > Add custom MCP server: Name `Stockroom Step 03`, Server URL `https://learn-mcp-step-03.naila-mcp.workers.dev/mcp`, Authentication "No authentication", then "Create as a plugin" and "Connect Stockroom Step 03". Only Stockroom Step 03 was mentioned in each message.
+
+1. **Tool.** "@Stockroom Step 03 Save a note titled "STEP03-TEST ChatGPT Lahore Traders": met Bilal, he wants 50 cartons next week. Category: meeting." → "Worked for 11s", step "Creating Sales Account Meeting Note", reply "Saved "STEP03-TEST ChatGPT Lahore Traders" under meeting." (`chatgpt-2.png`). This ChatGPT version shows the step name but does not open it to show arguments, so Claude (assistant) checked the server itself through its own Step 03 connector, read-only: `list_notes` → `n_74430d0fd6ee [call] STEP03-TEST Karachi Foods`, `n_a404a0b14704 [meeting] STEP03-TEST ChatGPT Lahore Traders`; `get_note n_a404a0b14704` → created `2026-11-27T14:01:38.784Z`, text "met Bilal, he wants 50 cartons next week."
+2. **Prompts and resources.** Typing `/` lists only ChatGPT's own commands (Dictate, Feedback, Model, Move to project, Read aloud, Side, Study) (`chatgpt-4.png`). The `+` menu lists Stockroom Step 03 only as a plugin to mention ("Stockroom Step 03"), with no prompt and no notes to attach; choosing it just inserts the plugin mention (`chatgpt-3.png`). So, on this date, ChatGPT shows neither MCP prompts nor MCP resources from a custom server.
+3. **Same task through tools.** "@Stockroom Step 03 Summarize my call and meeting notes from the last 7 days. Don't change any notes." → "Worked for 10s", "Used Stockroom Step 03", reply "Found 2 notes from the last 7 days, both saved on 27 November: Call, Karachi Foods: Ali wants a price list on Friday. Meeting, Lahore Traders: Bilal wants 50 cartons next week. No notes were changed." (`chatgpt.png`).
+
+Both test notes (`n_74430d0fd6ee`, `n_a404a0b14704`) were left in KV; no other notes existed or were touched.

@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-03.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-27): deployed and live (version 7a4b675f), protocol checked with the MCP Inspector. Tested in claude.ai (prompt works, template resources not shown by the host, resources proven with the Inspector). ChatGPT test and the tag `step-03-done` still to do.
+> Status (2026-11-27): deployed and live (version 7a4b675f), protocol checked with the MCP Inspector. Verified: tested in claude.ai (tools and the prompt work; template resources not shown by the host) and ChatGPT (tools work; prompts and resources not shown by the host); resources proven on the live server with the MCP Inspector. Tag `step-03-done` pushed by me.
 
 ## What changed from step 02
 
@@ -106,4 +106,9 @@ Choose transport "Streamable HTTP", URL `https://learn-mcp-step-03.naila-mcp.wor
 - **Prompts: yes.** `+` > Plugins > Stockroom Step 03 `>` lists "Summarize this week's notes". Picking it asks for the optional Tag, then attaches the generated message to the chat; Claude then runs `list_notes` (with the category) and `get_note` as the message says (`claude-3.png`, `claude-2.png`).
 - **Resources: not shown.** The same submenu never lists the `note://` resources, even in a new chat after a note exists (`claude-4.png`). The server does publish them: the live MCP Inspector check lists and reads `note://n_74430d0fd6ee` (`inspector-resources.png`). So a rep can't attach a note from Claude's menu yet; the model still reaches the same data through `get_note`.
 
-**ChatGPT:** add the step 03 URL as a custom MCP server. Record here whether ChatGPT shows resources and prompts; if it doesn't, the Inspector screenshot is the evidence.
+**ChatGPT (tested 2026-11-27):** chatgpt.com/plugins > Add > Add custom MCP server, Authentication "No authentication", then "Try in chat". What ChatGPT shows today:
+
+- **Tools: yes.** `create_note` and `list_notes`/`get_note` work when the message mentions @Stockroom Step 03 (`chatgpt-2.png`, `chatgpt.png`).
+- **Prompts: not shown.** `/` lists only ChatGPT's own commands (`chatgpt-4.png`).
+- **Resources: not shown.** The `+` menu offers Stockroom Step 03 only as a plugin to mention, with no notes to attach (`chatgpt-3.png`).
+- So in ChatGPT the manager's weekly summary is asked in plain words and the model uses the tools. This is the cross-client gap that skills over MCP (step 10) are meant to close; the Inspector screenshots prove the server side.
