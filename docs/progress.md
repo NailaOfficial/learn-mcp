@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-27 (step 03 built), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-27 (step 03 tagged), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -17,9 +17,7 @@ Last updated: 2026-11-27 (step 03 built), by Claude in a cloud session for Naila
 
 - Step 02: deployed at https://learn-mcp-step-02.naila-mcp.workers.dev/mcp (KV NOTES), works in claude.ai and ChatGPT, screenshots committed, tagged `step-02-done` (df667fe).
 
-## In progress
-
-- Step 03 (Resources and Prompts): code in `step-03-resources-and-prompts/` pushed to `main`. `note://{id}` resource template, `summarize_notes` prompt (optional `tag`), completions, list-changed notifications. Reuses the step 02 NOTES namespace. Typecheck clean, 27 tests pass (resources/list paginated). Deployed by Naila (version 7a4b675f), live health check ok, live Inspector shows the template and the prompt. Tested in claude.ai and ChatGPT (results in VERIFICATION.md); screenshots committed. Waiting only for the tag.
+- Step 03: deployed at https://learn-mcp-step-03.naila-mcp.workers.dev/mcp (same NOTES namespace, version 7a4b675f). `note://{id}` resources (paginated `resources/list`) and the `summarize_notes` prompt. claude.ai runs the prompt and the tools but does not show template resources; ChatGPT runs the tools but shows neither prompts nor resources; resources proven live with the MCP Inspector. Tagged `step-03-done` (028fc56, confirmed with git ls-remote).
 
 ## Pending
 
@@ -41,4 +39,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Naila pushes the tag `step-03-done` on the latest `main` commit from her PC (see chat), then Claude confirms it with `git ls-remote`, updates docs/submission-prep.md to step 3, and step 04 (auth, first defence video) starts.
+Start step 04 (Adding Authorization with Better Auth and D1): read its README in full, copy step 03 into `step-04-auth/`, plan, build, test, then Naila deploys. Step 04 ends a milestone, so Naila records her first project defence video.
