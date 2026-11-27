@@ -1,5 +1,7 @@
 # Step 03 local verification log
 
+> Update 2026-11-27 (later): `resources/list` became paginated (see NOTES.md, Known limits). Test count is now 27. The Inspector output below was recorded before that change, with one note, so it looks the same.
+
 Recorded by Claude in a cloud workspace on 2026-11-27 (about 12:05Z). Local only (`wrangler dev` with local KV): NOT the deployed server.
 
 ## npm run typecheck
@@ -12,10 +14,10 @@ exit 0 (wrangler types && tsc: no errors)
 
 ```
  Test Files  1 passed (1)
-      Tests  25 passed (25)
+      Tests  27 passed (27)
 ```
 
-The 11 step 02 tool tests still pass, plus 14 new ones: the `note://{id}` template is published; `resources/list` shows a saved note; `resources/read` returns its text; a deleted note leaves the list and can't be read; malformed IDs are refused; note IDs and the prompt's tag are completed; `summarize_notes` is listed with one optional `tag`, points the model at `list_notes`, `get_note` and `note://`, filters by tag, refuses an unknown tag; a listen stream gets `resources/list_changed` on create and delete and `resources/updated` for a watched note; a write still succeeds with no listener.
+The 11 step 02 tool tests still pass, plus 16 new ones: the `note://{id}` template is published; `resources/list` shows a saved note; `resources/list` pages through 60+ notes 50 at a time with `nextCursor` and matches `list_notes` exactly; an empty or oversized cursor is refused with -32602; `resources/read` returns its text; a deleted note leaves the list and can't be read; malformed IDs are refused; note IDs and the prompt's tag are completed; `summarize_notes` is listed with one optional `tag`, points the model at `list_notes`, `get_note` and `note://`, filters by tag, refuses an unknown tag; a listen stream gets `resources/list_changed` on create and delete and `resources/updated` for a watched note; a write still succeeds with no listener.
 
 ## MCP Inspector CLI against http://localhost:8789/mcp
 

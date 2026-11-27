@@ -19,7 +19,7 @@ Last updated: 2026-11-27 (step 03 built), by Claude in a cloud session for Naila
 
 ## In progress
 
-- Step 03 (Resources and Prompts): code in `step-03-resources-and-prompts/` pushed to `main`. `note://{id}` resource template, `summarize_notes` prompt (optional `tag`), completions, list-changed notifications. Reuses the step 02 NOTES namespace. Typecheck clean, 25 tests pass, Inspector and curl checks recorded in `VERIFICATION.md`. Not deployed yet.
+- Step 03 (Resources and Prompts): code in `step-03-resources-and-prompts/` pushed to `main`. `note://{id}` resource template, `summarize_notes` prompt (optional `tag`), completions, list-changed notifications. Reuses the step 02 NOTES namespace. Typecheck clean, 27 tests pass (resources/list paginated), Inspector and curl checks recorded in `VERIFICATION.md`. Not deployed yet.
 
 ## Pending
 

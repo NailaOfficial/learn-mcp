@@ -10,7 +10,7 @@ The four notes tools stay exactly as they were. Two new things use the same note
 
 | Feature | Kind | What it does |
 | --- | --- | --- |
-| `note://{id}` | Resource template | Each note is a resource. `resources/list` shows one entry per note (title, category, time), `resources/read` returns the note's title, category, time and full text as `text/plain`. |
+| `note://{id}` | Resource template | Each note is a resource. `resources/list` shows one entry per note (title, category, time), 50 per page with a `nextCursor` to the next page, `resources/read` returns the note's title, category, time and full text as `text/plain`. |
 | `summarize_notes` | Prompt | Optional `tag` argument (`call`, `meeting`, `follow_up`, `other`). Builds one user message asking for a manager-ready summary of the last 7 days, telling the model to use `list_notes`, `get_note` and any attached `note://` resources, to treat note text as data, and not to change any notes. |
 | Completions | Helper | `completion/complete` suggests note IDs for `note://{id}` and the four categories for the prompt's `tag`. |
 | List-changed notifications | Helper | `create_note` and `delete_note` publish `notifications/resources/list_changed`; `delete_note` also publishes `notifications/resources/updated` for that note's URI. |
@@ -67,7 +67,7 @@ Suggestions: nothing needs to move in this step. Later: (1) turn the weekly summ
 
 ## Known limits
 
-- `resources/list` shows at most 100 notes. The SDK's template `list` callback cannot return a `nextCursor`, so there is no second page; `list_notes` (with its cursor) is the way to see every note.
+- `resources/list` paging: in the installed SDK (`@modelcontextprotocol/server` 2.4.0), `McpServer` builds `resources/list` from each template's `list` callback but ignores the request's `cursor` and drops any `nextCursor`, so it can only return one page. A first version capped the list at 100 notes, which would break "each note is a resource" once there are more notes. So `src/resources.ts` now replaces the `resources/list` handler on the low-level server (`server.server.setRequestHandler`, which overwrites in 2.4.0) with a paginated one: 50 notes per page plus `nextCursor`, as the MCP spec's pagination allows. A test creates 60 extra notes, follows `nextCursor` to the end and checks the set equals what `list_notes` sees, with no repeats. If a later SDK version honours cursors in template list callbacks, this override can go.
 - The prompt's "last 7 days" filter is done by the model from each note's `createdAt`, because `list_notes` has no date filter. Good enough for a demo; from step 5 the business data lives in Postgres, where a date filter is one line of SQL.
 - No sign-in yet: anyone with the URL can read the notes and their resources (same as step 02). Step 4 adds sign-in.
 
@@ -77,7 +77,7 @@ Suggestions: nothing needs to move in this step. Later: (1) turn the weekly summ
 cd step-03-resources-and-prompts
 npm install
 npm run typecheck
-npm test            # 25 tests in the Workers runtime, with a local KV
+npm test            # 27 tests in the Workers runtime, with a local KV
 npm run dev         # http://localhost:8787/mcp
 ```
 

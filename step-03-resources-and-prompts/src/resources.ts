@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { McpServer, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
+import { McpServer, ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
 import { NOTE_ID, listNotes, readNote, type Note } from "./notes";
 
 /**
@@ -16,10 +16,9 @@ export function noteUri(id: string): string {
   return `note://${id}`;
 }
 
-// resources/list shows one page. The SDK's template list callback has no way to
-// hand back a cursor, so we show the newest-looking first page and say so in
-// NOTES.md. The full list is always available through the list_notes tool.
-export const RESOURCE_LIST_LIMIT = 100;
+// resources/list is paginated: each page holds up to this many notes, and a
+// nextCursor leads to the next page, so every note is listed.
+export const RESOURCE_PAGE_SIZE = 50;
 
 /** The text a host attaches to the chat when someone picks a note. */
 export function noteAsText(note: Note): string {
@@ -37,23 +36,13 @@ export function registerNoteResources(server: McpServer): void {
   server.registerResource(
     "note",
     new ResourceTemplate(NOTE_URI_TEMPLATE, {
-      // resources/list: one entry per saved note, so a client can show a picker.
-      list: async () => {
-        const { notes } = await listNotes(env.NOTES, { limit: RESOURCE_LIST_LIMIT });
-        return {
-          resources: notes.map((n) => ({
-            uri: noteUri(n.id),
-            name: n.id,
-            title: n.title,
-            description: `${n.category} note, created ${n.createdAt}`,
-            mimeType: "text/plain",
-          })),
-        };
-      },
+      // Listing is done by our own paginated resources/list handler below, so
+      // the template's own list callback is not used.
+      list: undefined,
       // completion/complete: lets a client suggest note IDs as the person types.
       complete: {
         id: async (value) => {
-          const { notes } = await listNotes(env.NOTES, { limit: RESOURCE_LIST_LIMIT });
+          const { notes } = await listNotes(env.NOTES, { limit: RESOURCE_PAGE_SIZE });
           return notes.map((n) => n.id).filter((id) => id.startsWith(value)).slice(0, 20);
         },
       },
@@ -78,4 +67,33 @@ export function registerNoteResources(server: McpServer): void {
       };
     },
   );
+
+  // Why our own handler: in SDK 2.4.0, McpServer builds resources/list from each
+  // template's list callback but ignores the request's cursor and drops any
+  // nextCursor, so it can only ever return one page. Replacing the handler on
+  // the low-level server (allowed: setRequestHandler overwrites) gives real
+  // paging, so "each note is a resource" holds however many notes there are.
+  server.server.setRequestHandler("resources/list", async (request) => {
+    const cursor = request.params?.cursor;
+    if (cursor !== undefined && (cursor.length === 0 || cursor.length > 1024)) {
+      throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Invalid cursor: pass back the nextCursor from the previous resources/list.");
+    }
+    let page;
+    try {
+      page = await listNotes(env.NOTES, { limit: RESOURCE_PAGE_SIZE, ...(cursor ? { cursor } : {}) });
+    } catch {
+      // KV rejects a cursor it did not issue.
+      throw new ProtocolError(ProtocolErrorCode.InvalidParams, "Invalid cursor: pass back the nextCursor from the previous resources/list.");
+    }
+    return {
+      resources: page.notes.map((n) => ({
+        uri: noteUri(n.id),
+        name: n.id,
+        title: n.title,
+        description: `${n.category} note, created ${n.createdAt}`,
+        mimeType: "text/plain",
+      })),
+      ...(page.nextCursor ? { nextCursor: page.nextCursor } : {}),
+    };
+  });
 }

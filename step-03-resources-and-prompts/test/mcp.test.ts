@@ -14,6 +14,7 @@ type Tool = { name: string; annotations?: Record<string, boolean> };
 type Result = {
   tools?: Tool[];
   resources?: { uri: string; name: string; title?: string; mimeType?: string }[];
+  nextCursor?: string;
   resourceTemplates?: { uriTemplate: string; name: string }[];
   contents?: { uri: string; mimeType?: string; text?: string }[];
   prompts?: { name: string; arguments?: { name: string; required?: boolean }[] }[];
@@ -170,6 +171,22 @@ describe("errors and validation", () => {
 describe("notes as resources (note://{id})", () => {
   const read = (uri: string) => rpc("resources/read", { uri }, uri);
 
+  // Follows nextCursor until the last page; returns every resource and the page sizes.
+  async function allResources() {
+    const all: NonNullable<Result["resources"]> = [];
+    const sizes: number[] = [];
+    let cursor: string | undefined;
+    for (let guard = 0; guard < 100; guard++) {
+      const res = await rpc("resources/list", cursor ? { cursor } : {});
+      const page = res.result!;
+      sizes.push(page.resources!.length);
+      all.push(...page.resources!);
+      if (!page.nextCursor) return { all, sizes };
+      cursor = page.nextCursor;
+    }
+    throw new Error("too many pages");
+  }
+
   it("publishes the note://{id} resource template", async () => {
     const res = await rpc("resources/templates/list");
     expect(res.result?.resourceTemplates?.map((t) => t.uriTemplate)).toContain("note://{id}");
@@ -177,9 +194,38 @@ describe("notes as resources (note://{id})", () => {
 
   it("resources/list shows a saved note with its title", async () => {
     const created = await createNote("Faisalabad Textiles: sample order", "meeting");
-    const res = await rpc("resources/list");
-    const entry = res.result?.resources?.find((r) => r.uri === `note://${created.id}`);
+    const entry = (await allResources()).all.find((r) => r.uri === `note://${created.id}`);
     expect(entry).toMatchObject({ name: created.id, title: "Faisalabad Textiles: sample order", mimeType: "text/plain" });
+  });
+
+  it("pages through every note with nextCursor: none skipped, none repeated, pages of at most 50", async () => {
+    for (let i = 0; i < 60; i++) await createNote(`Bulk note ${i}`, "other");
+    const { all, sizes } = await allResources();
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(50);
+    const uris = all.map((r) => r.uri);
+    expect(new Set(uris).size).toBe(uris.length);
+
+    // Same set of notes as the list_notes tool sees.
+    const toolIds: string[] = [];
+    let cursor: string | undefined;
+    for (let guard = 0; guard < 100; guard++) {
+      const page = (await call("list_notes", { limit: 50, ...(cursor ? { cursor } : {}) })).result!
+        .structuredContent as { notes: { id: string }[]; nextCursor: string | null };
+      toolIds.push(...page.notes.map((n) => n.id));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    expect([...uris].sort()).toEqual(toolIds.map((id) => `note://${id}`).sort());
+    expect(uris.length).toBeGreaterThanOrEqual(60);
+  });
+
+  it("refuses an empty or oversized cursor with InvalidParams", async () => {
+    // A cursor KV did not issue is refused by real KV (caught and turned into
+    // InvalidParams); the local KV simulator accepts any string, so only the
+    // shape checks can be tested here.
+    expect((await rpc("resources/list", { cursor: "" })).error?.code).toBe(-32602);
+    expect((await rpc("resources/list", { cursor: "x".repeat(1025) })).error?.code).toBe(-32602);
   });
 
   it("resources/read returns the note's text", async () => {
@@ -195,8 +241,7 @@ describe("notes as resources (note://{id})", () => {
   it("a deleted note disappears from the list and can no longer be read", async () => {
     const created = await createNote("Short-lived", "other");
     await call("delete_note", { id: created.id });
-    const list = await rpc("resources/list");
-    expect(list.result?.resources?.some((r) => r.uri === `note://${created.id}`)).toBe(false);
+    expect((await allResources()).all.some((r) => r.uri === `note://${created.id}`)).toBe(false);
     const res = await read(`note://${created.id}`);
     expect(res.error).toBeDefined();
     expect(res.error?.message).toMatch(/not found/i);
