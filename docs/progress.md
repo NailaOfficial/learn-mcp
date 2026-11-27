@@ -13,7 +13,7 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 
 ## Done and verified
 
-- Step 01: deployed at https://learn-mcp-step-01.naila-mcp.workers.dev/mcp, works in claude.ai and ChatGPT, screenshots committed, tagged `step-01-done`. Evidence: `step-01-hello-world/VERIFICATION.md`.
+- Step 01: deployed at https://learn-mcp-step-01.naila-mcp.workers.dev/mcp, works in claude.ai and ChatGPT, screenshots committed. Tag `step-01-done` (commit c84c929) still to be pushed by Naila. Evidence: `step-01-hello-world/VERIFICATION.md`.
 
 ## Pending
 
@@ -21,6 +21,7 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 | --- | --- | --- |
 | Step 00 answers in `step-00-readiness-check/NOTES.md`; commit, tag `step-00-done`, push | Naila | It is her self-test |
 | Open the submission form and record its fields | Claude | Web access needed Naila's approval |
+| Push tag `step-01-done` on commit c84c929 | Naila | Tag pushes fail from the cloud session |
 
 ## Commands
 
