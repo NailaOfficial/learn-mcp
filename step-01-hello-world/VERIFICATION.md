@@ -54,3 +54,11 @@ tools/call get_time timezone=Asia/Karachi:
   }
 }
 ```
+
+## Deployed server (2026-11-27)
+
+- Deployed by Naila from her Windows computer with `npm run deploy` (wrangler 4.168.0). Wrangler printed `https://learn-mcp-step-01.naila-mcp.workers.dev`, version ID `72b90f9f-fd33-4f2d-8402-0e13ac4406e1`.
+- claude.ai: custom connector "Stockroom Step 01" added with No sign-in (Claude detected that the server needs none). Status Connected, read-only tools listed: `get_time`, `greet`. A chat prompt "Use the greet tool to greet Naila." called the tool and returned "Hello, Naila! Welcome to Stockroom's MCP server." (`claude.png`).
+- Claude (assistant) also called the live tools through that connector: `get_time` with `Asia/Karachi` returned "It is Friday, 27 November 2026 at 15:57:49 GMT+5 (Asia/Karachi)."; `greet` with `Stockroom` returned "Hello, Stockroom! Welcome to Stockroom's MCP server."
+- Note: opening the URL from Naila's own Wi-Fi gave `ERR_CONNECTION_RESET`, while Claude's servers reached it. Likely her network, not the server; not yet re-checked.
+- ChatGPT: not tested yet.

@@ -1,8 +1,8 @@
 # Step 01 notes: Hello World MCP server
 
-**Live `/mcp` URL:** _not deployed yet._ After `npm run deploy`, replace this line with the real URL, for example `https://learn-mcp-step-01.<your-subdomain>.workers.dev/mcp`.
+**Live `/mcp` URL:** https://learn-mcp-step-01.naila-mcp.workers.dev/mcp
 
-> Status: code written and verified **locally** (type check, 8 tests, MCP Inspector). Not yet deployed to Cloudflare, not yet connected to Claude or ChatGPT, no screenshots yet, so the step is **not finished** and is not tagged `step-01-done`.
+> Status (2026-11-27): deployed to my Cloudflare account and working in claude.ai (`claude.png`). ChatGPT not tested yet, so the step is **not finished** and is not tagged `step-01-done`.
 
 ## What this server is
 
