@@ -20,7 +20,7 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 | Item | Who | Why |
 | --- | --- | --- |
 | Step 00 answers in `step-00-readiness-check/NOTES.md`; commit, tag `step-00-done`, push | Naila | It is her self-test |
-| Open the submission form and record its fields | Claude | Web access needed Naila's approval |
+| Confirm the form's later pages (fork URL, step, live URL fields) | Naila | Only the first page was readable from the cloud session; see docs/submission-prep.md |
 
 ## Commands
 

@@ -57,7 +57,7 @@ The bootcamp's workflow says **Claude never commits or pushes**: the learner rev
 
 | Item | Source | Status |
 | --- | --- | --- |
-| Form URL `https://forms.gle/u1m8F7UjDJxk3J9M6` | SUBMITTING §8 | Form itself not opened yet (web fetch needed Naila's approval) |
+| Form URL `https://forms.gle/u1m8F7UjDJxk3J9M6` | SUBMITTING §8 | First page read 2026-11-27; see docs/submission-prep.md |
 | Fields per SUBMITTING.md: name and contact, where you study and roll number or student ID, fork URL, last step completed, live MCP URL of that step, optional defence video link | SUBMITTING §8 | To confirm against the live form |
 | Editing allowed until the form's own deadline | SUBMITTING §8 says "you can edit your response until then" | Per SUBMITTING.md; to confirm on the live form |
-| Deadline 13 December 2026, 11:59 PM PKT | Naila's announcement | Not found in the repo; the form "states its own deadline" |
+| Deadline 13 December 2026, 11:59 PM PKT | The form itself | Confirmed on the form |
