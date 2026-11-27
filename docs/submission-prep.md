@@ -25,8 +25,8 @@ Personal answers (email, phone, institute) are deliberately not written here, be
 | Field (per SUBMITTING.md) | Value |
 | --- | --- |
 | Fork URL | https://github.com/NailaOfficial/learn-mcp |
-| Last step completed | 1 |
-| Live MCP URL of that step | https://learn-mcp-step-01.naila-mcp.workers.dev/mcp |
+| Last step completed | 2 |
+| Live MCP URL of that step | https://learn-mcp-step-02.naila-mcp.workers.dev/mcp |
 | Defence video | none yet (first one is due at step 4) |
 
 Update this table each time a step is tagged.

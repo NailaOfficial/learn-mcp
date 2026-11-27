@@ -15,6 +15,8 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 
 - Step 01: deployed at https://learn-mcp-step-01.naila-mcp.workers.dev/mcp, works in claude.ai and ChatGPT, screenshots committed. Tagged `step-01-done` (commit c84c929). Evidence: `step-01-hello-world/VERIFICATION.md`.
 
+- Step 02: deployed at https://learn-mcp-step-02.naila-mcp.workers.dev/mcp (KV NOTES), works in claude.ai and ChatGPT, screenshots committed, tagged `step-02-done` (df667fe).
+
 ## Pending
 
 | Item | Who | Why |
@@ -35,4 +37,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Start step 02 (Designing Good Tools): read its README in full, copy step 01 into `step-02-tool-design/`, create the Workers KV namespace.
+Start step 03 (Resources and Prompts): read its README in full, copy step 02 into `step-03-resources-and-prompts/` (reuse the NOTES namespace or create a new one), build, test, then Naila deploys.
