@@ -108,3 +108,10 @@ delete_note id=n_f15df764f41b, then get_note again:
   "isError": true
 }
 ```
+
+
+## Deployed server (2026-11-27)
+
+- Naila created the KV namespace in her account (`npx wrangler kv namespace create NOTES`, id `365b7d981e4f4e1f926112fe81fd6612`) and deployed with `npm run deploy` (wrangler 4.168.0).
+- Wrangler reported the binding `env.NOTES (365b7d981e4f4e1f926112fe81fd6612) KV Namespace`, URL `https://learn-mcp-step-02.naila-mcp.workers.dev`, version ID `55fa8011-5900-4771-b85c-d35e9b2dc978`.
+- Claude and ChatGPT: not tested yet.

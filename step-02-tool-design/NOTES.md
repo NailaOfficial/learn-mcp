@@ -1,8 +1,8 @@
 # Step 02 notes: Designing good tools
 
-**Live `/mcp` URL:** _not deployed yet._ After deploying, this becomes `https://learn-mcp-step-02.naila-mcp.workers.dev/mcp`.
+**Live `/mcp` URL:** https://learn-mcp-step-02.naila-mcp.workers.dev/mcp
 
-> Status: code written and verified **locally** (type check, 11 tests, MCP Inspector flow). Waiting for: the NOTES KV namespace id from my Cloudflare account, deploy, Claude and ChatGPT tests, screenshots. Not tagged.
+> Status (2026-11-27): deployed with the NOTES KV namespace bound. Claude and ChatGPT tests and screenshots still to do. Not tagged.
 
 ## What changed from step 01
 
