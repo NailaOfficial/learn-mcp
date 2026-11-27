@@ -114,4 +114,9 @@ delete_note id=n_f15df764f41b, then get_note again:
 
 - Naila created the KV namespace in her account (`npx wrangler kv namespace create NOTES`, id `365b7d981e4f4e1f926112fe81fd6612`) and deployed with `npm run deploy` (wrangler 4.168.0).
 - Wrangler reported the binding `env.NOTES (365b7d981e4f4e1f926112fe81fd6612) KV Namespace`, URL `https://learn-mcp-step-02.naila-mcp.workers.dev`, version ID `55fa8011-5900-4771-b85c-d35e9b2dc978`.
-- Claude and ChatGPT: not tested yet.
+- claude.ai: custom connector "Stockroom Step 02" (No sign-in, detected). Claude listed read-only tools `get_note, list_notes` and write/delete tools `create_note, delete_note`. In one chat with only this connector on:
+  1. "Save a note: called Ali at Karachi Foods, he wants a price list on Friday." → "Used Stockroom Step 02: Save a new account note" (create_note), category `call` chosen by the model (`claude.png`).
+  2. "Show me only my call notes." → "Listed Stockroom Step 02 account notes" (list_notes) showing that one note (`claude-2.png`).
+  3. "Delete the Karachi Foods note." → "Used Stockroom Step 02", reply says the note was deleted permanently (`claude-3.png`).
+- Claude (assistant) then called the live tools through the same connector: `list_notes` returned "There are no notes yet. Use create_note to add one." (so the delete really removed it from KV), and `get_note` with `n_000000000000` returned the recoverable error "No note with ID n_000000000000. Call list_notes to see the IDs that exist."
+- ChatGPT: not tested yet.
