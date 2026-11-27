@@ -61,4 +61,5 @@ tools/call get_time timezone=Asia/Karachi:
 - claude.ai: custom connector "Stockroom Step 01" added with No sign-in (Claude detected that the server needs none). Status Connected, read-only tools listed: `get_time`, `greet`. A chat prompt "Use the greet tool to greet Naila." called the tool and returned "Hello, Naila! Welcome to Stockroom's MCP server." (`claude.png`).
 - Claude (assistant) also called the live tools through that connector: `get_time` with `Asia/Karachi` returned "It is Friday, 27 November 2026 at 15:57:49 GMT+5 (Asia/Karachi)."; `greet` with `Stockroom` returned "Hello, Stockroom! Welcome to Stockroom's MCP server."
 - Note: opening the URL from Naila's own Wi-Fi gave `ERR_CONNECTION_RESET`, while Claude's servers reached it. Likely her network, not the server; not yet re-checked.
-- ChatGPT: not tested yet.
+- ChatGPT (Plus, web): added at chatgpt.com/plugins with Add → Add custom MCP server, Server URL above, Authentication "No authentication". Plugin "Stockroom Step 01" connected. Prompt "@Stockroom Step 01 Use the greet tool from Stockroom Step 01 to greet Naila." called the tool (shown as "Greeting Naila" under "Worked for 7s") and replied "Hello, Naila! Welcome to Stockroom's MCP server." (`chatgpt.png`).
+- Screenshots: other chat titles and the account name in the side panels are blurred; browser tabs and taskbar are cropped out.

@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-01.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-27): deployed to my Cloudflare account and working in claude.ai (`claude.png`). ChatGPT not tested yet, so the step is **not finished** and is not tagged `step-01-done`.
+> Status (2026-11-27): deployed to my Cloudflare account, working in claude.ai (`claude.png`) and in ChatGPT as a custom MCP server (`chatgpt.png`). Tagged `step-01-done`.
 
 ## What this server is
 

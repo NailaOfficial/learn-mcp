@@ -13,16 +13,13 @@ Last updated: 2026-11-27, by Claude in a cloud session for Naila Ameer.
 
 ## Done and verified
 
-- Step 01 code: type check passes, 8 Workers-runtime tests pass (including 20 concurrent `greet` calls), MCP Inspector CLI lists both tools and calls them. Local only. Evidence: `step-01-hello-world/VERIFICATION.md`.
+- Step 01: deployed at https://learn-mcp-step-01.naila-mcp.workers.dev/mcp, works in claude.ai and ChatGPT, screenshots committed, tagged `step-01-done`. Evidence: `step-01-hello-world/VERIFICATION.md`.
 
 ## Pending
 
 | Item | Who | Why |
 | --- | --- | --- |
 | Step 00 answers in `step-00-readiness-check/NOTES.md`; commit, tag `step-00-done`, push | Naila | It is her self-test |
-| `npx wrangler login`, then `npm run deploy` in `step-01-hello-world` | Naila | Needs her Cloudflare account in a browser |
-| Connect `/mcp` in Claude and ChatGPT; save `claude.png`, `chatgpt.png` | Naila | Her accounts |
-| Put the live URL at the top of `step-01-hello-world/NOTES.md`; tag `step-01-done` | Claude or Naila | After the three items above |
 | Open the submission form and record its fields | Claude | Web access needed Naila's approval |
 
 ## Commands
@@ -38,4 +35,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Naila clones the fork on her computer, runs `npx wrangler login` and `npm run deploy` in `step-01-hello-world`, and sends the printed URL.
+Start step 02 (Designing Good Tools): read its README in full, copy step 01 into `step-02-tool-design/`, create the Workers KV namespace.
