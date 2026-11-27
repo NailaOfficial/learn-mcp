@@ -1,0 +1,106 @@
+# Step 03 notes: Resources and Prompts
+
+**Live `/mcp` URL:** https://learn-mcp-step-03.naila-mcp.workers.dev/mcp
+
+> Status (2026-11-27): code, tests and local checks done. Not deployed yet; this URL becomes live after `npm run deploy`. Screenshots and the tag `step-03-done` come after testing in Claude and ChatGPT.
+
+## What changed from step 02
+
+The four notes tools stay exactly as they were. Two new things use the same notes in KV (the step 02 `NOTES` namespace is reused, so the same notes appear everywhere):
+
+| Feature | Kind | What it does |
+| --- | --- | --- |
+| `note://{id}` | Resource template | Each note is a resource. `resources/list` shows one entry per note (title, category, time), `resources/read` returns the note's title, category, time and full text as `text/plain`. |
+| `summarize_notes` | Prompt | Optional `tag` argument (`call`, `meeting`, `follow_up`, `other`). Builds one user message asking for a manager-ready summary of the last 7 days, telling the model to use `list_notes`, `get_note` and any attached `note://` resources, to treat note text as data, and not to change any notes. |
+| Completions | Helper | `completion/complete` suggests note IDs for `note://{id}` and the four categories for the prompt's `tag`. |
+| List-changed notifications | Helper | `create_note` and `delete_note` publish `notifications/resources/list_changed`; `delete_note` also publishes `notifications/resources/updated` for that note's URI. |
+
+Files: `src/resources.ts` (the template), `src/prompts.ts` (the prompt), `src/handler.ts` (builds the `/mcp` handler and wires the notifications), `src/server.ts` (tools, now calling the notifier after writes).
+
+## The three MCP primitives, and who controls each
+
+| Primitive | Who decides to use it | In this server |
+| --- | --- | --- |
+| **Tool** | The **model**, on its own, while answering | `list_notes`, `get_note`, `create_note`, `delete_note` |
+| **Resource** | The **app or the person**: they pick it (for example from an attach menu) and its text is added to the chat on purpose | `note://{id}` |
+| **Prompt** | The **person**: they choose it (often from a slash or `+` menu) to start a task | `summarize_notes` |
+
+So the same note can reach the model three ways: the model fetches it (`get_note`), the rep attaches it (`note://…`), or the manager starts a summary (`summarize_notes`).
+
+## Why prompts are rarely used today, and how a skill (step 10) differs
+
+Prompts are still in the 2026-07-28 spec and not deprecated, but few servers ship them and few clients show them well. A prompt is only a message template: it does no work, it must be picked by hand each time, and each client shows (or hides) prompts in its own way. ChatGPT, for example, does not offer MCP prompts in its menus.
+
+A **skill served over MCP** (step 10) is a folder of instructions published as a `skill://` resource:
+
+- **Who picks it:** the model, from the skill's short description, when the task needs it. The person does not have to remember a slash command.
+- **When it loads:** only its name and description sit in context at first; the full instructions load when the model decides to use it, so many skills cost little context.
+- **Why it works better across clients:** it is ordinary resource reading, which clients already support, instead of a special prompt menu, and it can carry longer, structured know-how (steps, examples, checks) rather than one message.
+
+So this step keeps one small prompt to learn the primitive, and reusable procedures move to skills in step 10.
+
+## List-changed notifications: who actually receives them
+
+In the 2026-07-28 spec there are no sessions. A client that wants notifications opens a long-lived `subscriptions/listen` request (a server-sent-events stream) and says which ones it wants (for example `resourcesListChanged: true`). The handler made by `createMcpHandler` keeps those open streams in an in-memory event bus, and `handler.notify.resourcesChanged()` publishes to them.
+
+That bus lives inside **one copy (isolate) of the Worker**. Cloudflare can run many copies, and each request may land on any of them. So a note created on copy A only reaches listen streams that happen to be open on copy A; a client listening on copy B hears nothing. That is acceptable for this step because:
+
+- no client depends on these notifications yet (claude.ai and ChatGPT re-read lists when they need them), and `resources/list` is cheap to call again;
+- the notification is only a hint ("the list changed, read it again"); the data itself is always read fresh from KV, so nobody sees wrong data, only a later refresh.
+
+A shared bus fixes it: for example a Durable Object that owns the listen streams (Durable Objects arrive in step 11).
+
+Checked locally: with `wrangler dev`, a `subscriptions/listen` stream opened by one `curl` received `notifications/resources/list_changed` when a second, separate `curl` called `create_note` (see `VERIFICATION.md`). The automated tests drive the handler from inside the test instead, because the Workers test pool does not let a test read a stream that belongs to a different request.
+
+## Tool, resource or prompt? Review of every feature
+
+| Feature | Kind now | Right kind? | Why |
+| --- | --- | --- | --- |
+| `list_notes` | Tool | Yes, stays a tool | It takes parameters the model chooses (category, limit, cursor) and the model needs it to find IDs. `resources/list` also lists notes, but only for a person browsing. |
+| `get_note` | Tool | Yes, and also a resource | The model must be able to read a note by itself (for example inside the summary). The `note://` resource is the same data for when the person wants to attach it on purpose. Keeping both is deliberate. |
+| `create_note` | Tool | Yes | It has a side effect (writes to KV). Resources and prompts must never change data. |
+| `delete_note` | Tool | Yes | Destructive, so it is a tool with `destructiveHint: true`, and the host can ask before running it. |
+| `note://{id}` | Resource template | Yes | Read-only reference data with a stable address that a rep attaches to a chat: Stockroom's exact ask. |
+| `summarize_notes` | Prompt | Fine for now; better as a skill later | A task a manager repeats and picks by hand. In step 10, a "weekly notes review" skill would let the model run it without the manager remembering the prompt, and would work in ChatGPT too. |
+
+Suggestions: nothing needs to move in this step. Later: (1) turn the weekly summary into a skill in step 10; (2) once notes belong to a user (step 4), make the resource list per user and mark caller-dependent results `cacheScope: "private"` (the SDK default is already `private`).
+
+## Known limits
+
+- `resources/list` shows at most 100 notes. The SDK's template `list` callback cannot return a `nextCursor`, so there is no second page; `list_notes` (with its cursor) is the way to see every note.
+- The prompt's "last 7 days" filter is done by the model from each note's `createdAt`, because `list_notes` has no date filter. Good enough for a demo; from step 5 the business data lives in Postgres, where a date filter is one line of SQL.
+- No sign-in yet: anyone with the URL can read the notes and their resources (same as step 02). Step 4 adds sign-in.
+
+## How to run
+
+```bash
+cd step-03-resources-and-prompts
+npm install
+npm run typecheck
+npm test            # 25 tests in the Workers runtime, with a local KV
+npm run dev         # http://localhost:8787/mcp
+```
+
+## How to deploy
+
+The KV namespace from step 02 is already in `wrangler.jsonc`, so no new namespace is needed:
+
+```powershell
+cd C:\Users\nc\learn-mcp\step-03-resources-and-prompts
+npm install
+npm run deploy
+```
+
+## How to test resources and the prompt
+
+**MCP Inspector** (works even when a client hides resources or prompts):
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+Choose transport "Streamable HTTP", URL `https://learn-mcp-step-03.naila-mcp.workers.dev/mcp`, Connect. Then: **Resources** tab, List Resources, click a `note://…` entry to read it; **Prompts** tab, List Prompts, pick `summarize_notes`, type `call` for `tag`, Get Prompt.
+
+**claude.ai / Claude Desktop:** add the custom connector with the step 03 URL. In a chat, open the `+` menu and look for the connector: its resources (notes) can be attached, and its prompt appears as "Summarize this week's notes". Record in this file exactly what each client shows.
+
+**ChatGPT:** add the step 03 URL as a custom MCP server. Record here whether ChatGPT shows resources and prompts; if it doesn't, the Inspector screenshot is the evidence.

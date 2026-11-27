@@ -1,0 +1,2 @@
+# Step 01 needs no secrets. This file exists so later steps have a place to
+# document local variables. Copy it to .dev.vars (which git ignores) if needed.
