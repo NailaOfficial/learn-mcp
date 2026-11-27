@@ -60,3 +60,15 @@ data: {"jsonrpc":"2.0","method":"notifications/resources/list_changed","params":
 ```
 
 Locally there is only one copy of the Worker, so both requests shared one event bus. On Cloudflare, with many copies, this only works when both requests land on the same copy (see NOTES.md).
+
+## Deployed server (2026-11-27, about 17:56 PKT)
+
+From Naila's PowerShell on her Windows PC (`C:\Users\nc\learn-mcp`), screenshots kept privately:
+
+- `git pull` fast-forwarded to `d468ec7` (HEAD = `origin/main`).
+- `npm test`: `Tests 27 passed (27)`.
+- `npm run deploy` (wrangler 4.168.0): binding `env.NOTES (365b7d981e4f4e1f926112fe81fd6612) KV Namespace`; `Uploaded learn-mcp-step-03`; URL `https://learn-mcp-step-03.naila-mcp.workers.dev`; Current Version ID `7a4b675f-b1dd-46f2-a72b-cd7020a0d7c8`.
+- `Invoke-RestMethod https://learn-mcp-step-03.naila-mcp.workers.dev/` right after deploy: Cloudflare `error code: 1042` (a brand-new workers.dev Worker not yet propagated). About two minutes later the same command returned `name learn-mcp-step-03`, `mcp https://learn-mcp-step-03.naila-mcp.workers.dev/mcp`, `status ok`.
+- MCP Inspector CLI 2.13.0 against the live `/mcp`:
+  - `resources/templates/list` → one template: name `note`, title `Account note`, `uriTemplate` `note://{id}`, `mimeType` `text/plain`.
+  - `prompts/list` → one prompt: `summarize_notes`, title "Summarize this week's notes", argument `tag` with `required: false`.

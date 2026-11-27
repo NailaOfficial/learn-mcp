@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-03.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-27): code, tests and local checks done. Not deployed yet; this URL becomes live after `npm run deploy`. Screenshots and the tag `step-03-done` come after testing in Claude and ChatGPT.
+> Status (2026-11-27): deployed and live (version 7a4b675f), protocol checked with the MCP Inspector. Testing in Claude and ChatGPT, screenshots and the tag `step-03-done` still to do.
 
 ## What changed from step 02
 
