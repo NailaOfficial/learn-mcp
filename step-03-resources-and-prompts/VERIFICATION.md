@@ -72,3 +72,14 @@ From Naila's PowerShell on her Windows PC (`C:\Users\nc\learn-mcp`), screenshots
 - MCP Inspector CLI 2.13.0 against the live `/mcp`:
   - `resources/templates/list` → one template: name `note`, title `Account note`, `uriTemplate` `note://{id}`, `mimeType` `text/plain`.
   - `prompts/list` → one prompt: `summarize_notes`, title "Summarize this week's notes", argument `tag` with `required: false`.
+
+## claude.ai (2026-11-27, about 18:10 to 18:52 PKT)
+
+Custom connector "Stockroom Step 03" (Connected, No sign-in required; read-only tools `get_note, list_notes`, write/delete tools `create_note, delete_note`). In each chat only Stockroom Step 03 was on; Step 01 and Step 02 were off. Model: Opus 5.5.
+
+1. **Tool.** "Save a note titled "STEP03-TEST Karachi Foods": called Ali, he wants a price list on Friday. Category: call." → "Used Stockroom Step 03: Save a new account note" (`create_note`). Request: Title `STEP03-TEST Karachi Foods`, Category `call`, Body as typed. Response: Id `n_74430d0fd6ee`, Created at `2026-11-27T13:13:35.431Z` (`claude.png`).
+2. **Prompt.** `+` > Plugins > Stockroom Step 03 `>` shows a submenu "Add from Stockroom Step 03" with one entry, "Summarize this week's notes". Choosing it opens "Enter prompt inputs" for `summarize_notes` with our description and a `Tag` field (`claude-3.png`). With Tag `call`, "Add prompt" attached the generated message as `summarize_notes_text` (11 lines). After "Go ahead", Claude's steps were: Read `…-summarize_notes_text` (the prompt), Loaded Stockroom Step 03, "Listed Stockroom Step 03 account notes `call`" (`list_notes` with the category), "Read Stockroom Step 03 one account note `n_74430d0fd6ee`" (`get_note`). It answered with a call-notes summary for 20 to 27 November, an "Open follow-ups" list, and "I left all the notes as they were" (`claude-2.png`).
+3. **Resources.** In the same chat and again in a brand-new chat (when the note certainly existed in KV), the Stockroom Step 03 submenu listed only the prompt, never a `note://` resource (`claude-4.png`). So, on this date, claude.ai offers MCP prompts from a custom connector but does not offer its template resources for attaching.
+4. **Resource proof with the MCP Inspector CLI** against the live server (`inspector-resources.png`): `resources/list` → `note://n_74430d0fd6ee`, title `STEP03-TEST Karachi Foods`, description `call note, created 2026-11-27T13:13:35.431Z`, `text/plain`; `resources/read note://n_74430d0fd6ee` → `Title: STEP03-TEST Karachi Foods\nCategory: call\nCreated: 2026-11-27T13:13:35.431Z\nNote ID: n_74430d0fd6ee\n\nCalled Ali, he wants a price list on Friday.`
+
+The test note `STEP03-TEST Karachi Foods` (`n_74430d0fd6ee`) was left in KV on purpose; no other notes were touched.

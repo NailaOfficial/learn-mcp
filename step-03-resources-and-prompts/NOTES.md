@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-03.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-27): deployed and live (version 7a4b675f), protocol checked with the MCP Inspector. Testing in Claude and ChatGPT, screenshots and the tag `step-03-done` still to do.
+> Status (2026-11-27): deployed and live (version 7a4b675f), protocol checked with the MCP Inspector. Tested in claude.ai (prompt works, template resources not shown by the host, resources proven with the Inspector). ChatGPT test and the tag `step-03-done` still to do.
 
 ## What changed from step 02
 
@@ -101,6 +101,9 @@ npx @modelcontextprotocol/inspector
 
 Choose transport "Streamable HTTP", URL `https://learn-mcp-step-03.naila-mcp.workers.dev/mcp`, Connect. Then: **Resources** tab, List Resources, click a `note://…` entry to read it; **Prompts** tab, List Prompts, pick `summarize_notes`, type `call` for `tag`, Get Prompt.
 
-**claude.ai / Claude Desktop:** add the custom connector with the step 03 URL. In a chat, open the `+` menu and look for the connector: its resources (notes) can be attached, and its prompt appears as "Summarize this week's notes". Record in this file exactly what each client shows.
+**claude.ai (tested 2026-11-27):** add the custom connector with the step 03 URL and turn the older Stockroom connectors off. What Claude shows today:
+
+- **Prompts: yes.** `+` > Plugins > Stockroom Step 03 `>` lists "Summarize this week's notes". Picking it asks for the optional Tag, then attaches the generated message to the chat; Claude then runs `list_notes` (with the category) and `get_note` as the message says (`claude-3.png`, `claude-2.png`).
+- **Resources: not shown.** The same submenu never lists the `note://` resources, even in a new chat after a note exists (`claude-4.png`). The server does publish them: the live MCP Inspector check lists and reads `note://n_74430d0fd6ee` (`inspector-resources.png`). So a rep can't attach a note from Claude's menu yet; the model still reaches the same data through `get_note`.
 
 **ChatGPT:** add the step 03 URL as a custom MCP server. Record here whether ChatGPT shows resources and prompts; if it doesn't, the Inspector screenshot is the evidence.
