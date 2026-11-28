@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-27 (step 03 tagged), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-28 (step 04 built, not deployed), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -18,6 +18,14 @@ Last updated: 2026-11-27 (step 03 tagged), by Claude in a cloud session for Nail
 - Step 02: deployed at https://learn-mcp-step-02.naila-mcp.workers.dev/mcp (KV NOTES), works in claude.ai and ChatGPT, screenshots committed, tagged `step-02-done` (df667fe).
 
 - Step 03: deployed at https://learn-mcp-step-03.naila-mcp.workers.dev/mcp (same NOTES namespace, version 7a4b675f). `note://{id}` resources (paginated `resources/list`) and the `summarize_notes` prompt. claude.ai runs the prompt and the tools but does not show template resources; ChatGPT runs the tools but shows neither prompts nor resources; resources proven live with the MCP Inspector. Tagged `step-03-done` (028fc56, confirmed with git ls-remote).
+
+## In progress
+
+- Step 04 (Better Auth + D1, companies and roles): code in `step-04-auth/` pushed to the private repo `learn-mcp-private`. 46 tests pass; full OAuth flow checked by script and in headless Chrome. Not deployed: needs the D1 database id, the secret, the remote migration and the deploy; then Claude and ChatGPT tests and the first defence video.
+
+## Where the work lives (from 28 Nov 2026)
+
+Work from step 04 on is pushed to the private repo `NailaOfficial/learn-mcp-private` (remote `origin` on Naila's PC; the public fork is remote `fork`). Around 12 to 13 Dec everything (commits and tags) is pushed to the fork, the fork is the one submitted.
 
 ## Pending
 
@@ -39,4 +47,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Start step 04 (Adding Authorization with Better Auth and D1): read its README in full, copy step 03 into `step-04-auth/`, plan, build, test, then Naila deploys. Step 04 ends a milestone, so Naila records her first project defence video.
+Naila: `npx wrangler d1 create learn-mcp-auth` and send the `database_id`. Claude puts it in `step-04-auth/wrangler.jsonc` and pushes. Then Naila: `git pull`, set the secret, apply the migration remotely, deploy, test sign-in in Claude and ChatGPT, record the defence video.
