@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-04.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Claude and ChatGPT tests, screenshots, the defence video and the tag `step-04-done` still to do.
+> Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Tested in claude.ai (sign-in, company, consent, own notes, admin tool). ChatGPT test, the defence video and the tag `step-04-done` still to do.
 
 ## What changed from step 03
 
@@ -36,7 +36,7 @@ The user picks the company on `/select-company` while connecting. Better Auth st
 
 - **CIMD** (`client_id_metadata_document_supported: true`): the client's ID is an HTTPS URL to a JSON file describing it; we fetch it when the user connects. Better Auth's own fetcher uses Node's DNS and https modules, which don't fit Workers, so `src/auth.ts` has a small fetcher that only allows `https`, refuses IP-address hosts and local names, and never follows redirects (Workers can't reach private networks anyway). This guards against SSRF.
 - **DCR** (`/api/auth/oauth2/register`): deprecated in 2026-07-28 but still allowed. It is on because some clients still use it. Anyone can register, so registered clients get only our scopes, and Better Auth requires `https` redirect URIs except on loopback addresses.
-- **Which one Claude and ChatGPT use:** recorded after the live test, from the `oauthClient` table (a client found through CIMD has `clientDiscoveryId` set).
+- **Which one Claude and ChatGPT use:** Claude (claude.ai, 28 Nov 2026) detected CIMD on its own ("Use Claude's published identity (CIMD)") and used it; our consent page showed its name "Claude" from Claude's metadata document. ChatGPT: recorded after its test.
 
 ## Security review (README instruction 8)
 

@@ -48,6 +48,7 @@ function showError(e) {
 
 const STYLE = /* css */ `
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+[hidden] { display: none !important; }
 body { max-width: 26rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.45; }
 h1 { font-size: 1.35rem; margin-bottom: .25rem; }
 p.lead { margin-top: 0; opacity: .8; }
