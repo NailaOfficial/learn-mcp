@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-28 (step 04 verified), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-28 (step 04 tagged), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -21,7 +21,7 @@ Last updated: 2026-11-28 (step 04 verified), by Claude in a cloud session for Na
 
 ## In progress
 
-- Step 04 is verified (deployed version 085fd5cc, tested in claude.ai and ChatGPT, both used CIMD). Tag `step-04-done` to be pushed by Naila to the private repo. Defence video postponed to about 10 to 12 Dec (link to be added to step-04-auth/NOTES.md).
+- Step 04 is verified (deployed version 085fd5cc, tested in claude.ai and ChatGPT, both used CIMD). Tagged `step-04-done` (4f5b472, confirmed with git ls-remote on the private repo). Silent walkthrough video and dubbing guide PDF made (kept outside the repo). Defence video postponed to about 10 to 12 Dec (link to be added to step-04-auth/NOTES.md).
 
 ## Where the work lives (from 28 Nov 2026)
 
