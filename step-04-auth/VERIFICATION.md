@@ -58,3 +58,16 @@ From Naila's PowerShell (`C:\Users\nc\learn-mcp\step-04-auth`), screenshots kept
    - "Save a note titled "STEP04-TEST Karachi Foods": called Ali, he wants a price list on Friday. Category: call." → "Used Stockroom Step 04: Save a new account note"; Request Title/Category/Body; Response Id `n_15f78cd5dc5a`, Created at `2026-11-28T09:37:42.654Z` (`claude.png`).
    - "List my notes." → "Listed Stockroom Step 04 account notes", Request Limit 50, Response one note, `n_15f78cd5dc5a`, Next cursor None. The older step 02 and 03 notes in the same KV namespace do not appear: they are not under this user's `org:...:user:...` prefix (`claude-2.png`).
    - "Who are the members of my company?" → "Listed Stockroom Step 04 company members", Response one member: Email `naila-step04@example.com`, Name Naila, Role **admin**, Joined at `2026-11-28T09:28:27.642Z` (`claude-3.png`).
+
+## ChatGPT (2026-11-28, about 14:47 to 15:02 PKT)
+
+Redeployed first so the sign-in page hides the name label until "Create an account" (Version ID `085fd5cc-f4d7-4d5d-ad80-4eca05811c48`).
+
+1. chatgpt.com/plugins > Add > Add custom MCP server: Name `Stockroom Step 04`, Server URL `https://learn-mcp-step-04.naila-mcp.workers.dev/mcp`, Authentication **OAuth** (the list offered OAuth, No authentication, OAuth or no authentication).
+2. Advanced OAuth settings, all discovered from our server: Registration method **Client Identifier Metadata Document (CIMD)**, CIMD client metadata URL `https://chatgpt.com/oauth/client.json`; Default scopes `notes` (ticked); Auth, Token and Registration URLs under `.../api/auth`; Resource `https://learn-mcp-step-04.naila-mcp.workers.dev/mcp`; OIDC enabled with scopes `openid profile email offline_access` (`chatgpt-connector-cimd.png`). So **ChatGPT also used CIMD, not DCR**.
+3. Create as a plugin > Connect opened our `/sign-in`; Naila signed in with the same account (`naila-step04@example.com`), picked "Naila's company", and `/consent` showed "**ChatGPT** wants to use your Stockroom notes...", "you go back to **chatgpt.com**", and four permissions: know who you are, see your email address, stay connected, read/create/delete notes (`chatgpt-consent.png`). Allow → Stockroom Step 04 listed under Installed ("By Naila Ameer").
+4. New chat with @Stockroom Step 04:
+   - "Save a note titled "STEP04-TEST ChatGPT Lahore Traders": met Bilal, he wants 50 cartons next week. Category: meeting." → "Recording Sales Meeting Note", "Saved ... under meeting" (`chatgpt-3.png`). This ChatGPT version shows the step name but does not expand it.
+   - "List my notes." → "You have 2 notes in Stockroom Step 04": STEP04-TEST Karachi Foods (Call, made from Claude) and STEP04-TEST ChatGPT Lahore Traders (Meeting) (`chatgpt-2.png`).
+   - "Who are the members of my company?" → "Listing Company Members and Roles", one member: Naila, `naila-step04@example.com`, Admin, joined 28 November 2026 (`chatgpt.png`).
+5. Server-side check by Claude (assistant) through its own Step 04 connector (same account and company), read-only `list_notes`: `n_15f78cd5dc5a [call] STEP04-TEST Karachi Foods`, `n_1707b70161e2 [meeting] STEP04-TEST ChatGPT Lahore Traders`. Claude and ChatGPT see the same two notes because they signed in as the same user for the same company; the step 02 and 03 notes stay invisible.
