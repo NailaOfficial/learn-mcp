@@ -2,7 +2,7 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-04.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-28): code and tests done (46 tests pass), and the full sign-in flow checked locally in a real browser. Not deployed yet: the D1 database, the secret and the deploy come next. Claude and ChatGPT tests, screenshots, the defence video and the tag `step-04-done` come after that.
+> Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Claude and ChatGPT tests, screenshots, the defence video and the tag `step-04-done` still to do.
 
 ## What changed from step 03
 
