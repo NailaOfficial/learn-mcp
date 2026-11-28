@@ -2,7 +2,9 @@
 
 **Live `/mcp` URL:** https://learn-mcp-step-04.naila-mcp.workers.dev/mcp
 
-> Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Tested in claude.ai and ChatGPT (sign-in, company, consent, own notes, admin tool; both used CIMD). The defence video and the tag `step-04-done` still to do.
+> Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Tested in claude.ai and ChatGPT (sign-in, company, consent, own notes, admin tool; both used CIMD). Tagged `step-04-done`. The project defence video will be recorded later (planned around 10 to 12 Dec 2026) and its link added here.
+
+**Project defence video:** not recorded yet; the link goes here.
 
 ## What changed from step 03
 

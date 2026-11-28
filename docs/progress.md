@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-28 (step 04 built, not deployed), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-28 (step 04 verified), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -21,7 +21,7 @@ Last updated: 2026-11-28 (step 04 built, not deployed), by Claude in a cloud ses
 
 ## In progress
 
-- Step 04 (Better Auth + D1, companies and roles): code in `step-04-auth/` pushed to the private repo `learn-mcp-private`. 46 tests pass; full OAuth flow checked by script and in headless Chrome. Not deployed: needs the D1 database id, the secret, the remote migration and the deploy; then Claude and ChatGPT tests and the first defence video.
+- Step 04 is verified (deployed version 085fd5cc, tested in claude.ai and ChatGPT, both used CIMD). Tag `step-04-done` to be pushed by Naila to the private repo. Defence video postponed to about 10 to 12 Dec (link to be added to step-04-auth/NOTES.md).
 
 ## Where the work lives (from 28 Nov 2026)
 
@@ -47,4 +47,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Naila: `npx wrangler d1 create learn-mcp-auth` and send the `database_id`. Claude puts it in `step-04-auth/wrangler.jsonc` and pushes. Then Naila: `git pull`, set the secret, apply the migration remotely, deploy, test sign-in in Claude and ChatGPT, record the defence video.
+Step 05 (Relational Databases and Normal Forms with Neon), per the daily plan on 29 Nov. Naila needs a bootcamp-only Neon account first. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
