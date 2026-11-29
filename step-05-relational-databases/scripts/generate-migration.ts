@@ -4,7 +4,7 @@
  *
  * It builds our real auth settings against an empty in-memory SQLite database
  * (D1 is SQLite), asks Better Auth which tables are missing, and saves the SQL.
- * Apply it with: npx wrangler d1 migrations apply learn-mcp-auth --remote
+ * Apply it with: npx wrangler d1 migrations apply learn-mcp-auth-05 --remote
  *
  * Run: npm run auth:migration   (Node 24, or Node 22 with type stripping)
  */

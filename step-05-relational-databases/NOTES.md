@@ -153,7 +153,7 @@ Why no "run SQL" tool: the model never writes SQL. It picks a question by name; 
 - **Driver:** `@neondatabase/serverless` over HTTP in the Worker. Each tool call is one HTTPS request to Neon, with no connection to keep open, which fits a Worker. The scripts use the same package's `Pool` (a normal Postgres connection over WebSocket), because a migration needs several statements in one transaction. Step 06 moves the Worker to Hyperdrive.
 - **Migration runner:** our own, about 50 lines (`scripts/db.ts`): numbered files, applied in order, each in a transaction, recorded with a checksum in `schema_migrations`. If an applied file is edited, it stops. A failed migration keeps nothing. No extra dependency.
 - **Neon branches:** `production` is the project's root. `step-05` is this step's branch, so later steps get their own branch and never break this one while it is graded. The free plan allows 10 branches per project; steps 05 to 20 need more, so older step branches will need a plan later.
-- **Auth database shared with step 04:** same D1, so the same account and company sign in here. `BETTER_AUTH_SECRET` must be the same as in step 04, because Better Auth's signing keys in D1 are encrypted with it.
+- **Its own auth database:** step 05 uses a new D1 (`learn-mcp-auth-05`) with its own `BETTER_AUTH_SECRET`. Better Auth encrypts its signing keys in D1 with that secret, and step 04's production secret was generated straight into Cloudflare and never saved, so sharing step 04's database was not possible without changing step 04 while it is graded. The cost: I sign up once more here (as `naila-step05@example.com`).
 - **Tests without Neon:** PGlite (real Postgres in WebAssembly) runs the real migrations in memory. The Worker tests reach it through a `TEST_PG` service binding that only `vitest.config.ts` defines; `src/db.ts` uses it if present, otherwise Neon.
 
 ## Prompts to try
@@ -173,7 +173,7 @@ npm install
 npm run typecheck
 npm test                                     # 67 tests: database (PGlite) and Worker (workerd)
 npm run db:migrate                           # applies db/migrations to DATABASE_URL (.dev.vars)
-npm run db:seed -- naila-step04@example.com  # copies the demo sales into my company
+npm run db:seed -- naila-step05@example.com  # copies the demo sales into my company (after the first sign-in)
 npm run deploy
 ```
 

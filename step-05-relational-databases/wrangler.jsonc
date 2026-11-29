@@ -17,9 +17,12 @@
     "BASE_URL": "https://learn-mcp-step-05.naila-mcp.workers.dev"
   },
   // D1 (SQLite) holds auth data only: users, sessions, companies, members,
-  // OAuth clients and tokens. Step 05 shares the step 04 database, so the same
-  // account and company work here (BETTER_AUTH_SECRET must be the same too,
-  // because Better Auth's signing keys in D1 are encrypted with it).
+  // OAuth clients and tokens. Step 05 has its own auth database, so step 04
+  // stays untouched while it is graded (Better Auth's signing keys in D1 are
+  // encrypted with this Worker's own BETTER_AUTH_SECRET). Created with
+  //   npx wrangler d1 create learn-mcp-auth-05
+  // and migrated with
+  //   npx wrangler d1 migrations apply learn-mcp-auth-05 --remote
   //
   // Business data lives in Neon Postgres. Its connection string is the
   // DATABASE_URL secret (npx wrangler secret put DATABASE_URL), never in this
@@ -27,8 +30,8 @@
   "d1_databases": [
     {
       "binding": "AUTH_DB",
-      "database_name": "learn-mcp-auth",
-      "database_id": "5ae9d1a3-3cd3-46cd-af36-af741bba9bf3",
+      "database_name": "learn-mcp-auth-05",
+      "database_id": "00000000-0000-0000-0000-000000000000", // replace with the id printed by d1 create
       "migrations_dir": "migrations"
     }
   ]

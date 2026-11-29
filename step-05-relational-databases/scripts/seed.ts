@@ -25,7 +25,7 @@ if (!email || !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
 const sql =
   "SELECT o.id, o.name, m.role FROM member m JOIN user u ON u.id = m.userId " +
   `JOIN organization o ON o.id = m.organizationId WHERE u.email = '${email}' ORDER BY m.createdAt`;
-const out = execSync(`npx wrangler d1 execute learn-mcp-auth --remote --json --command "${sql}"`, {
+const out = execSync(`npx wrangler d1 execute learn-mcp-auth-05 --remote --json --command "${sql}"`, {
   encoding: "utf8",
   stdio: ["ignore", "pipe", "inherit"],
 });
