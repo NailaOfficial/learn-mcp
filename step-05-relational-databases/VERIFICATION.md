@@ -34,6 +34,6 @@ Live MCP URL: https://learn-mcp-step-05.naila-mcp.workers.dev/mcp
 | Claude's own check through the Step 05 connector | `average_order_value`: 203 orders, 4,869,800 PKR, average 23,989.16 |
 
 Notes:
-- The first "Create account" in the Claude flow showed "Failed to fetch" in the browser; the request never reached the Worker (no log line), and the second try worked. Treated as a network hiccup.
+- The first "Create account" in the Claude flow showed "Failed to fetch" in the browser. Both secrets were set; `wrangler tail` was started only after that attempt, so its cause was not captured. The second try worked and every logged request was Ok.
 - ChatGPT's plugin settings offer only Uninstall, not Disable, so the older Stockroom plugins stay installed; each chat explicitly picked `@Stockroom Step 05`, and the tool calls show it.
 - The live Worker path (Neon HTTP driver, READ ONLY transaction) was proven by these live calls; the tests use PGlite.
