@@ -31,7 +31,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-05",
-      "database_id": "00000000-0000-0000-0000-000000000000", // replace with the id printed by d1 create
+      "database_id": "7040898d-ed5c-4b56-b3da-74da95c7593e",
       "migrations_dir": "migrations"
     }
   ]
