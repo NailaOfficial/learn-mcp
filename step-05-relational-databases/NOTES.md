@@ -1,6 +1,8 @@
 # Step 05 notes: Relational databases and normal forms with Neon
 
-**Live MCP URL:** https://learn-mcp-step-05.naila-mcp.workers.dev/mcp (to be confirmed after the first deploy)
+**Live MCP URL:** https://learn-mcp-step-05.naila-mcp.workers.dev/mcp
+
+> Status (2026-11-29): deployed (version 5f928a08), migrations applied on Neon branch `step-05`, demo data seeded into my company, tested in claude.ai and ChatGPT (both CIMD). Evidence: VERIFICATION.md and the screenshots in this folder.
 
 Stockroom's customers want to ask about their sales, and their history arrives as a messy spreadsheet. In this step the server gets a real business database (Neon Postgres). Migrations load the spreadsheet as it is, then take it through first, second and third normal form. Three read-only tools let Claude and ChatGPT explain the design, answer sales questions and show why normalization matters. Sign-in stays exactly as in step 04 (Better Auth on D1). The KV notes tools, their resources and the prompt are gone; sales data replaces them, and the token scope is now `sales`.
 
