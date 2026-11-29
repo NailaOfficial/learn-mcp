@@ -1,0 +1,107 @@
+import { env } from "cloudflare:workers";
+import { requireMcpAuth } from "@better-auth/mcp";
+import { oauthProviderAuthServerMetadata, oauthProviderOpenIdConfigMetadata } from "@better-auth/oauth-provider";
+import { getAuth } from "./auth";
+import { buildMcpHandler } from "./handler";
+import { resolveIdentity } from "./identity";
+import { consentPage, selectCompanyPage, signInPage } from "./pages";
+
+// Created once, when the Worker starts. It holds no request data: for every
+// request it builds a fresh McpServer (spec 2026-07-28 is stateless, so there
+// are no sessions to remember). See handler.ts for the change notifications.
+const mcpHandler = buildMcpHandler();
+
+/** A JSON-RPC style auth error with the RFC 6750 challenge header. */
+function authError(status: 401 | 403, error: string, description: string): Response {
+  const resourceMetadata = `${env.BASE_URL}/.well-known/oauth-protected-resource/mcp`;
+  return Response.json(
+    { jsonrpc: "2.0", id: null, error: { code: -32001, message: description } },
+    {
+      status,
+      headers: {
+        "www-authenticate": `Bearer error="${error}", error_description="${description}", resource_metadata="${resourceMetadata}"`,
+      },
+    },
+  );
+}
+
+let protectedMcp: ((request: Request) => Promise<Response>) | undefined;
+
+/**
+ * /mcp behind sign-in. requireMcpAuth (Better Auth's MCP plugin):
+ *   - answers a request with no or a bad token with 401 + WWW-Authenticate,
+ *     pointing to our protected-resource metadata, so Claude and ChatGPT know
+ *     where to send the user to sign in;
+ *   - checks the token's signature (our JWKS), issuer, audience (this /mcp URL
+ *     only) and expiry; requires our "sales" scope.
+ * Then we look the caller's membership up in D1 (identity.ts) and hand the
+ * resulting Identity to the MCP handler. Tools never see the raw token.
+ */
+function mcpBehindAuth(): (request: Request) => Promise<Response> {
+  if (!protectedMcp) {
+    protectedMcp = requireMcpAuth(
+      getAuth(),
+      async (request, claims) => {
+        const result = await resolveIdentity(env.AUTH_DB, claims);
+        if (!result.ok) return authError(result.status, result.error, result.description);
+        const { identity } = result;
+        return mcpHandler.fetch(request, {
+          authInfo: {
+            token: "[verified]", // the raw token is not passed on to tools
+            clientId: identity.clientId,
+            scopes: identity.scopes,
+            ...(typeof claims.exp === "number" ? { expiresAt: claims.exp } : {}),
+            resource: new URL(`${env.BASE_URL}/mcp`),
+            extra: { identity },
+          },
+        });
+      },
+      { resource: `${env.BASE_URL}/mcp`, requiredScopes: ["sales"] },
+    );
+  }
+  return protectedMcp;
+}
+
+export default {
+  async fetch(request): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (path === "/mcp") {
+      return mcpBehindAuth()(request);
+    }
+
+    // Better Auth: sign-up/sign-in, organizations, and the OAuth endpoints
+    // (/api/auth/oauth2/authorize, /token, /register, /consent, /continue, /jwks...).
+    if (path === "/api/auth" || path.startsWith("/api/auth/")) {
+      return getAuth().handler(request);
+    }
+
+    // Discovery documents MCP clients read after the first 401.
+    // Protected resource metadata (RFC 9728): served by the mcp() plugin.
+    if (path === "/.well-known/oauth-protected-resource" || path === "/.well-known/oauth-protected-resource/mcp") {
+      return getAuth().handler(request);
+    }
+    // Authorization server metadata (RFC 8414). The issuer is BASE_URL/api/auth,
+    // so the spec's well-known URL is /.well-known/oauth-authorization-server/api/auth.
+    if (path === "/.well-known/oauth-authorization-server/api/auth" || path === "/.well-known/oauth-authorization-server") {
+      return oauthProviderAuthServerMetadata(getAuth())(request);
+    }
+    if (path === "/.well-known/openid-configuration/api/auth" || path === "/api/auth/.well-known/openid-configuration") {
+      return oauthProviderOpenIdConfigMetadata(getAuth())(request);
+    }
+
+    if (request.method === "GET") {
+      if (path === "/sign-in") return signInPage();
+      if (path === "/select-company") return selectCompanyPage();
+      if (path === "/consent") return consentPage();
+
+      // A tiny health check, so a person (or a smoke test) can see the Worker is up.
+      if (path === "/") {
+        return Response.json({ name: "learn-mcp-step-05", mcp: `${url.origin}/mcp`, auth: "oauth", status: "ok" });
+      }
+    }
+
+    return new Response("Not found", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;

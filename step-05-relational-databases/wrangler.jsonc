@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  // Set to the day this step was created. No nodejs_compat flag is needed:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  // Public origin of this Worker. Better Auth uses it as the token issuer, and
+  // BASE_URL + "/mcp" is the resource every access token is bound to.
+  // .dev.vars overrides it with http://localhost:8787 for wrangler dev.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-05.naila-mcp.workers.dev"
+  },
+  // D1 (SQLite) holds auth data only: users, sessions, companies, members,
+  // OAuth clients and tokens. Step 05 shares the step 04 database, so the same
+  // account and company work here (BETTER_AUTH_SECRET must be the same too,
+  // because Better Auth's signing keys in D1 are encrypted with it).
+  //
+  // Business data lives in Neon Postgres. Its connection string is the
+  // DATABASE_URL secret (npx wrangler secret put DATABASE_URL), never in this
+  // file. Tables come from db/migrations/ (npm run db:migrate).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth",
+      "database_id": "5ae9d1a3-3cd3-46cd-af36-af741bba9bf3",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

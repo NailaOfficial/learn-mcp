@@ -1,0 +1,15 @@
+# Copy this file to .dev.vars (git ignores it) for `npm run dev` and the db scripts.
+# In production these come from wrangler.jsonc "vars" and `wrangler secret put`.
+
+# Local origin, so tokens are issued and checked for http://localhost:8787/mcp.
+BASE_URL=http://localhost:8787
+
+# The same secret as step 04: both steps share the auth database (D1), whose
+# signing keys are encrypted with it.
+# Production: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-string-of-at-least-32-chars
+
+# Neon connection string for this step's branch (step-05), from the Neon
+# console: Connect, choose branch step-05, copy the pooled connection string.
+# Production: npx wrangler secret put DATABASE_URL
+DATABASE_URL=postgresql://user:password@ep-example-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require

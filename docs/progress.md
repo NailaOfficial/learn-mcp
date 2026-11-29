@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-28 (step 04 tagged), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-29 (step 05 code written), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -22,6 +22,8 @@ Last updated: 2026-11-28 (step 04 tagged), by Claude in a cloud session for Nail
 ## In progress
 
 - Step 04 is verified (deployed version 085fd5cc, tested in claude.ai and ChatGPT, both used CIMD). Tagged `step-04-done` (4f5b472, confirmed with git ls-remote on the private repo). Silent walkthrough video and dubbing guide PDF made (kept outside the repo). Defence video postponed to about 10 to 12 Dec (link to be added to step-04-auth/NOTES.md).
+
+- Step 05 code is written and tested locally (67 tests, PGlite). Neon project `learn-mcp` (Singapore) with branch `step-05` created by Naila on 29 Nov. Next: Naila runs `npm run db:migrate` and `npm run db:seed`, sets the `DATABASE_URL` and `BETTER_AUTH_SECRET` secrets, deploys, tests in Claude and ChatGPT.
 
 ## Where the work lives (from 28 Nov 2026)
 
@@ -47,4 +49,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Step 05 (Relational Databases and Normal Forms with Neon), per the daily plan on 29 Nov. Naila needs a bootcamp-only Neon account first. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Step 05 live setup on Naila's PC (see step-05-relational-databases/NOTES.md, Commands). Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.

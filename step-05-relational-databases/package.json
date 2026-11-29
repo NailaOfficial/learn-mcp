@@ -1,0 +1,45 @@
+{
+  "name": "learn-mcp-step-05",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 05: the Stockroom sales server on Neon Postgres, with a 3NF schema and read-only tools",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector",
+    "auth:migration": "node --experimental-strip-types --no-warnings scripts/generate-migration.ts",
+    "db:migrate": "node --experimental-strip-types --no-warnings scripts/migrate.ts",
+    "db:seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
+    "db:generate-flat-sales": "node --experimental-strip-types --no-warnings scripts/generate-flat-sales.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@modelcontextprotocol/server": "2.4.0",
+    "@neondatabase/serverless": "1.2.2",
+    "agents": "0.34.1",
+    "better-auth": "1.7.28",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.9.2",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.168.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "allowScripts": {
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261123.1": true,
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "core-js-pure": false
+  }
+}
