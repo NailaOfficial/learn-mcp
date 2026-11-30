@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-30 (step 06 code written), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-30 (step 06 verified), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -25,7 +25,7 @@ Last updated: 2026-11-30 (step 06 code written), by Claude in a cloud session fo
 
 - Step 05 verified: deployed (5f928a08), Neon branch `step-05` migrated and seeded, tested in claude.ai and ChatGPT. Own auth D1 `learn-mcp-auth-05`, account naila-step05@example.com. Tagged `step-05-done` (ba83f46, confirmed with git ls-remote). Evidence: step-05-relational-databases/VERIFICATION.md.
 
-- Step 06 code written and tested locally (109 tests). Naila creating Neon branch `step-06` and D1 `learn-mcp-auth-06` on 30 Nov.
+- Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tag `step-06-done` to be pushed by Naila.
 
 ## Where the work lives (from 28 Nov 2026)
 
@@ -51,4 +51,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Step 06 live setup: D1 id into wrangler.jsonc, db:migrate, db:connector (Hyperdrive id into wrangler.jsonc), deploy, sign up naila-step06@example.com, seed, test. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Naila tags step-06-done; then step 07 (multi-tenancy) on 1 Dec. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.

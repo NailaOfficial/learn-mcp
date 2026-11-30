@@ -1,6 +1,8 @@
 # Step 06 notes: Production data tools on Neon (Hyperdrive, writes, row-level security)
 
-**Live MCP URL:** https://learn-mcp-step-06.naila-mcp.workers.dev/mcp (to be confirmed after the first deploy)
+**Live MCP URL:** https://learn-mcp-step-06.naila-mcp.workers.dev/mcp
+
+> Status (2026-11-30): deployed (version 5b2f4159) through Hyperdrive (caching off) as `mcp_connector`, RLS forced, tested in claude.ai and ChatGPT: paging, summaries, and orders SO-1204 and SO-1205 created. Evidence: VERIFICATION.md and the screenshots here.
 
 Stockroom's first paying customers are coming on: their staff page through thousands of orders and record new ones, and must never see another customer's rows, even if one of my queries has a bug. This step keeps the step 05 sales server and makes its data access production-ready.
 
@@ -79,7 +81,7 @@ The cursor is keyset pagination: the last order's date and ID. The next page sta
 ```powershell
 npm install
 npm run typecheck
-npm test                                   # 109 tests: database (PGlite, as mcp_connector) and Worker (workerd)
+npm test                                   # 110 tests: database (PGlite, as mcp_connector) and Worker (workerd)
 npm run db:migrate                         # owner connection string from .dev.vars, branch step-06
 npm run db:connector                       # connector password + Hyperdrive (caching off); prints the Hyperdrive id
 npm run deploy
@@ -93,3 +95,7 @@ Confirming requests go through Hyperdrive: Cloudflare dashboard, **Storage & Dat
 ## Defence notes (for the video at step 08)
 
 Questions to be ready for: Why is `set_config(..., true)` local to the transaction? What would go wrong with Hyperdrive caching on? Why does the matrix probe use an INSERT for WITH CHECK? Why can't the connector TRUNCATE?
+
+## Found while testing
+
+claude.ai showed the model only the text of `list_orders`, not `structuredContent`, so on "next page" it couldn't see `nextCursor` and used a date filter instead. The cursor is now written into the text too (with a test), and the next live run sent it.
