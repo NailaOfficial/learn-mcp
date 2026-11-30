@@ -25,7 +25,7 @@ Last updated: 2026-11-30 (step 06 verified), by Claude in a cloud session for Na
 
 - Step 05 verified: deployed (5f928a08), Neon branch `step-05` migrated and seeded, tested in claude.ai and ChatGPT. Own auth D1 `learn-mcp-auth-05`, account naila-step05@example.com. Tagged `step-05-done` (ba83f46, confirmed with git ls-remote). Evidence: step-05-relational-databases/VERIFICATION.md.
 
-- Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tag `step-06-done` to be pushed by Naila.
+- Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tagged `step-06-done` (f02286d, confirmed with git ls-remote).
 
 ## Where the work lives (from 28 Nov 2026)
 
