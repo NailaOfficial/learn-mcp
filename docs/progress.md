@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-29 (step 05 verified), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-11-30 (step 06 code written), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -23,7 +23,9 @@ Last updated: 2026-11-29 (step 05 verified), by Claude in a cloud session for Na
 
 - Step 04 is verified (deployed version 085fd5cc, tested in claude.ai and ChatGPT, both used CIMD). Tagged `step-04-done` (4f5b472, confirmed with git ls-remote on the private repo). Silent walkthrough video and dubbing guide PDF made (kept outside the repo). Defence video postponed to about 10 to 12 Dec (link to be added to step-04-auth/NOTES.md).
 
-- Step 05 verified: deployed (5f928a08), Neon branch `step-05` migrated and seeded, tested in claude.ai and ChatGPT. Own auth D1 `learn-mcp-auth-05`, account naila-step05@example.com. Tag `step-05-done` to be pushed by Naila. Evidence: step-05-relational-databases/VERIFICATION.md.
+- Step 05 verified: deployed (5f928a08), Neon branch `step-05` migrated and seeded, tested in claude.ai and ChatGPT. Own auth D1 `learn-mcp-auth-05`, account naila-step05@example.com. Tagged `step-05-done` (ba83f46, confirmed with git ls-remote). Evidence: step-05-relational-databases/VERIFICATION.md.
+
+- Step 06 code written and tested locally (109 tests). Naila creating Neon branch `step-06` and D1 `learn-mcp-auth-06` on 30 Nov.
 
 ## Where the work lives (from 28 Nov 2026)
 
@@ -49,4 +51,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Naila tags step-05-done; then step 06 (Hyperdrive, writes, row-level security) on 30 Nov. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Step 06 live setup: D1 id into wrangler.jsonc, db:migrate, db:connector (Hyperdrive id into wrangler.jsonc), deploy, sign up naila-step06@example.com, seed, test. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
