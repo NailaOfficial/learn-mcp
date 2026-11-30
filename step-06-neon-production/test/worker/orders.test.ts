@@ -149,3 +149,11 @@ describe("create_order", () => {
     expect((sc(await call(me, "list_orders", { limit: 1 })) as { matching: { orders: number } }).matching.orders).toBe(before);
   });
 });
+
+describe("the next page from the text alone", () => {
+  it("puts the cursor in the text, because some clients show the model only the text", async () => {
+    const r = await call(me, "list_orders", { limit: 10 });
+    const cursor = (sc(r) as { nextCursor: string }).nextCursor;
+    expect(text(r)).toContain(`cursor "${cursor}"`);
+  });
+});

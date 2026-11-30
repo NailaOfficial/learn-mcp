@@ -249,7 +249,7 @@ export function createServer(identity: Identity): McpServer {
         );
         const text =
           `${page.matching.orders} matching orders, ${page.matching.total} PKR in all. This page shows ${page.orders.length}` +
-          (page.nextCursor ? "; more pages follow (pass nextCursor)." : "; this is the last page.") +
+          (page.nextCursor ? `; more pages follow. For the next page call list_orders again with the same filters and cursor "${page.nextCursor}".` : "; this is the last page.") +
           "\n" + table(["order_no", "order_date", "customer", "items", "total"], page.orders, 50);
         return { content: [{ type: "text", text }], structuredContent: page };
       } catch (error) {
