@@ -22,7 +22,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-07",
-      "database_id": "00000000-0000-0000-0000-000000000007",
+      "database_id": "cf0bdd72-4f30-4723-a69a-2f6baef04e5d",
       "migrations_dir": "migrations"
     }
   ],
