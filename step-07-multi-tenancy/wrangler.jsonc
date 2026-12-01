@@ -32,7 +32,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "00000000000000000000000000000007"
+      "id": "67301953b488487786a6569b0496a3bf"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-07,
