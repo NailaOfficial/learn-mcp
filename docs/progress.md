@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-11-30 (step 06 verified), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-12-01 (step 07 code written), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -27,6 +27,8 @@ Last updated: 2026-11-30 (step 06 verified), by Claude in a cloud session for Na
 
 - Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tagged `step-06-done` (f02286d, confirmed with git ls-remote).
 
+- Step 07 code written and tested locally (129 tests). Live setup on Naila's PC in progress (D1 learn-mcp-auth-07, KV, branch step-07, two Hyperdrive configs).
+
 ## Where the work lives (from 28 Nov 2026)
 
 Work from step 04 on is pushed to the private repo `NailaOfficial/learn-mcp-private` (remote `origin` on Naila's PC; the public fork is remote `fork`). Around 12 to 13 Dec everything (commits and tags) is pushed to the fork, the fork is the one submitted.
@@ -51,4 +53,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Naila tags step-06-done; then step 07 (multi-tenancy) on 1 Dec. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Step 07 live setup and two-company test. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
