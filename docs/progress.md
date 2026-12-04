@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-12-01 (step 07 code written), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-12-04 (step 07 verified), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -27,7 +27,7 @@ Last updated: 2026-12-01 (step 07 code written), by Claude in a cloud session fo
 
 - Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tagged `step-06-done` (f02286d, confirmed with git ls-remote).
 
-- Step 07 code written and tested locally (129 tests). Live setup on Naila's PC in progress (D1 learn-mcp-auth-07, KV, branch step-07, two Hyperdrive configs).
+- Step 07 verified: D1 learn-mcp-auth-07, KV CACHE, Neon branch step-07 with two databases (neondb and stockroom_enterprise), two Hyperdrive configs (caching off), deployed ee60d4ec, tested in claude.ai and ChatGPT with two companies (shared and enterprise) and a refused cross-company request. Accounts naila-step07 and naila-ent07. Evidence: step-07-multi-tenancy/VERIFICATION.md. Tag `step-07-done` pending.
 
 ## Where the work lives (from 28 Nov 2026)
 
@@ -53,4 +53,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Step 07 live setup and two-company test. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Tag step-07-done, then Step 08 (semantic search with pgvector). Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.

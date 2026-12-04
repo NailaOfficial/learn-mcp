@@ -1,6 +1,6 @@
 # Step 07 notes: Multi-tenant MCP servers and databases
 
-**Live MCP URL:** https://learn-mcp-step-07.naila-mcp.workers.dev/mcp (to be confirmed after the first deploy)
+**Live MCP URL:** https://learn-mcp-step-07.naila-mcp.workers.dev/mcp (deployed 2026-12-04, tested in claude.ai and ChatGPT, see [VERIFICATION.md](VERIFICATION.md))
 
 The step 06 sales server made multi-tenant by design. The decision record, the comparison of isolation models and the cross-tenant results are in **[TENANCY.md](TENANCY.md)**.
 
