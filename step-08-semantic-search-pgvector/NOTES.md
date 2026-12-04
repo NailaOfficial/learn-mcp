@@ -1,6 +1,6 @@
 # Step 08 notes: Search by meaning with pgvector
 
-**Live MCP URL:** https://learn-mcp-step-08.naila-mcp.workers.dev/mcp (deployment and live tests: see [VERIFICATION.md](VERIFICATION.md))
+**Live MCP URL:** https://learn-mcp-step-08.naila-mcp.workers.dev/mcp (deployed 2026-12-04, tested in claude.ai and ChatGPT, see [VERIFICATION.md](VERIFICATION.md))
 
 The step 07 multi-tenant sales server, now able to answer from a company's own policy documents and to find products by what they are for. Search by meaning lives in the same Neon tables, under the same row-level security. There is no separate vector database.
 
@@ -37,6 +37,10 @@ npm run db:explain -- --org <companyId>   # how Postgres runs the search
 - **Tenant isolation.** The question is embedded outside any transaction, then the search runs inside `forTenant`, so the database itself keeps the search inside the signed-in company. No tool takes a company ID. Tests ask the same question as two companies and check each gets its own rule.
 - **HNSW and several companies in one index.** HNSW is approximate and the index is shared by all companies, so the database may pick its nearest candidates first and drop other companies' rows afterwards (RLS and `WHERE org_id`). A small company can then get fewer than `limit` results. For this bootcamp's data sizes that is fine, and we accept it because correctness (never another company's row) is guaranteed by RLS, not by the index. A partial index per large company or raising `hnsw.ef_search` are the fixes if it shows up.
 - **Test embedder.** CI cannot call Workers AI, so tests and the question set use a word-hashing embedder. It proves the plumbing, the isolation and the baseline; only `--real` measures real quality, and the thresholds were chosen from that run.
+
+## Choosing the threshold
+
+The thresholds were chosen from the real bge-m3 run, not guessed: answerable questions scored 0.677 or more, unanswerable ones 0.467 or less, so `SEARCH_THRESHOLD` 0.55 stays in the gap. `PRODUCT_THRESHOLD` is 0.5 (the HDMI cable scored 0.72 for a description that never says HDMI).
 
 ## Defence notes (step 08 video)
 

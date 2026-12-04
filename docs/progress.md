@@ -53,4 +53,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Step 08 (semantic search with pgvector): code and 147 tests done in the cloud session; live setup, real-embedding eval and testing in Claude and ChatGPT next. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Tag step-08-done (Naila), then Step 09 (React widgets via MCP Apps). Step 08 is verified live in Claude and ChatGPT; milestone backup zip and defence points still to prepare. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
