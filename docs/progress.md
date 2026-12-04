@@ -27,7 +27,7 @@ Last updated: 2026-12-04 (step 07 verified), by Claude in a cloud session for Na
 
 - Step 06 verified: Hyperdrive dfa9abcc (caching off), connector role, RLS forced, deployed 5b2f4159, tested in claude.ai and ChatGPT. Account naila-step06@example.com. Tagged `step-06-done` (f02286d, confirmed with git ls-remote).
 
-- Step 07 verified: D1 learn-mcp-auth-07, KV CACHE, Neon branch step-07 with two databases (neondb and stockroom_enterprise), two Hyperdrive configs (caching off), deployed ee60d4ec, tested in claude.ai and ChatGPT with two companies (shared and enterprise) and a refused cross-company request. Accounts naila-step07 and naila-ent07. Evidence: step-07-multi-tenancy/VERIFICATION.md. Tag `step-07-done` pending.
+- Step 07 verified: D1 learn-mcp-auth-07, KV CACHE, Neon branch step-07 with two databases (neondb and stockroom_enterprise), two Hyperdrive configs (caching off), deployed ee60d4ec then 643628b4 (health-name fix), tested in claude.ai and ChatGPT with two companies (shared and enterprise) and a refused cross-company request. Accounts naila-step07 and naila-ent07. Evidence: step-07-multi-tenancy/VERIFICATION.md. Tag `step-07-done` pending.
 
 ## Where the work lives (from 28 Nov 2026)
 
