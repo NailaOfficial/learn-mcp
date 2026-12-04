@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-12-04 (step 07 verified), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-12-04 (step 08 verified and tagged), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -54,3 +54,5 @@ npm run deploy   # after npx wrangler login
 ## Next exact action
 
 Tag step-08-done (Naila), then Step 09 (React widgets via MCP Apps). Step 08 is verified live in Claude and ChatGPT; milestone backup zip and defence points still to prepare. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+
+- Step 08 verified: D1 learn-mcp-auth-08, KV CACHE, Neon branch step-08, Hyperdrive 2ed81601 and ab706e53 (caching off), deployed 1bca527b. pgvector search with real bge-m3 (eval 10/10 found, 2/2 abstained at threshold 0.55). Tested in claude.ai and ChatGPT with two companies (same 7% discount question: company A line 1, company B line 2). Tagged `step-08-done` (e8c3697, confirmed with git ls-remote). Evidence: step-08-semantic-search-pgvector/VERIFICATION.md. Milestone: defence video pending (about 10 to 12 Dec).
