@@ -53,4 +53,4 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Tag step-07-done, then Step 08 (semantic search with pgvector). Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
+Step 08 (semantic search with pgvector): code and 147 tests done in the cloud session; live setup, real-embedding eval and testing in Claude and ChatGPT next. Defence videos for steps 4, 8, 10, 15, 18 and 21 are planned for the end; Claude prepares points and questions, never a script to read.
