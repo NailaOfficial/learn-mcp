@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars (git ignores it) for the db scripts and wrangler dev.
+
+# Local origin, so tokens are issued and checked for http://localhost:8787/mcp.
+BASE_URL=http://localhost:8787
+
+# Any long random string, at least 32 characters, for local runs only.
+BETTER_AUTH_SECRET=replace-with-a-long-random-string-of-at-least-32-chars
+
+# The OWNER connection string for Neon branch step-09 (Neon console: Connect,
+# branch step-09, role neondb_owner). Used only by npm run db:migrate,
+# db:seed and db:connector on your computer. The Worker never sees it: it
+# reaches Neon through Hyperdrive as the mcp_connector role.
+DATABASE_URL=postgresql://neondb_owner:password@ep-example-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
