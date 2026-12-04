@@ -112,7 +112,7 @@ export default {
 
       // A tiny health check, so a person (or a smoke test) can see the Worker is up.
       if (path === "/") {
-        return Response.json({ name: "learn-mcp-step-06", mcp: `${url.origin}/mcp`, auth: "oauth", status: "ok" });
+        return Response.json({ name: "learn-mcp-step-07", mcp: `${url.origin}/mcp`, auth: "oauth", status: "ok" });
       }
     }
 
