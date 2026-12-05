@@ -1,0 +1,64 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  // The skill files in skills/ are Markdown. This rule bundles them into the Worker as text,
+  // because a Worker has no file system to read them from at run time.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // The step was created on 2026-12-01, but the newest workerd release
+  // (1.20261129) supports dates up to 2026-11-30, so this is the newest date
+  // the runtime accepts. Node.js compatibility (used by pg) is on by default
+  // for dates from 2026-08-04, so no flag is needed.
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-10.naila-mcp.workers.dev",
+    // Search by meaning (src/embedding.ts): the lowest cosine similarity a
+    // policy passage or a product needs to be returned. Below it the tool
+    // abstains. Tuned with npm run eval:retrieval and the real model.
+    "SEARCH_THRESHOLD": "0.55",
+    "PRODUCT_THRESHOLD": "0.5"
+  },
+  // Workers AI, used only to embed text (bge-m3, 1,024 dimensions).
+  "ai": {
+    "binding": "AI"
+  },
+  // Auth data only (users, companies, members, invitations, OAuth). Its own
+  // database per step, so earlier steps stay untouched while graded.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-10",
+      "database_id": "REPLACE_WITH_D1_ID_FOR_learn-mcp-auth-10",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Cache only, every key starts with the company (tenantKey):
+  //   org:<orgId>:tenant    the company's tier and database (60 s)
+  //   org:<orgId>:settings  the company's settings (5 min, cleared on update)
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "REPLACE_WITH_KV_ID_FOR_learn-mcp-step-10-cache"
+    }
+  ],
+  // The tenant router's databases (src/db.ts), both on Neon branch step-10,
+  // both reached as mcp_connector with query caching OFF (npm run db:connector):
+  //   HYPERDRIVE             database neondb: the shared tier, rows kept apart by RLS
+  //   HYPERDRIVE_ENTERPRISE  database stockroom_enterprise: one dedicated company
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID_learn-mcp-step-10"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID_learn-mcp-step-10-enterprise"
+    }
+  ]
+}
