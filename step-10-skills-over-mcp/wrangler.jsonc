@@ -54,11 +54,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "REPLACE_WITH_HYPERDRIVE_ID_learn-mcp-step-10"
+      "id": "18b8a2411511407cbe7dcb222ef16132"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "REPLACE_WITH_HYPERDRIVE_ID_learn-mcp-step-10-enterprise"
+      "id": "44c28e38d2a24a448d0abab9959c8363"
     }
   ]
 }
