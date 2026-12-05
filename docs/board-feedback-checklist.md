@@ -8,6 +8,8 @@ Written 5 Dec 2026 from the Examination Board's feedback to two other candidates
 - The step's 10 practice questions answered by Naila alone in NOTES.md before opening the answers. Not graded.
 - Tag once. Do not re-tag. Tag only after live verification (the Board penalised tags repeated up to -v8).
 - Own resources per step: Worker, D1, KV, Neon branch, Hyperdrive pair, queues, Workflow. Done through step 10.
+- Found 5 Dec: steps 2, 3 and 4 all use one KV namespace (`NOTES`, 365b7d98...). AGENTS.md (Copying a step) wants a new KV for the notes in steps 3 and 4. Fix in the cleanup pass on 11 or 12 Dec together with the compatibility dates (new KV, redeploy, tag moves once).
+- Account inventory 5 Dec (from wrangler): Hyperdrive 9 of 10 (free limit), D1 7 of 10, KV 5. Step 11 needs 2 more Hyperdrive configs, so Workers Paid is needed before its deploy. Neon: existing project holds main and step-05 to step-10 (7 of 10); steps 11 to 13 fit; from step 14 a second Neon project.
 - Compatibility date = the day the step was created, in UTC; no nodejs_compat flag; TypeScript 7. Steps 11 and later: set the date to the day of creation. Steps 7 to 10 still carry 2026-11-30 (created 12-01, 12-04, 12-04, 12-05): decide on a fix pass on 11 or 12 Dec (needs a redeploy; tags would move).
 - Tests pass on a fresh database; when a tool starts asking for confirmation, update the old tests in the same step.
 - Zod 4 schemas wrapped in `z.object(...)`; Cloudflare Vitest plugin `@cloudflare/vitest-plugin`. Both already so.
