@@ -70,7 +70,7 @@ Note-ID completion for `note://{id}` (step 03) looked only at the first page of 
 
 - No email verification and no password reset (no mail service). Fine for the bootcamp, not for a paying client.
 - The notification limit above.
-- The step 02 and 03 notes (keys `note:<id>`) are still in the shared KV namespace but are invisible here, because step 04 only reads `org:...` keys.
+- The step 02 and 03 notes (keys `note:<id>`) are not in this step's KV namespace any more (see the change on 5 Dec below), and step 04 only reads `org:...` keys anyway.
 
 ## How to run and test locally
 
@@ -85,3 +85,7 @@ npm run dev                          # http://localhost:8787
 ```
 
 `npm run auth:migration` regenerates `migrations/0001_better_auth.sql` from `src/auth-options.ts`. Once a migration has been applied to the real D1, never edit it: add `0002_...` instead.
+
+## Change on 5 Dec 2026 (own KV namespace)
+
+This step first used the step 02 `NOTES` namespace. The bootcamp's rule is that every step owns its resources, so on 5 Dec I created `learn-mcp-step-04-notes` and pointed this step at it. The code is unchanged. The old namespace is kept. The new namespace starts empty, so notes made in the earlier tests are not listed. Pushed as tag `step-04-done-v2`; `step-04-done` is not moved (SUBMITTING.md: tags are final).

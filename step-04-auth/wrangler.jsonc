@@ -29,13 +29,13 @@
     }
   ],
   // The notes live in Workers KV so every copy of the Worker sees the same data.
-  // Step 04 reuses the step 02 NOTES namespace. Its keys now start with
+  // Step 04 has its own notes namespace (learn-mcp-step-04-notes). Its keys start with
   // org:<orgId>:user:<userId>:, so they never mix with the older note:<id> keys.
   // (A namespace id is not a secret.)
   "kv_namespaces": [
     {
       "binding": "NOTES",
-      "id": "365b7d981e4f4e1f926112fe81fd6612"
+      "id": "036dbf7e877548c982e5199e6f6b9c01"
     }
   ]
 }

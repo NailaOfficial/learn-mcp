@@ -11,13 +11,13 @@
     "enabled": true
   },
   // The notes live in Workers KV so every copy of the Worker sees the same data.
-  // Step 03 reuses the NOTES namespace created in step 02, so the same notes
-  // show up as tools, resources and in the prompt. (A namespace id is not a
-  // secret.) A fresh namespace: npx wrangler kv namespace create NOTES
+  // Step 03 has its own notes namespace (learn-mcp-step-03-notes), so no other
+  // step shares its data. The tools, resources and the prompt all read it.
+  // (A namespace id is not a secret.)
   "kv_namespaces": [
     {
       "binding": "NOTES",
-      "id": "365b7d981e4f4e1f926112fe81fd6612"
+      "id": "a18c44385d2240a6a68823057ec02bdf"
     }
   ]
 }

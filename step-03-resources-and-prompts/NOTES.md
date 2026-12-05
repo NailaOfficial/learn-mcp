@@ -83,7 +83,7 @@ npm run dev         # http://localhost:8787/mcp
 
 ## How to deploy
 
-The KV namespace from step 02 is already in `wrangler.jsonc`, so no new namespace is needed:
+Step 03 has its own KV namespace, `learn-mcp-step-03-notes`, already in `wrangler.jsonc` (created on 5 Dec; see the change note at the end):
 
 ```powershell
 cd C:\Users\nc\learn-mcp\step-03-resources-and-prompts
@@ -112,3 +112,7 @@ Choose transport "Streamable HTTP", URL `https://learn-mcp-step-03.naila-mcp.wor
 - **Prompts: not shown.** `/` lists only ChatGPT's own commands (`chatgpt-4.png`).
 - **Resources: not shown.** The `+` menu offers Stockroom Step 03 only as a plugin to mention, with no notes to attach (`chatgpt-3.png`).
 - So in ChatGPT the manager's weekly summary is asked in plain words and the model uses the tools. This is the cross-client gap that skills over MCP (step 10) are meant to close; the Inspector screenshots prove the server side.
+
+## Change on 5 Dec 2026 (own KV namespace)
+
+This step first reused the step 02 `NOTES` namespace. The bootcamp's rule is that every step owns its resources, so on 5 Dec I created `learn-mcp-step-03-notes` and pointed this step at it. The code is unchanged. The old namespace and its notes are kept for steps 02 and 03's earlier evidence. The new namespace starts empty. Pushed as tag `step-03-done-v2`; `step-03-done` is not moved (SUBMITTING.md: tags are final).
