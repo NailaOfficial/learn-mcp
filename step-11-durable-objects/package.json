@@ -1,0 +1,68 @@
+{
+  "name": "learn-mcp-step-11",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Step 11: Stockroom sales server with per-user state in Durable Objects (draft orders and a rate limit)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc && tsc -p widgets",
+    "test": "vitest run",
+    "inspector": "npx @modelcontextprotocol/inspector",
+    "auth:migration": "node --experimental-strip-types --no-warnings scripts/generate-migration.ts",
+    "db:migrate": "node --experimental-strip-types --no-warnings scripts/migrate.ts",
+    "db:seed": "node --experimental-strip-types --no-warnings scripts/seed.ts",
+    "db:generate-flat-sales": "node --experimental-strip-types --no-warnings scripts/generate-flat-sales.ts",
+    "db:connector": "node --experimental-strip-types --no-warnings scripts/connector.ts",
+    "embed": "node --experimental-strip-types --no-warnings scripts/embed.ts",
+    "eval:retrieval": "node --experimental-strip-types --no-warnings scripts/eval-retrieval.ts",
+    "db:explain": "node --experimental-strip-types --no-warnings scripts/explain.ts",
+    "tenant:set-tier": "node --experimental-strip-types --no-warnings scripts/set-tier.ts",
+    "build:widgets": "node --experimental-strip-types --no-warnings scripts/build-widgets.ts",
+    "predev": "npm run build:widgets",
+    "predeploy": "npm run build:widgets",
+    "pretest": "npm run build:widgets",
+    "pretypecheck": "npm run build:widgets"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.28",
+    "@better-auth/mcp": "1.7.28",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/core": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.28",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.9.2",
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-pgvector": "0.1.1",
+    "@neondatabase/serverless": "1.2.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "5.1.2",
+    "wrangler": "4.168.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "allowScripts": {
+    "workerd@1.20260815.1": true,
+    "workerd@1.20261123.1": true,
+    "esbuild@0.28.1": true,
+    "esbuild@0.28.2": true,
+    "core-js-pure": false
+  }
+}
