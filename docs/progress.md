@@ -1,5 +1,7 @@
 # Progress (learner file)
 
+See also `docs/board-feedback-checklist.md` (marks other candidates lost, and the 5 Dec bootcamp update merged into this repo).
+
 Last updated: 2026-12-05 (step 09 tagged; step 10 deployed and verified, tag pending), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
