@@ -1,6 +1,6 @@
 # Progress (learner file)
 
-Last updated: 2026-12-05 (step 09 tagged; step 10 code and tests done, deploy pending), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-12-05 (step 09 tagged; step 10 deployed and verified, tag pending), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -29,7 +29,7 @@ Last updated: 2026-12-05 (step 09 tagged; step 10 code and tests done, deploy pe
 
 - Step 07 verified: D1 learn-mcp-auth-07, KV CACHE, Neon branch step-07 with two databases (neondb and stockroom_enterprise), two Hyperdrive configs (caching off), deployed ee60d4ec then 643628b4 (health-name fix), tested in claude.ai and ChatGPT with two companies (shared and enterprise) and a refused cross-company request. Accounts naila-step07 and naila-ent07. Evidence: step-07-multi-tenancy/VERIFICATION.md. Tag `step-07-done` pending.
 
-- Step 10 (Skills over MCP): code and 170 tests done in the cloud session on 5 Dec; waiting for Naila to create D1 learn-mcp-auth-10, KV, Neon branch step-10 and two Hyperdrive configs, then deploy and live tests. wrangler.jsonc has REPLACE_WITH_... placeholders for the ids.
+- Step 10 (Skills over MCP): deployed (version 59158f0f) and verified live on 5 Dec. Claude loads the shared skill, follows the company playbook and reloads when the playbook changes; ChatGPT has partial skill support and used `get_company_playbook`; the Enterprise company saw no playbook (isolation). Blurred screenshots `claude.png`..`claude-5.png`, `chatgpt.png`, `chatgpt-2.png`, `chatgpt-enterprise-1..3.png` are in the step folder. Next: Naila tags `step-10-done`. Milestone: defence video pending (about 10 to 12 Dec).
 
 ## Where the work lives (from 28 Nov 2026)
 
