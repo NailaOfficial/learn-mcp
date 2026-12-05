@@ -34,7 +34,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-10",
-      "database_id": "REPLACE_WITH_D1_ID_FOR_learn-mcp-auth-10",
+      "database_id": "084d0dd5-e616-4b3d-9219-84c900cc37f8",
       "migrations_dir": "migrations"
     }
   ],
@@ -44,7 +44,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "REPLACE_WITH_KV_ID_FOR_learn-mcp-step-10-cache"
+      "id": "20a90077d9054a2792ebcfe642744e7d"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-10,
