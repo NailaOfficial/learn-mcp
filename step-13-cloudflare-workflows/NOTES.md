@@ -54,3 +54,12 @@ npm run deploy
 - Publishing means marking the report `published` in the database. Sending it somewhere (email, a client portal) is not built.
 - Approval waits 7 days; a longer or shorter time would be a client decision.
 - Only one report per company and year can be live at a time.
+
+## Reflection
+
+1. Step 12 mein Queue se background mein orders banaye the. Is step mein samajh aaya ke Workflow report banane ke qadam sambhalta hai aur waitForEvent se admin ki approval tak ruk sakta hai. Publish karne se pehle dobara check hota hai ke approve karne wala abhi bhi admin hai.
+
+2. ChatGPT mein “account already connected” aaya to Enterprise account jorne mein dikkat hui. Claude ki rehnumai mein browser ka us site ka data clear kiya, phir doosra account connect karke check kiya ke doosri company ka report run nazar nahi aata.
+
+3. Main Cloudflare ki Workflows docs mein khud parhna chahti hoon ke kisi qadam par error aaye to Workflow retry kaise karta hai aur pehle se hua kaam dobara karne se kaise bachta hai.
+
