@@ -32,7 +32,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-13",
-      "database_id": "REPLACE-WITH-NEW-D1-ID",
+      "database_id": "c606e3ff-6b9d-499f-8175-9abb06b67d3a",
       "migrations_dir": "migrations"
     }
   ],
@@ -77,7 +77,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "REPLACE-WITH-NEW-KV-ID"
+      "id": "657eda45d4b1454b85b17f037350aa17"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-13,
@@ -87,11 +87,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "REPLACE-WITH-HYPERDRIVE-ID"
+      "id": "089deba0f50c45e0ab4da27f635bc299"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "REPLACE-WITH-HYPERDRIVE-ENTERPRISE-ID"
+      "id": "8f981547939145d9a3bb08763aad41d4"
     }
   ]
 }
