@@ -32,7 +32,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-11",
-      "database_id": "REPLACE_WITH_STEP_11_D1_ID",
+      "database_id": "61b82f97-d9f9-4cc9-a888-0accab633245",
       "migrations_dir": "migrations"
     }
   ],
