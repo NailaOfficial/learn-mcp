@@ -49,7 +49,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "REPLACE_WITH_STEP_11_KV_ID"
+      "id": "be98a3992edc47e685a66be861009c93"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-11,
