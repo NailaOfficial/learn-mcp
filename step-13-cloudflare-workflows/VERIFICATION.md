@@ -31,4 +31,4 @@ Tenant isolation: a run ID from one company is invisible to another, for both st
 - The real engine (wait, event, retries) was exercised live for the normal path only. A real failure and retry was not forced.
 - Publishing only marks the row `published`.
 
-Screenshots are saved in this folder.
+Screenshots are saved in this folder (blurred copies; `claude*.png`, `chatgpt*.png`, `cloudflare-*.png`).
