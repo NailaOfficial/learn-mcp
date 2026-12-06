@@ -52,3 +52,29 @@ Written 5 Dec 2026 from the Examination Board's feedback to two other candidates
 
 - Steps 22 to 24 (exam preparation) are not judged. Do them only after step 21 and the defences are done.
 - After step 10, an optional early sitting of the book's Connector sample exam (step 10 README). Never paste exam questions into an AI chat.
+
+## Added 6 Dec from two more graded candidates (880 and 910) and the 5 to 6 Dec announcements
+
+Junaid (880) and Zeeshan (910) lost marks as follows. Each line is a check for this project.
+
+- **Every deployed URL must still answer on the day of grading (Junaid, fail rule).** He deleted Workers of steps 4 to 12 to fit the free plan, and the rubric treats an unreachable URL as a fail. Never delete a step's Worker, D1, KV, queue or Workflow. Naila is on Workers Paid. If anything must go, say in that step's NOTES.md how a grader can verify it.
+- **One Neon branch per step (Junaid: steps 7 to 20 shared branches).** Keep `step-NN` branches; from step 14 a second Neon project (free plan: 10 branches per project). Record each branch name in NOTES.md.
+- **"In my words" and reflections are written by Naila first (Junaid).** The commit log showed Claude drafted them first. Claude asks questions and reviews afterwards; it never drafts the reflection or "In my words" text. Reflections are also expanded: what was hard and how she got past it, and what she will learn next on her own.
+- **Real client for the capstone (Junaid, Maryam, Zeeshan, Wania got it right).** One real person or classmate runs the acceptance tests and gives feedback; their words go in CLIENT.md. Do not leave CLIENT.md as the template (Zeeshan lost 60 for this).
+- **Capstone completeness (Zeeshan, -60):** CLIENT.md filled with discovery notes, client feedback and acceptance tests; real evaluation results (no placeholders); the "Sell the work, not the software" paragraph; step 21 `claude.png` and `chatgpt.png`. Below 14 of 20 on the capstone the submission is returned as incomplete.
+- **Reflections in steps 18 to 21 (Zeeshan, -15):** every step has its three lines, including the last four.
+- **Tag hygiene (Zeeshan, -15):** `step-NN-done` must point to the commit that finishes step NN (his step-19-done pointed at step 20). Before the form, run a tag audit: for each tag, `git log -1 --format=%H step-NN-done` and check that the commit touches that step's folder and is not later than the next step's first commit. No re-tag beyond the one existing `step-12-done-v2`.
+- **Compatibility date and `nodejs_compat` (Zeeshan, Wania, Maryam):** no `nodejs_compat`; date = creation day in UTC. Steps 7 to 10 are the known exception, see the cleanup pass.
+- **Screenshots (all):** every step has its own `claude.png` and `chatgpt.png`, different in every step, showing the step's own tools and widgets. No image reused.
+- **Defences (Wania, -50 for none):** all six plus the capstone demo are linked in each milestone step's NOTES.md (YouTube). Naila records them herself in her own voice.
+- **Evaluations (Wania, Maryam):** automated eval through the Claude API's MCP connector (not Claude Code print mode); the manual pass typed by Naila herself in Claude Desktop and ChatGPT (step 21 too, not claude.ai only). Claude must never type the manual-pass prompts into a client.
+- **Step 20 on a fresh database (Maryam):** all tests pass; update tests when a tool starts asking for confirmation; carry the step 21 fixes (closed-socket error) back to step 20.
+- **Honest gaps in NOTES.md (praised by every Board letter):** state what was not done or only tested by automated tests (for example removal and demotion mid-run in step 13).
+- **Do not push to `panaversity/learn-mcp`.** The Board told Junaid to push README improvements to upstream main because he had write access. Naila does not; AGENTS.md says never. Improvement ideas go in an issue.
+
+### Dates and sessions from the announcements
+
+- The hackathon closes Sunday 13 Dec 2026 11:59 PM PKT. Steps 1 to 21 are graded; steps 22 to 24 are optional and not judged.
+- Mentor sessions (PKT): 7 Dec steps 00 to 04; 8 Dec steps 05 to 12; 9 Dec steps 13 to 16; 10 Dec steps 17 to 20; 11 Dec steps 21 to 23; 12 Dec onsite MCQ practice. These are class timings, not Naila's own schedule (hers is in HANDOFF.md).
+- The bootcamp was updated 5 Dec (practice questions, steps 22 to 24). The private repo already has the updated AGENTS.md. Before the public fork move, sync with upstream (`git fetch upstream`) and keep the bootcamp's version of any bootcamp-owned file; Naila's notes stay in NOTES.md.
+- The student guide (docs/student-guide.md) maps 15 classes to the steps; the 13-in-6 plan is only the teachers' pacing for the GAIC group.
