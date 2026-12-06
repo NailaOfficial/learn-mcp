@@ -40,6 +40,14 @@ npm run deploy
 - **A fixed cutoff.** The count step fixes the newest order the pages may read, so orders added during the run cannot shift a page.
 - **Failure is recorded.** When retries run out, the run row says `failed` with only the database error code (never the message, which can quote data), and the error is rethrown so the engine shows it as errored.
 
+## Live tests (6 December 2026)
+
+- claude.ai: started a 2026 report, watched it page through, wait for approval, approve it and publish. A second start for the same year returned the same run.
+- ChatGPT, same company: saw the same run and numbers.
+- Cloudflare dashboard: the Workflow instance shows each step and the wait.
+- ChatGPT with an Enterprise account (dedicated database): could not see or approve the other company's run (same "not found" answer), and ran and published its own report.
+- Not repeated live: removal or demotion in the middle of a run, and a member refused on approval. Those are covered by the automated tests only.
+
 ## Known limits (honest)
 
 - The tests replace the engine's `step` with a stand-in; the real engine (sleep, event, retry timing) is only exercised in the live test.
