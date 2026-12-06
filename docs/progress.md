@@ -2,7 +2,7 @@
 
 See also `docs/board-feedback-checklist.md` (marks other candidates lost, and the 5 Dec bootcamp update merged into this repo).
 
-Last updated: 2026-12-05 (step 09 tagged; step 10 deployed and verified, tag pending), by Claude in a cloud session for Naila Ameer.
+Last updated: 2026-12-06 (step 12 tagged `step-12-done-v2`; step 13 code written, tests pass, not deployed), by Claude in a cloud session for Naila Ameer.
 
 ## Upstream
 
@@ -57,7 +57,7 @@ npm run deploy   # after npx wrangler login
 
 ## Next exact action
 
-Step 12 (Queues) is deployed (version 24e7db44) and verified live in Claude, ChatGPT and an Enterprise account; screenshots and VERIFICATION.md are in the repo. Waiting for Naila's reflection lines and practice-question line in step-12-queues/NOTES.md, then she tags `step-12-done`. Next: step 13 (Workflows).
+Step 13 (Cloudflare Workflows): code and tests are written and pass locally (238 tests, typecheck clean). Not deployed yet. Next: Naila creates the Step 13 resources (D1, KV, Neon branch, two Hyperdrive configs, two queues), the placeholders in `step-13-cloudflare-workflows/wrangler.jsonc` are replaced with her IDs, then deploy, live test in Claude and ChatGPT, screenshots, VERIFICATION.md Live section, reflection by Naila, one tag `step-13-done`.
 
 Previous: Step 11 (Durable Objects) is verified live and tagged `step-11-done` (8ed4611, confirmed with git ls-remote, 6 Dec). Worker version f2567b32, D1 learn-mcp-auth-11, KV CACHE, Neon branch step-11, Hyperdrive a8747e7e and 65a29930 (caching off), Workers Paid plan active. Tested in claude.ai and ChatGPT: draft across messages and submit (SO-1204), exact limit of 20 write calls per minute, same draft in both apps, a second user on an enterprise company with its own draft and no leak. Evidence: step-11-durable-objects/VERIFICATION.md. The step 11 video and PDF are made (kept out of the repo). Next: defence videos for steps 4, 8 and 10 (Naila records with her own voice, Claude gives points and questions only, never a script), then step 12 (Queues). Still open: compat dates of steps 7 to 10 (cleanup with -v2 tags), the 25 dollar spending limit (do not set before discussing), budget alerts 7 and 10 dollars, Neon second project after step 13, Naila's reflection lines for steps 1 to 9.
 
