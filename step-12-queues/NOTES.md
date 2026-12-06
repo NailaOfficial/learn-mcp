@@ -4,6 +4,10 @@
 
 The step 11 server, now able to import many orders from a CSV in the background, using a Cloudflare Queue and a dead-letter queue.
 
+## Live tests (6 Dec 2026)
+
+Deployed as `learn-mcp-step-12` (version 24e7db44). In Claude the 12-line sample file gave 8 orders (SO-1204 to SO-1211) and 4 clear failure reasons; ChatGPT, on the same company, saw that import and ran its own (2 created, SO-1212 and SO-1213, 1 failed); an Enterprise account in ChatGPT saw no imports from the other company and could not read its import ID, then ran its own import in its own database. The Cloudflare dashboard shows 3 messages ingested and acknowledged on the main queue, none retried, and nothing in the dead-letter queue. Delivery to the dead-letter queue and removing or demoting a user in the middle of a real import were tested only by the automated tests (see VERIFICATION.md). Screenshots are in this folder.
+
 ## What changed from step 11
 
 - `src/imports.ts`: the whole import flow. `parseOrdersCsv` reads the file, `startImport` saves one row per line and puts the good lines on the queue in groups of ten, `processChunk` is the consumer that creates the orders, `recordDeadLetter` is the consumer of the dead-letter queue, `handleQueue` acknowledges or retries each message on its own, and `importStatus` counts the lines.
