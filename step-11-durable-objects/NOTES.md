@@ -40,3 +40,9 @@ npm run deploy
 ## Live tests (2026-12-06)
 
 Results are in [VERIFICATION.md](VERIFICATION.md). In short: the draft grew across messages and was submitted as order SO-1204 (Claude); exactly 20 write calls per minute were accepted and the rest refused with a wait time (Claude); the same user saw the same draft in ChatGPT; a second user on an enterprise company saw no draft of the first user and kept a separate one (ChatGPT), and the first user's draft was unchanged afterwards.
+
+## Reflection (Naila)
+
+1. Is step mein samajh aaya ke draft order ko messages ke darmiyan kaise sambhal kar rakha jata hai. Durable Object draft aur calls ki ginti sambhalta hai, jabke final order Neon mein save hota hai.
+2. Mujhe pehle clear nahi tha ke do users ke drafts alag reh rahe hain ya nahi. ChatGPT mein Enterprise account se draft banaya, phir Claude mein pehle user ka draft dobara dekha to woh bilkul waisa hi tha.
+3. Main Cloudflare ki Durable Objects docs mein alarms ke bare mein khud parhna chahti hoon, taake samajh sakoon ke 24 ghante se istemal na hone wala draft kaise saaf hota hai.
