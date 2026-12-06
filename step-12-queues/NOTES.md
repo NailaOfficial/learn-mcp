@@ -65,3 +65,11 @@ Today the CSV is text inside the tool call, so it travels through the model's co
 ## Looking at the queues in the Cloudflare dashboard
 
 In the dashboard open **Storage & databases**, then **Queues**. Two queues are listed: `learn-mcp-step-12-order-imports` and `learn-mcp-step-12-order-imports-dlq`. Open one and look at **Metrics** (messages in, backlog, consumer errors) and **Settings** (batch size, retries, dead-letter queue). Open the Worker `learn-mcp-step-12` and its **Logs** to see the lines the consumer prints (only IDs and counts, never customer names).
+
+## Reflection
+
+1. Is step mein samajh aaya ke CSV ke orders background mein Queue se ban sakte hain aur unka status baad mein check kiya ja sakta hai. Queue aik message dobara bhi bhej sakti hai, is liye duplicate order rokna zaroori hai.
+
+2. Mujhe pehle samajh nahi aa raha tha ke background mein import poora hua ya nahi. get_import_status se result dekha aur Cloudflare dashboard mein messages acknowledged aur backlog zero dekha, to process clear hua.
+
+3. Main Cloudflare ki Workflows docs khud parhna chahti hoon, taake samajh sakoon ke kai qadam wala kaam chalane mein Workflow aur Queue ka kya farq hai.
