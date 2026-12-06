@@ -35,3 +35,8 @@ npm run deploy
 - **What an idle object costs.** After the alarm clears the draft and no calls are recent, the object has nothing to do. Cloudflare removes it from memory and bills nothing while it is idle; the next call wakes it and its saved state is read again (a test evicts the object and checks the draft is still there).
 - **Known limit.** The rate limit counts calls per user, in one object, in one place. It is not a defence against a flood of requests to the Worker itself (that is for the network layer, step 16).
 - **Test runtime date.** `wrangler.jsonc` has the creation date, 2026-12-05. The installed `workerd` (1.20261123) only accepts dates up to 2026-11-30, so `vitest.config.ts` runs the tests with that date, as `wrangler dev` falls back by itself. The deployed Worker uses 2026-12-05.
+- **Why this account is on Workers Paid.** Durable Objects with SQLite storage and the Worker's Hyperdrive configs (two per step) need more room than the free plan gave. The account was moved to the Workers Paid plan ($5 per month) before this step. It is the only extra cost, and the account's resources and their cleanup are listed in `docs/costs-and-cleanup.md`.
+
+## Live tests (2026-12-06)
+
+Results are in [VERIFICATION.md](VERIFICATION.md). In short: the draft grew across messages and was submitted as order SO-1204 (Claude); exactly 20 write calls per minute were accepted and the rest refused with a wait time (Claude); the same user saw the same draft in ChatGPT; a second user on an enterprise company saw no draft of the first user and kept a separate one (ChatGPT), and the first user's draft was unchanged afterwards.
