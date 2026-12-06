@@ -1,0 +1,36 @@
+/* Widgets sit inside the chat, so the page itself is transparent and the text
+   colours come from the host's own CSS variables (with safe fallbacks). */
+:root {
+  color-scheme: light dark;
+  --w-text: var(--color-text-primary, #1f2328);
+  --w-muted: var(--color-text-secondary, #656d76);
+  --w-line: var(--color-border-primary, #d0d7de);
+  --w-soft: var(--color-background-secondary, rgba(127, 127, 127, 0.1));
+  --w-accent: var(--color-text-info, #2563eb);
+  --w-danger: var(--color-text-danger, #c62828);
+  --w-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+}
+:root[data-theme="dark"] {
+  --w-text: var(--color-text-primary, #e6edf3);
+  --w-muted: var(--color-text-secondary, #9198a1);
+  --w-line: var(--color-border-primary, #3d444d);
+  --w-accent: var(--color-text-info, #6ea8fe);
+  --w-danger: var(--color-text-danger, #ff8a80);
+}
+html, body { margin: 0; background: transparent; }
+body { font: 14px/1.45 var(--w-font); color: var(--w-text); padding: 4px; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+.muted { color: var(--w-muted); font-size: 12px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--w-line); white-space: nowrap; }
+th { font-size: 12px; color: var(--w-muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:hover td { background: var(--w-soft); }
+input, select, button { font: inherit; color: inherit; border: 1px solid var(--w-line); border-radius: 6px; padding: 6px 8px; background: transparent; }
+button { cursor: pointer; background: var(--w-soft); }
+button.primary { background: var(--w-accent); color: #fff; border-color: transparent; }
+button:disabled { opacity: 0.5; cursor: default; }
+.error { color: var(--w-danger); margin-top: 8px; }
+.ok { margin-top: 8px; padding: 8px; border: 1px solid var(--w-line); border-radius: 6px; background: var(--w-soft); }
+.scroll { overflow-x: auto; }
