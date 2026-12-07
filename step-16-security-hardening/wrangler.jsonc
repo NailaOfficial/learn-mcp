@@ -1,0 +1,116 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Each step is its own Worker, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-16",
+  "main": "src/index.ts",
+  // The skill files in skills/ are Markdown. This rule bundles them into the Worker as text,
+  // because a Worker has no file system to read them from at run time.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // The day this step was created (7 Dec 2026), in UTC. Node.js compatibility (used by pg)
+  // is on by default for dates from 2026-08-04, so no flag is needed.
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-16.naila-mcp.workers.dev",
+    // Search by meaning (src/embedding.ts): the lowest cosine similarity a
+    // policy passage or a product needs to be returned. Below it the tool
+    // abstains. Tuned with npm run eval:retrieval and the real model.
+    "SEARCH_THRESHOLD": "0.55",
+    "PRODUCT_THRESHOLD": "0.5"
+  },
+  // Workers AI, used only to embed text (bge-m3, 1,024 dimensions).
+  "ai": {
+    "binding": "AI"
+  },
+  // Auth data only (users, companies, members, invitations, OAuth). Its own
+  // database per step, so earlier steps stay untouched while graded.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-auth-16",
+      "database_id": "TODO-step-16-d1-id",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-user state (step 11): one UserState object per signed-in user, named
+  // org:<orgId>:user:<userId> (tenantObjectName). It holds the draft order and
+  // the write-call counter. SQLite-backed, so the state survives restarts.
+  "durable_objects": {
+    // COMPANY_EVENTS (step 15): one object per company, org:<orgId>, holding that company's webhook subscriptions.
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] }
+  ],
+  // Bulk order imports (step 12). The same Worker produces and consumes. A group
+  // is tried max_retries times more, then moves to the dead-letter queue, which
+  // has its own consumer (without one, dead messages are deleted after 4 days).
+  // Both queues are named for this step: a queue has one consumer, so sharing
+  // a name with another step would let this Worker take that step's messages.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-16-order-imports" },
+      // Step 15: webhook delivery of events. Its own queue and dead-letter queue, named for this step.
+      { "binding": "EVENTS", "queue": "learn-mcp-step-16-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-16-order-imports",
+        "max_batch_size": 5,
+        "max_batch_timeout": 2,
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-16-order-imports-dlq"
+      },
+      { "queue": "learn-mcp-step-16-order-imports-dlq", "max_batch_size": 5, "max_batch_timeout": 2, "max_retries": 1 },
+      {
+        "queue": "learn-mcp-step-16-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 2,
+        "max_retries": 5,
+        "dead_letter_queue": "learn-mcp-step-16-events-dlq"
+      },
+      { "queue": "learn-mcp-step-16-events-dlq", "max_batch_size": 5, "max_batch_timeout": 2, "max_retries": 1 }
+    ]
+  },
+  // Durable sales reports (step 13). The Workflow is defined and bound in the same Worker that
+  // serves /mcp: the tools start a run and ask about it through the SALES_REPORT binding.
+  // Named for this step, so an earlier step's runs are never mixed with this one's.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-16-sales-report",
+      "binding": "SALES_REPORT",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  // Cache only, every key starts with the company (tenantKey):
+  //   org:<orgId>:tenant    the company's tier and database (60 s)
+  //   org:<orgId>:settings  the company's settings (5 min, cleared on update)
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "TODO-step-16-kv-id"
+    }
+  ],
+  // The tenant router's databases (src/db.ts), both on Neon branch step-16,
+  // both reached as mcp_connector with query caching OFF (npm run db:connector):
+  //   HYPERDRIVE             database neondb: the shared tier, rows kept apart by RLS
+  //   HYPERDRIVE_ENTERPRISE  database stockroom_enterprise: one dedicated company
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "TODO-step-16-hyperdrive-id"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "TODO-step-16-hyperdrive-enterprise-id"
+    }
+  ]
+}
