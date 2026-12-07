@@ -1,0 +1,411 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
+import { z } from "zod";
+import { recordAudit } from "./audit";
+import { ConfirmFields, confirm } from "./confirm";
+import type { Db } from "./db";
+import {
+  InputProblem,
+  PANELS,
+  PANEL_HELP,
+  buildDashboard,
+  cancelPo,
+  createPo,
+  dashboardText,
+  getPo,
+  getProduct,
+  listPos,
+  listProducts,
+  listSuppliers,
+  receivePo,
+  recordMovement,
+  submitPo,
+  suggestReorder,
+  type Po,
+} from "./inventory";
+import { READ_ONLY, checkWriteLimit, databaseError, forbidden, inputProblem, table } from "./server";
+import { getSettings } from "./settings";
+import type { TenantContext } from "./tenant";
+import { WIDGET_URI } from "./widgets";
+
+/**
+ * The Stockroom Inventory tools. None takes a company or user ID: the company is the one in the verified
+ * tenant context, every query runs inside db.forTenant, and the SQL is fixed (src/inventory.ts).
+ * Reads show stock, reorder suggestions and purchase orders. Writes: record a stock change, and the life of a
+ * purchase order (draft, submit, receive, cancel). Cancel is the one that can't be undone, so it asks the user.
+ */
+const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } as const;
+/** Same call, same result: nothing more happens the second time (a status that is already there is refused with a clear message). */
+const WRITE_ONCE = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;
+
+const Sku = z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{1,31}$/, "a SKU like PAP-A4-80").describe("The product's SKU, e.g. PAP-A4-80.");
+const PoNo = z.string().trim().regex(/^PO-\d{1,8}$/, "a purchase order number like PO-1001").describe("The purchase order number, e.g. PO-1001.");
+const Status = z.enum(["draft", "submitted", "received", "cancelled"]);
+
+const StockRowSchema = z.object({
+  sku: z.string(), name: z.string(), unit: z.string(), supplier: z.string(), unit_cost: z.number(), reorder_point: z.number(), reorder_qty: z.number(),
+  on_hand: z.number(), on_order: z.number(), low: z.boolean(), lead_time_days: z.number(),
+});
+const PoSchema = z.object({
+  po_no: z.string(), status: Status, supplier: z.string(), supplier_email: z.string(), lead_time_days: z.number(), note: z.string().nullable(),
+  created_at: z.string(), submitted_at: z.string().nullable(), closed_at: z.string().nullable(),
+  lines: z.array(z.object({ sku: z.string(), name: z.string(), quantity: z.number(), unit_cost: z.number(), amount: z.number() })),
+  total: z.number(),
+});
+
+const poText = (po: Po) =>
+  `${po.po_no} to ${po.supplier} (${po.status}), created ${po.created_at}, total ${po.total}:\n` + table(["sku", "name", "quantity", "unit_cost", "amount"], po.lines);
+
+export function registerInventoryTools(server: McpServer, ctx: TenantContext, db: Db) {
+  const orgId = ctx.orgId;
+  const by = { userId: ctx.userId, requestId: ctx.requestId };
+  const failed = (error: unknown) => (error instanceof InputProblem ? inputProblem(error) : databaseError(error));
+
+  registerAppTool(
+    server,
+    "list_products",
+    {
+      title: "List products and stock",
+      _meta: { ui: { resourceUri: WIDGET_URI.stock } },
+      description:
+        "Show your company's products with the stock on hand, what is already on order from suppliers, the reorder point and whether the product is low (on hand plus on order is at or under the reorder point), as a table (an interactive widget with a Load more button), sorted by SKU. " +
+        "Optional filters: search (part of the name or SKU), supplier (part of the supplier's name), low_only (only products that need reordering). Returns up to limit products (default 20) with totals for everything that matches. " +
+        "If nextCursor is not null there are more: call again with the same filters and cursor set to it. Use suggest_reorder to plan orders and show_inventory_dashboard for a summary.",
+      inputSchema: z.object({
+        search: z.string().trim().min(1).max(100).optional().describe("Part of the product name or SKU, e.g. paper."),
+        supplier: z.string().trim().min(1).max(100).optional().describe("Part of the supplier's name, e.g. Karachi."),
+        low_only: z.boolean().default(false).describe("true: only products at or under their reorder point."),
+        limit: z.number().int().min(1).max(50).default(20).describe("Products per page, 1 to 50."),
+        cursor: z.string().min(1).max(64).optional().describe("nextCursor from the previous page; leave out for the first page."),
+      }),
+      outputSchema: z.object({
+        products: z.array(StockRowSchema),
+        matching: z.object({ products: z.number(), low: z.number(), stock_value: z.number() }),
+        nextCursor: z.string().nullable(),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ search, supplier, low_only, limit, cursor }) => {
+      try {
+        const page = await db.forTenant(orgId, "read", (tx) => listProducts(tx, orgId, { search, supplier, lowOnly: low_only, limit, cursor }));
+        const text =
+          `${page.matching.products} matching products, ${page.matching.low} low, stock worth ${page.matching.stock_value}. This page shows ${page.products.length}` +
+          (page.nextCursor ? `; more follow. For the next page call list_products again with the same filters and cursor "${page.nextCursor}".` : "; this is the last page.") +
+          "\n" + table(["sku", "name", "supplier", "on_hand", "on_order", "reorder_point", "low"], page.products, 50);
+        return { content: [{ type: "text", text }], structuredContent: page };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_product",
+    {
+      title: "Get a product",
+      description: "Show one product by its SKU: stock on hand, on order, reorder rules, cost, usual supplier and its last 10 stock movements (date, reason, change). Use it to explain why a number is what it is.",
+      inputSchema: z.object({ sku: Sku }),
+      outputSchema: z.object({
+        product: StockRowSchema,
+        movements: z.array(z.object({ moved_at: z.string(), reason: z.string(), qty_change: z.number(), po_no: z.string().nullable(), note: z.string().nullable() })),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ sku }) => {
+      try {
+        const result = await db.forTenant(orgId, "read", (tx) => getProduct(tx, orgId, sku));
+        const p = result.product;
+        const text =
+          `${p.sku} ${p.name}: ${p.on_hand} ${p.unit} on hand, ${p.on_order} on order, reorder at ${p.reorder_point} (order ${p.reorder_qty}), cost ${p.unit_cost}, supplier ${p.supplier} (${p.lead_time_days} days).\nLast movements:\n` +
+          table(["moved_at", "reason", "qty_change", "po_no", "note"], result.movements);
+        return { content: [{ type: "text", text }], structuredContent: result };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_suppliers",
+    {
+      title: "List suppliers",
+      description: "List your company's suppliers: name, e-mail, lead time in days (how long an order takes to arrive), how many active products each supplies, and any note about them.",
+      inputSchema: z.object({}),
+      outputSchema: z.object({
+        suppliers: z.array(z.object({ name: z.string(), email: z.string(), lead_time_days: z.number(), note: z.string().nullable(), products: z.number() })),
+      }),
+      annotations: READ_ONLY,
+    },
+    async () => {
+      try {
+        const suppliers = await db.forTenant(orgId, "read", (tx) => listSuppliers(tx, orgId));
+        return { content: [{ type: "text", text: table(["name", "email", "lead_time_days", "products", "note"], suppliers) }], structuredContent: { suppliers } };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "record_stock_movement",
+    {
+      title: "Record a stock change",
+      description:
+        "Record a change to one product's stock: reason sale (quantity = units sold, taken out), return (quantity = units that came back, put in) or adjustment (a signed correction after a stock count: positive adds, negative removes). " +
+        "Stock can't go below zero: if the quantity is more than is on hand, nothing is recorded and the error says how many are on hand. Goods from a supplier are NOT recorded here: use receive_purchase_order. " +
+        "Only call this when the user clearly asks to record the change; repeat the SKU and quantity back to them first if anything is unclear.",
+      inputSchema: z.object({
+        sku: Sku,
+        reason: z.enum(["sale", "return", "adjustment"]).describe("sale takes stock out, return puts it back, adjustment is a signed count correction."),
+        quantity: z.number().int().min(-100_000).max(100_000).describe("Units. Positive for a sale or return; signed for an adjustment. Not 0."),
+        note: z.string().trim().min(1).max(300).optional().describe("A short reason, e.g. 'stock count 5 Dec'."),
+      }),
+      outputSchema: z.object({ sku: z.string(), reason: z.string(), qty_change: z.number(), on_hand_before: z.number(), on_hand_after: z.number() }),
+      annotations: WRITE,
+    },
+    async ({ sku, reason, quantity, note }) => {
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        const r = await db.forTenant(orgId, "write", (tx) => recordMovement(tx, orgId, by, { sku, reason, quantity, note }));
+        return { content: [{ type: "text", text: `Recorded ${reason} of ${sku}: ${r.qty_change > 0 ? "+" : ""}${r.qty_change}. On hand ${r.on_hand_before} -> ${r.on_hand_after}.` }], structuredContent: r };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  const GroupSchema = z.object({
+    supplier: z.string(), lead_time_days: z.number(), total: z.number(),
+    lines: z.array(z.object({ sku: z.string(), name: z.string(), on_hand: z.number(), on_order: z.number(), reorder_point: z.number(), quantity: z.number(), unit_cost: z.number(), amount: z.number() })),
+  });
+  registerAppTool(
+    server,
+    "suggest_reorder",
+    {
+      title: "Suggest what to reorder",
+      _meta: { ui: { resourceUri: WIDGET_URI.reorder } },
+      description:
+        "Work out what to reorder: every product whose on hand plus on order is at or under its reorder point, grouped by supplier, with a suggested quantity, the cost and the supplier's lead time. Shown as a widget with a button per supplier that creates a DRAFT purchase order. " +
+        "Optionally limit it to one supplier. It changes nothing. To make an order call create_purchase_order with the lines of one group, after the user agrees.",
+      inputSchema: z.object({ supplier: z.string().trim().min(1).max(100).optional().describe("Part of a supplier's name, to see only that supplier's products.") }),
+      outputSchema: z.object({ groups: z.array(GroupSchema), products_to_reorder: z.number(), total: z.number() }),
+      annotations: READ_ONLY,
+    },
+    async ({ supplier }) => {
+      try {
+        const groups = await db.forTenant(orgId, "read", (tx) => suggestReorder(tx, orgId, supplier));
+        const count = groups.reduce((n, g) => n + g.lines.length, 0);
+        const total = Math.round(groups.reduce((t, g) => t + g.total, 0) * 100) / 100;
+        const text = groups.length
+          ? `${count} products to reorder from ${groups.length} supplier(s), about ${total} in all:\n` +
+            groups.map((g) => `${g.supplier} (lead time ${g.lead_time_days} days, ${g.total}):\n${table(["sku", "name", "on_hand", "on_order", "reorder_point", "quantity", "amount"], g.lines)}`).join("\n\n")
+          : "Nothing needs reordering: every product is above its reorder point.";
+        return { content: [{ type: "text", text }], structuredContent: { groups, products_to_reorder: count, total } };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_purchase_order",
+    {
+      title: "Create a draft purchase order",
+      description:
+        "Create a DRAFT purchase order to one supplier with 1 to 30 lines (SKU and quantity). Each line is priced at the product's current cost, and every product must be one this supplier supplies. The order and all its lines are saved together, or nothing is saved. " +
+        "A draft sends nothing to the supplier and changes no stock: it must still be submitted with submit_purchase_order. Only call this when the user asks for it or agrees to a suggestion; give the same request_ref if you repeat a call, so it can't make two orders.",
+      inputSchema: z.object({
+        supplier: z.string().trim().min(1).max(200).describe("The supplier's exact name, e.g. Karachi Paper Mills."),
+        lines: z
+          .array(z.object({ sku: Sku, quantity: z.number().int().min(1).max(100_000).describe("How many, 1 to 100,000.") }))
+          .min(1)
+          .max(30)
+          .describe("The products to order, each once."),
+        note: z.string().trim().min(1).max(500).optional().describe("A note for the order, e.g. 'urgent'."),
+        request_ref: z.string().trim().regex(/^[A-Za-z0-9._-]{8,64}$/, "8 to 64 letters, digits, . _ -").optional().describe("A unique reference for this request (e.g. a UUID). Send the same one when retrying."),
+      }),
+      outputSchema: PoSchema.extend({ alreadyCreated: z.boolean() }),
+      annotations: WRITE,
+    },
+    async ({ supplier, lines, note, request_ref }) => {
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        const po = await db.forTenant(orgId, "write", (tx) => createPo(tx, orgId, by, { supplier, lines, note, requestRef: request_ref }));
+        const text = (po.alreadyCreated ? "This request was already saved; here is that order. " : "Created draft ") + poText(po) + (po.alreadyCreated ? "" : "\nNothing has been sent to the supplier yet.");
+        return { content: [{ type: "text", text }], structuredContent: po };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_purchase_orders",
+    {
+      title: "List purchase orders",
+      description:
+        "List your company's purchase orders, newest first: number, status (draft, submitted, received, cancelled), supplier, date, number of lines and total. Optional status filter. Returns up to limit orders (default 20); if nextCursor is not null call again with cursor set to it.",
+      inputSchema: z.object({
+        status: Status.optional().describe("Only orders in this status."),
+        limit: z.number().int().min(1).max(50).default(20).describe("Orders per page, 1 to 50."),
+        cursor: z.string().min(1).max(20).optional().describe("nextCursor from the previous page."),
+      }),
+      outputSchema: z.object({
+        orders: z.array(z.object({ po_no: z.string(), status: Status, supplier: z.string(), created_at: z.string(), lines: z.number(), total: z.number() })),
+        nextCursor: z.string().nullable(),
+      }),
+      annotations: READ_ONLY,
+    },
+    async ({ status, limit, cursor }) => {
+      try {
+        const page = await db.forTenant(orgId, "read", (tx) => listPos(tx, orgId, { status, limit, cursor }));
+        const text = table(["po_no", "status", "supplier", "created_at", "lines", "total"], page.orders, 50) + (page.nextCursor ? `\nMore follow: call again with cursor "${page.nextCursor}".` : "");
+        return { content: [{ type: "text", text }], structuredContent: page };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  registerAppTool(
+    server,
+    "get_purchase_order",
+    {
+      title: "Get a purchase order",
+      _meta: { ui: { resourceUri: WIDGET_URI.po } },
+      description: "Show one purchase order by its number (for example PO-1001) as a card: supplier, status, dates, every line with quantity, cost and amount, and the total.",
+      inputSchema: z.object({ po_no: PoNo }),
+      outputSchema: PoSchema,
+      annotations: READ_ONLY,
+    },
+    async ({ po_no }) => {
+      try {
+        const po = await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, po_no));
+        return { content: [{ type: "text", text: poText(po) }], structuredContent: po };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "submit_purchase_order",
+    {
+      title: "Submit a purchase order",
+      description:
+        "Submit a DRAFT purchase order, which means it is now sent to the supplier and counts as stock on its way. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. " +
+        "Only call this when the user asks to submit or send the order.",
+      inputSchema: z.object({ po_no: PoNo }),
+      outputSchema: PoSchema,
+      annotations: WRITE_ONCE,
+    },
+    async ({ po_no }) => {
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        // The limit is read fresh (cached for 5 minutes at most, cleared when an admin changes it), and the role is the one looked up for this very request.
+        const { settings } = await getSettings(ctx, db);
+        const po = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, settings.po_approval_limit, po_no));
+        await recordAudit(db, ctx, "submit_purchase_order", "done", po.po_no);
+        return { content: [{ type: "text", text: `Submitted. ${poText(po)}\nExpected in about ${po.lead_time_days} days.` }], structuredContent: po };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "receive_purchase_order",
+    {
+      title: "Receive a purchase order",
+      description:
+        "Mark a SUBMITTED purchase order as received: the goods arrived. Every line is added to the stock in the same step, so the on-hand numbers go up. It can be done once: a second call says the order is already received and adds nothing. Only call this when the user says the goods have arrived.",
+      inputSchema: z.object({ po_no: PoNo }),
+      outputSchema: PoSchema,
+      annotations: WRITE_ONCE,
+    },
+    async ({ po_no }) => {
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        const po = await db.forTenant(orgId, "write", (tx) => receivePo(tx, orgId, by, po_no));
+        await recordAudit(db, ctx, "receive_purchase_order", "done", po.po_no);
+        return { content: [{ type: "text", text: `Received. Stock was added for ${po.lines.length} product(s). ${poText(po)}` }], structuredContent: po };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "cancel_purchase_order",
+    {
+      title: "Cancel a purchase order",
+      description:
+        "Cancel a draft or submitted purchase order. A cancelled order can't be brought back (make a new one), and a received order can't be cancelled. " +
+        "Cancelling a SUBMITTED order is for admins only; a member may cancel a draft. The server asks the user to type the order number to confirm; do not answer that for them.",
+      inputSchema: z.object({ po_no: PoNo, ...ConfirmFields }),
+      outputSchema: PoSchema,
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async (input, extra) => {
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        const po = await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, input.po_no));
+        if (po.status === "submitted" && ctx.role !== "admin") return forbidden("cancelling a submitted purchase order");
+        if (po.status !== "draft" && po.status !== "submitted") return inputProblem(new InputProblem(`${po.po_no} is ${po.status}, so it can't be cancelled.`));
+        const sure = await confirm({
+          who: ctx, db, extra, tool: "cancel_purchase_order", args: input, expect: po.po_no,
+          summary: `This cancels ${po.po_no} to ${po.supplier} (${po.status}, total ${po.total}).`,
+        });
+        if (!sure.proceed) return sure.result;
+        const cancelled = await db.forTenant(orgId, "write", (tx) => cancelPo(tx, orgId, po.po_no));
+        await recordAudit(db, ctx, "cancel_purchase_order", "done", cancelled.po_no);
+        return { content: [{ type: "text", text: `Cancelled. ${poText(cancelled)}` }], structuredContent: cancelled };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+
+  const DashboardSchema = z.object({
+    title: z.string(),
+    panels: z.array(z.enum(PANELS)),
+    kpis: z.object({ products: z.number(), stock_value: z.number(), low_stock: z.number(), open_orders: z.number(), open_order_value: z.number() }).optional(),
+    low_stock: z.array(z.object({ sku: z.string(), name: z.string(), on_hand: z.number(), on_order: z.number(), reorder_point: z.number() })).optional(),
+    top_sellers: z.array(z.object({ sku: z.string(), name: z.string(), units: z.number() })).optional(),
+    open_orders: z.array(z.object({ po_no: z.string(), supplier: z.string(), submitted_at: z.string().nullable(), total: z.number() })).optional(),
+    weekly_sales: z.array(z.object({ week: z.string(), units: z.number() })).optional(),
+  });
+  registerAppTool(
+    server,
+    "show_inventory_dashboard",
+    {
+      title: "Inventory dashboard",
+      _meta: { ui: { resourceUri: WIDGET_URI.dashboard } },
+      description:
+        "Show a dashboard (an interactive widget) made of 1 to 4 panels chosen to answer what the user is asking. Pick only the panels the question needs, in the order they should appear. " +
+        "Panels: " + PANELS.map((p) => `${p} (${PANEL_HELP[p]})`).join("; ") + ". " +
+        "Examples: 'how is stock?' -> kpis + low_stock; 'what is on its way?' -> open_orders; 'what sells?' -> top_sellers + weekly_sales. The panels are fixed and filled from your company's data; you choose which to show, you can't invent new ones.",
+      inputSchema: z
+        .object({
+          title: z.string().min(1).max(80).describe("Short heading, for example 'Stock health this week'."),
+          panels: z.array(z.enum(PANELS)).min(1).max(4).describe("Which panels to show, 1 to 4, no repeats."),
+        })
+        .refine((a) => new Set(a.panels).size === a.panels.length, { message: "panels must not repeat", path: ["panels"] }),
+      outputSchema: DashboardSchema,
+      annotations: READ_ONLY,
+    },
+    async ({ title, panels }) => {
+      try {
+        const dashboard = await db.forTenant(orgId, "read", (tx) => buildDashboard(tx, orgId, title, panels));
+        return { content: [{ type: "text", text: dashboardText(dashboard) }], structuredContent: dashboard };
+      } catch (error) {
+        return failed(error);
+      }
+    },
+  );
+}
