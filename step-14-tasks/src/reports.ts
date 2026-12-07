@@ -499,6 +499,8 @@ export async function startReport(ctx: TenantContext, db: Db, year: number, star
 export type ReportRun = {
   run_id: string;
   year: number;
+  /** How many months the report was asked to cover (12 is the calendar year). */
+  months: number;
   status: ReportStatus;
   current_step: string;
   pages_done: number;
@@ -513,16 +515,17 @@ export type ReportRun = {
 /** One run of the caller's company, or the latest few. Another company's run ID finds nothing (RLS and the org_id filter). */
 export async function reportStatus(db: Db, orgId: string, runId?: string): Promise<ReportRun[]> {
   const rows = await db.forTenant(orgId, "read", (tx) =>
-    tx.query<Omit<ReportRun, "year" | "started_at"> & { report_year: number; created_at: string | Date }>(
-      `SELECT run_id, report_year, status, current_step, pages_done, pages_total, reason, approved_by, published_at, created_at, summary
+    tx.query<Omit<ReportRun, "year" | "months" | "started_at"> & { report_year: number; report_months: number; created_at: string | Date }>(
+      `SELECT run_id, report_year, report_months, status, current_step, pages_done, pages_total, reason, approved_by, published_at, created_at, summary
        FROM sales_reports WHERE org_id = $1 AND ($2::text IS NULL OR run_id = $2)
        ORDER BY created_at DESC LIMIT 5`,
       [orgId, runId ?? null],
     ),
   );
-  return rows.map(({ report_year, created_at, published_at, ...r }) => ({
+  return rows.map(({ report_year, report_months, created_at, published_at, ...r }) => ({
     ...r,
     year: report_year,
+    months: report_months,
     started_at: new Date(created_at).toISOString(),
     published_at: published_at ? new Date(published_at).toISOString() : null,
   }));

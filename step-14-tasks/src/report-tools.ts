@@ -19,6 +19,7 @@ import type { TenantContext } from "./tenant";
 const RunSchema = z.object({
   run_id: z.string(),
   year: z.number(),
+  months: z.number(),
   status: z.enum(["running", "waiting_confirmation", "waiting_approval", "published", "refused", "failed", "cancelled"]),
   current_step: z.string(),
   pages_done: z.number(),
@@ -53,11 +54,12 @@ const NEXT: Record<ReportRun["status"], string> = {
 
 function describe(r: ReportRun): string {
   const where = r.pages_total != null ? ` Page ${r.pages_done} of ${r.pages_total}.` : "";
-  const head = `Report ${r.run_id} for ${r.year}: ${r.status}. Step: ${r.current_step}.${where}`;
+  const head = `Report ${r.run_id} for ${r.months} month(s) ending December ${r.year}: ${r.status}. Step: ${r.current_step}.${where}`;
   const why = r.reason ? `\nReason: ${r.reason}` : "";
   const s = r.summary;
   const body = s
     ? `\n${s.orders} orders, ${s.units} units, revenue ${s.revenue.toLocaleString("en-US")} PKR.\n` +
+      (s.months.length ? `The company's orders in that window run from ${s.months[0]!.month} to ${s.months[s.months.length - 1]!.month}; there are none outside those months.\n` : "") +
       table(["month", "units", "revenue"], s.months) +
       "\nTop products:\n" + table(["name", "units", "revenue"], s.top_products) +
       "\nTop customers:\n" + table(["name", "units", "revenue"], s.top_customers)

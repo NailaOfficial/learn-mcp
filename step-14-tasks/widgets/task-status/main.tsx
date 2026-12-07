@@ -9,6 +9,7 @@ type Summary = { year: number; orders: number; lines: number; units: number; rev
 type Run = {
   run_id: string;
   year: number;
+  months?: number;
   status: "running" | "waiting_confirmation" | "waiting_approval" | "published" | "refused" | "failed" | "cancelled";
   current_step: string;
   pages_done: number;
@@ -107,8 +108,11 @@ function TaskStatus() {
   const pct = run.pages_total ? Math.min(100, Math.round((run.pages_done / run.pages_total) * 100)) : run.status === "running" ? 0 : null;
   return (
     <div>
-      <h2>Sales report, {run.year}</h2>
+      <h2>Sales report, {run.months && run.months !== 12 ? `${run.months} months to Dec ${run.year}` : run.year}</h2>
       <div className="muted">{LABEL[run.status]}</div>
+      {run.summary && run.summary.months.length > 0 && run.months && run.months !== 12 && (
+        <div className="muted">Orders found: {run.summary.months[0]!.month} to {run.summary.months[run.summary.months.length - 1]!.month}</div>
+      )}
       {run.status === "running" && (
         <div style={{ marginTop: 8 }}>
           <div style={{ height: 8, borderRadius: 4, background: "var(--w-soft)", overflow: "hidden" }} role="progressbar" aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
