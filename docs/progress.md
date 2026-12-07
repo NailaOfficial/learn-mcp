@@ -33,6 +33,8 @@ Last updated: 2026-12-06 (step 12 tagged `step-12-done-v2`; step 13 code written
 
 - Step 10 (Skills over MCP): deployed (version 59158f0f) and verified live on 5 Dec. Claude loads the shared skill, follows the company playbook and reloads when the playbook changes; ChatGPT has partial skill support and used `get_company_playbook`; the Enterprise company saw no playbook (isolation). Blurred screenshots `claude.png`..`claude-5.png`, `chatgpt.png`, `chatgpt-2.png`, `chatgpt-enterprise-1..3.png` are in the step folder. Next: Naila tags `step-10-done`. Milestone: defence video pending (about 10 to 12 Dec).
 
+- Step 14 (Tasks): started 6 Dec. `step-14-tasks/` copied from step 13 and renamed (commit 2941892), typecheck and 238 tests pass. Resource IDs are placeholders; no Cloudflare or Neon resource created yet. Tasks code not written yet.
+
 ## Where the work lives (from 28 Nov 2026)
 
 Work from step 04 on is pushed to the private repo `NailaOfficial/learn-mcp-private` (remote `origin` on Naila's PC; the public fork is remote `fork`). Around 12 to 13 Dec everything (commits and tags) is pushed to the fork, the fork is the one submitted.
