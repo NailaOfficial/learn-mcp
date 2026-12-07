@@ -30,6 +30,7 @@ describe("migrations", () => {
       "0011_imports.sql",
       "0012_sales_reports.sql",
       "0013_report_tasks.sql",
+      "0014_one_live_run_per_period.sql",
     ]);
   });
 

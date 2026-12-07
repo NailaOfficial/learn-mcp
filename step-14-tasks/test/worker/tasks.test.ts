@@ -556,6 +556,19 @@ describe("the ordinary tool (clients without Tasks)", () => {
     expect((await row(admin, run.runId)).status).toBe("running");
   });
 
+  it("a 12 month run waiting for approval does not block an 18 month report for the same year, but the same period returns the same run", async () => {
+    const admin = await connect(unique("periods"));
+    const starts: ReportParams[] = [];
+    const record = async (_id: string, p: ReportParams) => void starts.push(p);
+    const twelve = await startReport(ctxOf(admin), db(), YEAR, record);
+    const eighteen = await startReport(ctxOf(admin), db(), YEAR, record, { months: LARGE, confirmed: true });
+    expect(eighteen.alreadyRunning).toBe(false);
+    expect(eighteen.runId).not.toBe(twelve.runId);
+    expect((await startReport(ctxOf(admin), db(), YEAR, record)).runId).toBe(twelve.runId);
+    expect((await startReport(ctxOf(admin), db(), YEAR, record, { months: LARGE, confirmed: true })).runId).toBe(eighteen.runId);
+    expect(starts).toHaveLength(2);
+  });
+
   it("CONFIRM_EVENT is the name the engine's event uses", () => {
     expect(CONFIRM_EVENT).toBe("report-confirmation");
   });

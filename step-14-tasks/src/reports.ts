@@ -453,7 +453,7 @@ export const sendApproval: Approver = async (runId, approval) => {
 
 /**
  * Starts a report for the caller's company and year and returns at once with
- * the run ID. If a report for that year is already running or waiting, that
+ * the run ID. If a report for that year and the same number of months is already running or waiting, that
  * run is returned instead (a second start would only repeat the work).
  */
 export async function startReport(ctx: TenantContext, db: Db, year: number, start: Starter = startInstance, opts: { months?: number; confirmed?: boolean } = {}): Promise<StartedReport> {
@@ -461,7 +461,7 @@ export async function startReport(ctx: TenantContext, db: Db, year: number, star
   const large = months > LARGE_REPORT_MONTHS && !opts.confirmed;
   const live = async () =>
     (await db.forTenant(ctx.orgId, "read", (tx) =>
-      tx.query<{ run_id: string }>(`SELECT run_id FROM sales_reports WHERE org_id = $1 AND report_year = $2 AND status IN ('running', 'waiting_confirmation', 'waiting_approval')`, [ctx.orgId, year]),
+      tx.query<{ run_id: string }>(`SELECT run_id FROM sales_reports WHERE org_id = $1 AND report_year = $2 AND report_months = $3 AND status IN ('running', 'waiting_confirmation', 'waiting_approval')`, [ctx.orgId, year, months]),
     ))[0]?.run_id;
 
   const existing = await live();
@@ -478,7 +478,7 @@ export async function startReport(ctx: TenantContext, db: Db, year: number, star
       ),
     );
   } catch (error) {
-    // Two starts at the same moment: the database allows one live run per company and year.
+    // Two starts at the same moment: the database allows one live run per company, year and number of months.
     if (pgCode(error) === "23505") {
       const winner = await live();
       if (winner) return { runId: winner, year, alreadyRunning: true };

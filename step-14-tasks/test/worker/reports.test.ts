@@ -296,7 +296,7 @@ describe("starting and approving (what the tools do)", () => {
     expect(other.alreadyRunning).toBe(false);
   });
 
-  it("two starts at the same moment still make one run (the database allows one live run per company and year)", async () => {
+  it("two starts at the same moment still make one run (the database allows one live run per company, year and number of months)", async () => {
     const admin = await connect(unique("race"));
     const [a, b] = await Promise.all([startReport(ctxOf(admin), db(), YEAR, async () => {}), startReport(ctxOf(admin), db(), YEAR, async () => {})]);
     expect(a.runId).toBe(b.runId);
