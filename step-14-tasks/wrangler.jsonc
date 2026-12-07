@@ -32,7 +32,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-14",
-      "database_id": "TODO-step-14-d1-id",
+      "database_id": "2ed048a4-ad90-4c0c-bc6c-5392ae9a09a0",
       "migrations_dir": "migrations"
     }
   ],
