@@ -1,0 +1,17 @@
+{
+  "about": "Twelve fixed questions, six per company (five the policies answer, one they do not). 'expect' is the passage that must be among the top three, or 'abstain'. Run with npm run eval:retrieval; CI compares with evals/baseline.json.",
+  "questions": [
+    { "company": "standard", "question": "Does a 15% discount need written approval before the quote is sent?", "expect": { "document": "Discount policy", "line": 2 } },
+    { "company": "standard", "question": "What is our returns rule for opened items?", "expect": { "document": "Returns policy", "line": 2 } },
+    { "company": "standard", "question": "How many days to pay does an approved customer get?", "expect": { "document": "Credit terms", "line": 2 } },
+    { "company": "standard", "question": "When do we stop taking new orders from a customer who has not paid?", "expect": { "document": "Credit terms", "line": 5 } },
+    { "company": "standard", "question": "Who pays the freight when a customer sends something back?", "expect": { "document": "Returns policy", "line": 5 } },
+    { "company": "standard", "question": "How many days of annual leave do warehouse employees get?", "expect": "abstain" },
+    { "company": "strict", "question": "Can staff give a 7% discount without asking anyone?", "expect": { "document": "Discount policy", "line": 2 } },
+    { "company": "strict", "question": "Can I get my money back for an item I already opened?", "expect": { "document": "Returns policy", "line": 2 } },
+    { "company": "strict", "question": "How long can an approved customer take to pay an invoice?", "expect": { "document": "Credit terms", "line": 2 } },
+    { "company": "strict", "question": "How quickly is a refund paid out?", "expect": { "document": "Returns policy", "line": 3 } },
+    { "company": "strict", "question": "What is the credit limit for a customer, and who can raise it?", "expect": { "document": "Credit terms", "line": 3 } },
+    { "company": "strict", "question": "Can employees work from home on Fridays?", "expect": "abstain" }
+  ]
+}

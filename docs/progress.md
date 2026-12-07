@@ -68,3 +68,5 @@ Previous: Step 11 (Durable Objects) is verified live and tagged `step-11-done` (
 - Step 11 verified and tagged `step-11-done` (8ed4611). Durable Object UserState per user (org:<orgId>:user:<userId>), 20 write calls per minute exactly, two-phase safe submit with orders.request_ref (migration 0010).
 
 - Step 14: Tasks code and 284 local tests done (uncommitted resources: none created). Waiting for Naila's 'Neon ho gaya' before any resource commands.
+
+- Step 15 (Events): code and 357 local tests done (7 Dec night), resources not created yet; checklist in docs/step-15-resources.md. Steps 16 and later: code prepared in advance, deployed only after her resources.
