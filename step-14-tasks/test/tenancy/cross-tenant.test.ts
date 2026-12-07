@@ -99,7 +99,7 @@ describe("company A tries to reach company B, and fails", () => {
     expect(await env.CACHE.get(`org:${b.orgId}:settings`)).not.toContain("USD");
   });
 
-  it("the only resources are the three widget files, the same for every company, with no prompts and one skills template", async () => {
+  it("the only resources are the four widget files, the same for every company, with no prompts and one skills template", async () => {
     const list = async (who: Connection, method: string) => {
       const res = await mcpRequest(who.token, method);
       const body = res.status === 200 ? ((await res.json()) as JsonRpcResponse<Record<string, { uri?: string; uriTemplate?: string }[]>>) : undefined;
@@ -111,7 +111,7 @@ describe("company A tries to reach company B, and fails", () => {
     expect((await list(b, "resources/templates/list")).map((t) => t.uriTemplate)).toEqual(["skill://stockroom/{+path}"]);
     // Step 09: widgets are static HTML files (no company data inside; it arrives through tool results).
     const uris = (await list(a, "resources/list")).map((r) => r.uri).sort();
-    expect(uris).toEqual(["ui://stockroom/order-form.html", "ui://stockroom/orders.html", "ui://stockroom/sales-chart.html"]);
+    expect(uris).toEqual(["ui://stockroom/order-form.html", "ui://stockroom/orders.html", "ui://stockroom/sales-chart.html", "ui://stockroom/task-status.html"]);
     expect((await list(b, "resources/list")).map((r) => r.uri).sort()).toEqual(uris);
   });
 

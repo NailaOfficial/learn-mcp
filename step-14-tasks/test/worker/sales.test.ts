@@ -41,6 +41,7 @@ describe("the tool list", () => {
       "create_order",
       "describe_schema",
       "find_products",
+      "generate_sales_report",
       "get_company_playbook",
       "get_company_settings",
       "get_import_status",
@@ -60,7 +61,7 @@ describe("the tool list", () => {
       "update_company_settings",
       "view_draft",
     ]);
-    const writes = new Set(["create_order", "add_to_draft", "clear_draft", "submit_draft", "update_company_settings", "invite_member", "remove_member", "add_policy_document", "update_company_playbook", "bulk_import_orders", "start_sales_report", "approve_report"]);
+    const writes = new Set(["create_order", "add_to_draft", "clear_draft", "submit_draft", "update_company_settings", "invite_member", "remove_member", "add_policy_document", "update_company_playbook", "bulk_import_orders", "start_sales_report", "generate_sales_report", "approve_report"]);
     for (const t of tools) {
       expect(t.annotations, t.name).toMatchObject({ readOnlyHint: !writes.has(t.name), destructiveHint: ["remove_member", "add_policy_document", "clear_draft"].includes(t.name) });
     }

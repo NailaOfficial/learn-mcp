@@ -66,3 +66,5 @@ Previous: Step 11 (Durable Objects) is verified live and tagged `step-11-done` (
 - Step 08 verified: D1 learn-mcp-auth-08, KV CACHE, Neon branch step-08, Hyperdrive 2ed81601 and ab706e53 (caching off), deployed 1bca527b. pgvector search with real bge-m3 (eval 10/10 found, 2/2 abstained at threshold 0.55). Tested in claude.ai and ChatGPT with two companies (same 7% discount question: company A line 1, company B line 2). Tagged `step-08-done` (e8c3697, confirmed with git ls-remote). Evidence: step-08-semantic-search-pgvector/VERIFICATION.md. Milestone: defence video pending (about 10 to 12 Dec).
 
 - Step 11 verified and tagged `step-11-done` (8ed4611). Durable Object UserState per user (org:<orgId>:user:<userId>), 20 write calls per minute exactly, two-phase safe submit with orders.request_ref (migration 0010).
+
+- Step 14: Tasks code and 284 local tests done (uncommitted resources: none created). Waiting for Naila's 'Neon ho gaya' before any resource commands.

@@ -185,3 +185,29 @@ export function mcpRequest(token: string | null, method: string, params: Record<
     body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params: { ...params, _meta: META } }),
   });
 }
+
+/**
+ * Like mcpRequest, but the request declares the Tasks extension (or not), as a client that supports
+ * MCP Tasks does in its per-request capabilities (step 14).
+ */
+export function mcpTaskRequest(token: string | null, method: string, params: Record<string, unknown> = {}, opts: { name?: string; tasks?: boolean; mcpName?: string | null } = {}) {
+  const meta = {
+    "io.modelcontextprotocol/protocolVersion": PROTOCOL,
+    "io.modelcontextprotocol/clientCapabilities": opts.tasks === false ? {} : { extensions: { "io.modelcontextprotocol/tasks": {} } },
+  };
+  const headers: Record<string, string> = {
+    host: "localhost",
+    "content-type": "application/json",
+    accept: "application/json, text/event-stream",
+    "mcp-protocol-version": PROTOCOL,
+    "mcp-method": method,
+  };
+  if (token) headers.authorization = `Bearer ${token}`;
+  const mcpName = opts.mcpName === undefined ? (typeof params.taskId === "string" ? params.taskId : opts.name) : opts.mcpName;
+  if (mcpName) headers["mcp-name"] = mcpName;
+  return exports.default.fetch(BASE + "/mcp", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ jsonrpc: "2.0", id: nextId++, method, params: { ...params, _meta: meta } }),
+  });
+}

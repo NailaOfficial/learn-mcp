@@ -223,6 +223,7 @@ describe("the write limit: 20 calls a minute per user, exact", () => {
       update_company_playbook: { body: "Lead with revenue." },
       bulk_import_orders: { csv: "customer,product,quantity\nQuetta Corner,Wireless mouse,1" },
       start_sales_report: { year: 2026 },
+      generate_sales_report: { year: 2026 },
       approve_report: { run_id: "00000000-0000-0000-0000-000000000000" },
     };
     expect(writeTools.sort()).toEqual(Object.keys(args).sort());

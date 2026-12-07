@@ -8,6 +8,7 @@ import { registerSearchTools } from "./search";
 import { registerPlaybookTools } from "./playbook-tools";
 import { registerImportTools } from "./import-tools";
 import { registerReportTools } from "./report-tools";
+import { TASKS_EXTENSION } from "./tasks";
 import { createSkillsExtension } from "./skills";
 import { GROUPS, InputProblem, createOrder, getOrder, listFormOptions, listOrders, salesSummary } from "./orders";
 import { WIDGET_URI, registerWidgets } from "./widgets";
@@ -514,6 +515,9 @@ export function createServer(identity: TenantContext): McpServer {
   registerReportTools(server, identity, db);
   // Skills over MCP (step 10): must be attached before the server connects.
   createSkillsExtension(identity, db).attach(server);
+  // Tasks (step 14): say in server/discover that this server can return tasks. The task methods themselves
+  // are answered in tasks-http.ts, because the SDK has no Tasks runtime.
+  server.server.registerCapabilities({ extensions: { [TASKS_EXTENSION]: {} } });
 
   return server;
 }

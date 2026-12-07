@@ -11,7 +11,7 @@ import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
 const root = join(import.meta.dirname, "..");
-const WIDGETS = ["orders", "sales", "order-form"] as const;
+const WIDGETS = ["orders", "sales", "order-form", "task-status"] as const;
 
 for (const name of WIDGETS) {
   // One build per widget: the single-file plugin inlines one entry at a time.

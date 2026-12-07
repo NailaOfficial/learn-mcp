@@ -30,18 +30,21 @@ beforeAll(async () => {
 });
 
 describe("tools that show a widget", () => {
-  it("list_orders, get_sales_summary and open_order_form point at their widget; the others do not", async () => {
+  it("list_orders, get_sales_summary, open_order_form and the report tools point at their widget; the others do not", async () => {
     const tools = (await rpc<{ tools: ToolInfo[] }>(me, "tools/list")).result!.tools;
     const uriOf = (name: string) => tools.find((t) => t.name === name)?._meta?.ui?.resourceUri;
     expect(uriOf("list_orders")).toBe("ui://stockroom/orders.html");
     expect(uriOf("get_sales_summary")).toBe("ui://stockroom/sales-chart.html");
     expect(uriOf("open_order_form")).toBe("ui://stockroom/order-form.html");
-    expect(tools.filter((t) => t._meta?.ui?.resourceUri).map((t) => t.name).sort()).toEqual(["get_sales_summary", "list_orders", "open_order_form"]);
+    // Step 14: the report task widget, shown by the tool that starts a report and by the one that reads it.
+    expect(uriOf("generate_sales_report")).toBe("ui://stockroom/task-status.html");
+    expect(uriOf("get_report_status")).toBe("ui://stockroom/task-status.html");
+    expect(tools.filter((t) => t._meta?.ui?.resourceUri).map((t) => t.name).sort()).toEqual(["generate_sales_report", "get_report_status", "get_sales_summary", "list_orders", "open_order_form"]);
   });
 
   it("the descriptions tell the model there is a widget, so it picks the right tool", async () => {
     const tools = (await rpc<{ tools: ToolInfo[] }>(me, "tools/list")).result!.tools;
-    for (const name of ["list_orders", "get_sales_summary", "open_order_form"]) {
+    for (const name of ["list_orders", "get_sales_summary", "open_order_form", "generate_sales_report", "get_report_status"]) {
       expect(tools.find((t) => t.name === name)?.description, name).toMatch(/widget/i);
     }
   });
@@ -50,13 +53,13 @@ describe("tools that show a widget", () => {
 describe("the widget resources", () => {
   it("are listed with the MCP Apps type", async () => {
     const list = (await rpc<{ resources: { uri: string; mimeType: string }[] }>(me, "resources/list")).result!.resources;
-    for (const uri of ["ui://stockroom/orders.html", "ui://stockroom/sales-chart.html", "ui://stockroom/order-form.html"]) {
+    for (const uri of ["ui://stockroom/orders.html", "ui://stockroom/sales-chart.html", "ui://stockroom/order-form.html", "ui://stockroom/task-status.html"]) {
       expect(list.find((r) => r.uri === uri)?.mimeType, uri).toBe(MIME);
     }
   });
 
   it("are served as one self-contained HTML page each: no outside scripts, styles or connections", async () => {
-    for (const uri of ["ui://stockroom/orders.html", "ui://stockroom/sales-chart.html", "ui://stockroom/order-form.html"]) {
+    for (const uri of ["ui://stockroom/orders.html", "ui://stockroom/sales-chart.html", "ui://stockroom/order-form.html", "ui://stockroom/task-status.html"]) {
       const read = await rpc<{ contents: Contents[] }>(me, "resources/read", { uri }, uri);
       const content = read.result!.contents[0]!;
       expect(content.mimeType).toBe(MIME);

@@ -36,6 +36,10 @@ import type { TenantContext, TenantEnvelope } from "./tenant";
 export const PAGE_LINES = 200;
 export const APPROVAL_EVENT = "report-approval";
 export const APPROVAL_TIMEOUT = "7 days";
+/** Step 14: a report covering more than a year of orders waits for its starter to confirm (the task is input_required). */
+export const CONFIRM_EVENT = "report-confirmation";
+export const CONFIRM_TIMEOUT = "1 day";
+export const LARGE_REPORT_MONTHS = 12;
 
 /** Retry a failed step three more times, waiting longer each time. A wrong answer is not retried: the step returns it. */
 export const STEP_CONFIG = { retries: { limit: 3, delay: "5 seconds", backoff: "exponential" }, timeout: "1 minute" } as const;
@@ -57,14 +61,22 @@ export interface StepLike {
 export const ParamsSchema = z.object({
   envelope: z.object({ orgId: z.string().min(1).max(64), userId: z.string().min(1).max(64), requestId: z.string().min(1).max(64) }),
   year: z.number().int().min(2000).max(2100),
+  /** Months counted back from the end of `year`. Left out by step 13 runs: those cover the calendar year (12). */
+  months: z.number().int().min(1).max(36).optional(),
+  /** True when the starter already confirmed a large report (the two-call fallback of clients without Tasks). */
+  confirmed: z.boolean().optional(),
 });
-export type ReportParams = { envelope: TenantEnvelope; year: number };
+export type ReportParams = { envelope: TenantEnvelope; year: number; months?: number; confirmed?: boolean };
+
+/** What the confirmation event carries. Trusted for nothing: the starter's membership is read again when it arrives. */
+export const ConfirmationSchema = z.object({ userId: z.string().min(1).max(64), orgId: z.string().min(1).max(64), confirmed: z.boolean() });
+export type Confirmation = z.infer<typeof ConfirmationSchema>;
 
 /** What the approval event carries. Trusted for nothing: the role is read again before publishing. */
 export const ApprovalSchema = z.object({ approverId: z.string().min(1).max(64), orgId: z.string().min(1).max(64), requestId: z.string().min(1).max(64) });
 export type Approval = z.infer<typeof ApprovalSchema>;
 
-export type ReportStatus = "running" | "waiting_approval" | "published" | "refused" | "failed";
+export type ReportStatus = "running" | "waiting_confirmation" | "waiting_approval" | "published" | "refused" | "failed" | "cancelled";
 export type Outcome = "published" | "refused" | "failed";
 
 export const REASONS = {
@@ -72,6 +84,12 @@ export const REASONS = {
   approverNotAdmin: "Refused: the person who approved is no longer an admin of the company, so the report was not published.",
   approverOtherCompany: "Refused: the approval did not come from this company, so the report was not published.",
   noApproval: "Refused: nobody approved the report within 7 days, so it was not published.",
+  confirmerGone: "Cancelled: the person who started this large report is no longer a member of the company, so it was not built.",
+  confirmerOther: "Cancelled: the confirmation did not come from the person who started the report, so it was not built.",
+  declined: "Cancelled: the large report was not confirmed, so it was not built.",
+  noConfirmation: "Cancelled: nobody confirmed the large report within 1 day, so it was not built.",
+  badConfirmation: "Cancelled: the confirmation message was not understood, so the report was not built.",
+  cancelledByUser: "Cancelled: the task was cancelled, so the report was stopped.",
   badApproval: "Refused: the approval message was not understood, so the report was not published.",
 } as const;
 
@@ -113,7 +131,7 @@ const add = (into: Record<string, Totals>, key: string, t: Totals) => {
 };
 
 /** Order lines of the year, up to the cutoff order, page `page` (1 based). Revenue is summed in whole paisa, so adding pages is exact. */
-export async function readPage(db: Db, orgId: string, year: number, cutoff: number, page: number): Promise<PageTotals> {
+export async function readPage(db: Db, orgId: string, year: number, cutoff: number, page: number, months = 12): Promise<PageTotals> {
   const rows = await db.forTenant(orgId, "read", (tx) =>
     tx.query<{ month: string; product: string; customer: string; units: number; cents: number }>(
       `WITH page AS (
@@ -121,7 +139,7 @@ export async function readPage(db: Db, orgId: string, year: number, cutoff: numb
          FROM order_items i
          JOIN orders o ON o.org_id = i.org_id AND o.order_id = i.order_id
          WHERE i.org_id = $1 AND i.order_id <= $3
-           AND o.order_date >= make_date($2::int, 1, 1) AND o.order_date < make_date($2::int + 1, 1, 1)
+           AND o.order_date >= (make_date($2::int + 1, 1, 1) - make_interval(months => $6::int))::date AND o.order_date < make_date($2::int + 1, 1, 1)
          ORDER BY i.order_id, i.product_id
          LIMIT $4 OFFSET $5)
        SELECT to_char(o.order_date, 'YYYY-MM') AS month, p.name AS product, c.name AS customer,
@@ -131,7 +149,7 @@ export async function readPage(db: Db, orgId: string, year: number, cutoff: numb
        JOIN products p ON p.org_id = $1 AND p.product_id = pg.product_id
        JOIN customers c ON c.org_id = $1 AND c.customer_id = o.customer_id
        GROUP BY 1, 2, 3`,
-      [orgId, year, cutoff, PAGE_LINES, (page - 1) * PAGE_LINES],
+      [orgId, year, cutoff, PAGE_LINES, (page - 1) * PAGE_LINES, months],
     ),
   );
   const out: PageTotals = { months: {}, products: {}, customers: {} };
@@ -145,13 +163,13 @@ export async function readPage(db: Db, orgId: string, year: number, cutoff: numb
 }
 
 /** How many lines the year has, and the newest order at this moment. Pages read only up to that order, so orders added meanwhile can't shift a page. */
-export async function countLines(db: Db, orgId: string, year: number): Promise<Plan> {
+export async function countLines(db: Db, orgId: string, year: number, months = 12): Promise<Plan> {
   const [row] = await db.forTenant(orgId, "read", (tx) =>
     tx.query<{ lines: number; orders: number; cutoff: number }>(
       `SELECT count(*)::int AS lines, count(DISTINCT i.order_id)::int AS orders, coalesce(max(i.order_id), 0)::int AS cutoff
        FROM order_items i JOIN orders o ON o.org_id = i.org_id AND o.order_id = i.order_id
-       WHERE i.org_id = $1 AND o.order_date >= make_date($2::int, 1, 1) AND o.order_date < make_date($2::int + 1, 1, 1)`,
-      [orgId, year],
+       WHERE i.org_id = $1 AND o.order_date >= (make_date($2::int + 1, 1, 1) - make_interval(months => $3::int))::date AND o.order_date < make_date($2::int + 1, 1, 1)`,
+      [orgId, year, months],
     ),
   );
   const lines = row?.lines ?? 0;
@@ -204,14 +222,26 @@ async function progress(db: Db, orgId: string, runId: string, step: string, done
   );
 }
 
-async function finish(db: Db, orgId: string, runId: string, status: "refused" | "failed", step: string, reason: string) {
+export async function finish(db: Db, orgId: string, runId: string, status: "refused" | "failed" | "cancelled", step: string, reason: string) {
   await db.forTenant(orgId, "write", (tx) =>
     tx.query(
       `UPDATE sales_reports SET status = $3, current_step = $4, reason = $5, updated_at = now()
-       WHERE org_id = $1 AND run_id = $2 AND status IN ('running', 'waiting_approval')`,
+       WHERE org_id = $1 AND run_id = $2 AND status IN ('running', 'waiting_confirmation', 'waiting_approval')`,
       [orgId, runId, status, step, clip(reason)],
     ),
   );
+}
+
+/** The confirmation arrived: back to running. False when the run was cancelled meanwhile, so nothing is resurrected. */
+async function resume(db: Db, orgId: string, runId: string): Promise<boolean> {
+  const rows = await db.forTenant(orgId, "write", (tx) =>
+    tx.query<{ run_id: string }>(
+      `UPDATE sales_reports SET status = 'running', current_step = 'confirmed, counting the order lines', updated_at = now()
+       WHERE org_id = $1 AND run_id = $2 AND status IN ('running', 'waiting_confirmation') RETURNING run_id`,
+      [orgId, runId],
+    ),
+  );
+  return rows.length > 0;
 }
 
 async function saveSummary(db: Db, orgId: string, runId: string, summary: ReportSummary) {
@@ -251,6 +281,7 @@ export async function runReport(step: StepLike, runId: string, raw: unknown, dep
     return "failed";
   }
   const { envelope: who, year } = parsed.data;
+  const months = parsed.data.months ?? 12;
 
   try {
     // 1. The person who started the run must still be a member of the company.
@@ -265,10 +296,44 @@ export async function runReport(step: StepLike, runId: string, raw: unknown, dep
     });
     if (!begin.ok) return "refused";
 
+    // 1b. (Step 14.) A report of more than a year is big, so the task is input_required and this run
+    //     waits for the person who started it to confirm. The row was already marked waiting_confirmation
+    //     when the run was created, so tasks/get shows the question at once. The answer is trusted for
+    //     nothing: it must name this company and this user, and that user must STILL be a member.
+    if (months > LARGE_REPORT_MONTHS && !parsed.data.confirmed) {
+      let answer: Confirmation;
+      try {
+        const event = await step.waitForEvent("wait-for-confirmation", { type: CONFIRM_EVENT, timeout: CONFIRM_TIMEOUT });
+        const checked = ConfirmationSchema.safeParse(event.payload);
+        if (!checked.success) return await cancel(step, deps, who.orgId, runId, REASONS.badConfirmation);
+        answer = checked.data;
+      } catch {
+        return await cancel(step, deps, who.orgId, runId, REASONS.noConfirmation);
+      }
+      const go = await step.do("check-confirmation", STEP_CONFIG, async () => {
+        const db = await deps.dbFor(who.orgId);
+        if (answer.orgId !== who.orgId || answer.userId !== who.userId) {
+          await finish(db, who.orgId, runId, "cancelled", "cancelled", REASONS.confirmerOther);
+          return { ok: false };
+        }
+        if ((await deps.roleOf(who.userId, who.orgId)) === null) {
+          await finish(db, who.orgId, runId, "cancelled", "cancelled", REASONS.confirmerGone);
+          return { ok: false };
+        }
+        if (!answer.confirmed) {
+          await finish(db, who.orgId, runId, "cancelled", "cancelled", REASONS.declined);
+          return { ok: false };
+        }
+        // false means the task was cancelled while this step ran: stop, do not bring it back.
+        return { ok: await resume(db, who.orgId, runId) };
+      });
+      if (!go.ok) return "refused";
+    }
+
     // 2. How big is the year? This also fixes the newest order the pages may read.
     const plan = await step.do("count-orders", STEP_CONFIG, async () => {
       const db = await deps.dbFor(who.orgId);
-      const p = await countLines(db, who.orgId, year);
+      const p = await countLines(db, who.orgId, year, months);
       await progress(db, who.orgId, runId, `reading ${p.pages} pages of order lines`, 0, p.pages);
       return p;
     });
@@ -279,7 +344,7 @@ export async function runReport(step: StepLike, runId: string, raw: unknown, dep
       pages.push(
         await step.do(`read-page-${n}`, STEP_CONFIG, async () => {
           const db = await deps.dbFor(who.orgId);
-          const totals = await readPage(db, who.orgId, year, plan.cutoff, n);
+          const totals = await readPage(db, who.orgId, year, plan.cutoff, n, months);
           await progress(db, who.orgId, runId, `read page ${n} of ${plan.pages}`, n, plan.pages);
           return totals;
         }),
@@ -342,6 +407,11 @@ export async function runReport(step: StepLike, runId: string, raw: unknown, dep
   }
 }
 
+async function cancel(step: StepLike, deps: ReportDeps, orgId: string, runId: string, reason: string): Promise<Outcome> {
+  await step.do("cancel", STEP_CONFIG, async () => finish(await deps.dbFor(orgId), orgId, runId, "cancelled", "cancelled", reason));
+  return "refused";
+}
+
 async function refuse(step: StepLike, deps: ReportDeps, orgId: string, runId: string, reason: string): Promise<Outcome> {
   await step.do("refuse", STEP_CONFIG, async () => finish(await deps.dbFor(orgId), orgId, runId, "refused", "refused", reason));
   return "refused";
@@ -362,6 +432,20 @@ export const startInstance: Starter = async (runId, params) => {
 
 /** Sends the approval event to the run. In production instance.sendEvent; tests pass their own. */
 export type Approver = (runId: string, approval: Approval) => Promise<void>;
+
+/** Sends the starter's answer to a run waiting for confirmation (step 14). In production instance.sendEvent; tests pass their own. */
+export type Confirmer = (runId: string, answer: Confirmation) => Promise<void>;
+export const sendConfirmation: Confirmer = async (runId, answer) => {
+  const instance = await (env as unknown as { SALES_REPORT: Workflow<ReportParams> }).SALES_REPORT.get(runId);
+  await instance.sendEvent({ type: CONFIRM_EVENT, payload: answer });
+};
+
+/** Stops the Workflow instance (tasks/cancel). In production instance.terminate; tests pass their own. */
+export type Terminator = (runId: string) => Promise<void>;
+export const terminateInstance: Terminator = async (runId) => {
+  const instance = await (env as unknown as { SALES_REPORT: Workflow<ReportParams> }).SALES_REPORT.get(runId);
+  await instance.terminate();
+};
 export const sendApproval: Approver = async (runId, approval) => {
   const instance = await (env as unknown as { SALES_REPORT: Workflow<ReportParams> }).SALES_REPORT.get(runId);
   await instance.sendEvent({ type: APPROVAL_EVENT, payload: approval });
@@ -372,10 +456,12 @@ export const sendApproval: Approver = async (runId, approval) => {
  * the run ID. If a report for that year is already running or waiting, that
  * run is returned instead (a second start would only repeat the work).
  */
-export async function startReport(ctx: TenantContext, db: Db, year: number, start: Starter = startInstance): Promise<StartedReport> {
+export async function startReport(ctx: TenantContext, db: Db, year: number, start: Starter = startInstance, opts: { months?: number; confirmed?: boolean } = {}): Promise<StartedReport> {
+  const months = opts.months ?? 12;
+  const large = months > LARGE_REPORT_MONTHS && !opts.confirmed;
   const live = async () =>
     (await db.forTenant(ctx.orgId, "read", (tx) =>
-      tx.query<{ run_id: string }>(`SELECT run_id FROM sales_reports WHERE org_id = $1 AND report_year = $2 AND status IN ('running', 'waiting_approval')`, [ctx.orgId, year]),
+      tx.query<{ run_id: string }>(`SELECT run_id FROM sales_reports WHERE org_id = $1 AND report_year = $2 AND status IN ('running', 'waiting_confirmation', 'waiting_approval')`, [ctx.orgId, year]),
     ))[0]?.run_id;
 
   const existing = await live();
@@ -383,8 +469,13 @@ export async function startReport(ctx: TenantContext, db: Db, year: number, star
 
   const runId = crypto.randomUUID();
   try {
+    // A large report is created already waiting for its confirmation, so the first tasks/get says input_required.
     await db.forTenant(ctx.orgId, "write", (tx) =>
-      tx.query(`INSERT INTO sales_reports (run_id, org_id, started_by, request_id, report_year) VALUES ($1, $2, $3, $4, $5)`, [runId, ctx.orgId, ctx.userId, ctx.requestId, year]),
+      tx.query(
+        `INSERT INTO sales_reports (run_id, org_id, started_by, request_id, report_year, report_months, status, current_step)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [runId, ctx.orgId, ctx.userId, ctx.requestId, year, months, large ? "waiting_confirmation" : "running", large ? "waiting for you to confirm a large report" : "starting"],
+      ),
     );
   } catch (error) {
     // Two starts at the same moment: the database allows one live run per company and year.
@@ -396,7 +487,7 @@ export async function startReport(ctx: TenantContext, db: Db, year: number, star
   }
 
   try {
-    await start(runId, { envelope: { orgId: ctx.orgId, userId: ctx.userId, requestId: ctx.requestId }, year });
+    await start(runId, { envelope: { orgId: ctx.orgId, userId: ctx.userId, requestId: ctx.requestId }, year, ...(months !== 12 ? { months } : {}), ...(opts.confirmed ? { confirmed: true } : {}) });
   } catch (error) {
     console.error("workflow start failed", { runId, orgId: ctx.orgId, name: (error as Error).name });
     await finish(db, ctx.orgId, runId, "failed", "failed", "The report could not be started just now. Try again in a moment.");

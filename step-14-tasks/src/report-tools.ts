@@ -1,8 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/server";
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import { z } from "zod";
+import { GenerateReportInput } from "./tasks";
+import { WIDGET_URI } from "./widgets";
 import type { Db } from "./db";
 import { InputProblem } from "./orders";
-import { WorkflowProblem, approveReport, reportStatus, startReport, type ReportRun } from "./reports";
+import { LARGE_REPORT_MONTHS, WorkflowProblem, approveReport, reportStatus, startReport, type ReportRun } from "./reports";
 import { READ_ONLY, checkWriteLimit, databaseError, forbidden, inputProblem, table } from "./server";
 import type { TenantContext } from "./tenant";
 
@@ -16,7 +19,7 @@ import type { TenantContext } from "./tenant";
 const RunSchema = z.object({
   run_id: z.string(),
   year: z.number(),
-  status: z.enum(["running", "waiting_approval", "published", "refused", "failed"]),
+  status: z.enum(["running", "waiting_confirmation", "waiting_approval", "published", "refused", "failed", "cancelled"]),
   current_step: z.string(),
   pages_done: z.number(),
   pages_total: z.number().nullable(),
@@ -39,6 +42,8 @@ const RunSchema = z.object({
 });
 
 const NEXT: Record<ReportRun["status"], string> = {
+  waiting_confirmation: "It is a large report (more than a year) and waits for the person who started it to confirm. Ask them, then call generate_sales_report again with confirmed true.",
+  cancelled: "The report was cancelled (see the reason). Start a new report if it is still needed.",
   running: "It is still being built. Wait a few seconds and call get_report_status again.",
   waiting_approval: "The report is ready and waits for an admin. An admin calls approve_report with this run_id to publish it.",
   published: "The report is published.",
@@ -91,12 +96,54 @@ export function registerReportTools(server: McpServer, ctx: TenantContext, db: D
     },
   );
 
-  server.registerTool(
+  registerAppTool(
+    server,
+    "generate_sales_report",
+    {
+      title: "Generate a sales report",
+      _meta: { ui: { resourceUri: WIDGET_URI.taskStatus } },
+      description:
+        "Generate a durable sales report in the background: it reads the order lines in pages, adds up revenue by month, product and customer, and saves the result. " +
+        "year is the year the report ends in; months (default 12) is how many months it covers. More than 12 months is a large report that needs the user's confirmation first. " +
+        "In a client that supports MCP Tasks this call returns a TASK at once: follow it with the task's own status (the client does this), and answer its confirmation question with the user. " +
+        "In a client without Tasks it returns a run_id: call get_report_status with it every few seconds. A report over 12 months then needs confirmed true, and ONLY after the user has said yes. " +
+        "A progress widget shows the run and then the report. Publishing is separate: when the numbers are ready an admin approves them with approve_report. If a report for that year is already in progress you get that one back.",
+      inputSchema: GenerateReportInput,
+      outputSchema: z.object({ run_id: z.string(), year: z.number(), months: z.number(), already_running: z.boolean(), status: z.string() }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    // Only reached by clients WITHOUT task support (tasks-http.ts answers the others): the step 13 style answer.
+    async ({ year, months, confirmed }) => {
+      if (months > LARGE_REPORT_MONTHS && !confirmed) {
+        return {
+          isError: true as const,
+          content: [{ type: "text" as const, text: `A report of ${months} months is a large report (more than a year). Ask the user whether to build it. Only if they say yes, call generate_sales_report again with the same year and months and confirmed true. Nothing was started.` }],
+        };
+      }
+      const limited = await checkWriteLimit(ctx);
+      if (limited) return limited;
+      try {
+        const started = await startReport(ctx, db, year, undefined, { months, confirmed });
+        const text = started.alreadyRunning
+          ? `A report for ${year} is already in progress: run ${started.runId}. Call get_report_status with that run_id.`
+          : `Report for ${months} month(s) ending ${year} started: run ${started.runId}. It is built in the background. Call get_report_status with that run_id in a few seconds.`;
+        return { content: [{ type: "text", text }], structuredContent: { run_id: started.runId, year, months, already_running: started.alreadyRunning, status: "running" } };
+      } catch (error) {
+        if (error instanceof WorkflowProblem) return { isError: true as const, content: [{ type: "text" as const, text: error.message }] };
+        return databaseError(error);
+      }
+    },
+  );
+
+  registerAppTool(
+    server,
     "get_report_status",
     {
       title: "Check a sales report",
+      // The TaskStatus widget shows the same run as a progress bar and then the report, and keeps asking for itself.
+      _meta: { ui: { resourceUri: WIDGET_URI.taskStatus } },
       description:
-        "Show a sales report run: its status (running, waiting_approval, published, refused or failed), the step it is on, and, once the numbers are ready, the report (revenue by month, top products and customers). " +
+        "Show a sales report run as a progress widget and then the report: its status (running, waiting_confirmation, waiting_approval, published, refused, failed or cancelled), the step it is on, and, once the numbers are ready, the report (revenue by month, top products and customers). " +
         "Give the run_id from start_sales_report, or leave it out to see your company's latest runs. A run from another company is never shown. " +
         "If the status is running, wait a few seconds and ask again. If it is refused or failed, read the reason aloud and offer to start a new report.",
       inputSchema: z.object({

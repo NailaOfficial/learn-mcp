@@ -6,6 +6,7 @@ import { buildMcpHandler } from "./handler";
 import { lookupTier } from "./db";
 import { resolveIdentity } from "./identity";
 import { handleQueue } from "./imports";
+import { handleTasksHttp } from "./tasks-http";
 import { resolveTenant, type TenantContext } from "./tenant";
 import { acceptInvitationPage, consentPage, selectCompanyPage, signInPage } from "./pages";
 
@@ -64,6 +65,10 @@ function mcpBehindAuth(): (request: Request) => Promise<Response> {
             { status: 503 },
           );
         }
+        // Tasks (step 14): the SDK has no Tasks runtime, so tasks/get, tasks/update, tasks/cancel and the
+        // task-creating tools/call are answered here, with the same verified tenant. Everything else goes on.
+        const tasked = await handleTasksHttp(request, tenant);
+        if (tasked) return tasked;
         return mcpHandler.fetch(request, {
           authInfo: {
             token: "[verified]", // the raw token is not passed on to tools
