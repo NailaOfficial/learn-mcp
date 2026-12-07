@@ -73,7 +73,7 @@ export function registerReportTools(server: McpServer, ctx: TenantContext, db: D
     {
       title: "Start a yearly sales report",
       description:
-        "Start a durable yearly sales report: it reads the year's order lines in pages, adds up revenue by month, product and customer, saves the result, and then WAITS for an admin to approve it before it is published. " +
+        "ONLY for the plain 12 month calendar-year report, and only when generate_sales_report is not available. For any other period (for example the last 18 months) or a report that needs the person to confirm, use generate_sales_report instead. Starts a durable yearly sales report: it reads the year's order lines in pages, adds up revenue by month, product and customer, saves the result, and then WAITS for an admin to approve it before it is published. " +
         "This call only starts the job and returns a run_id at once; the work happens in the background and can take a while. Then call get_report_status with the run_id (wait a few seconds between calls) until it says waiting_approval. " +
         "If a report for that year is already running or waiting, you get that run back instead of a second one, so do not call this again while one is in progress.",
       inputSchema: z.object({
@@ -105,7 +105,7 @@ export function registerReportTools(server: McpServer, ctx: TenantContext, db: D
       title: "Generate a sales report",
       _meta: { ui: { resourceUri: WIDGET_URI.taskStatus } },
       description:
-        "Generate a durable sales report in the background: it reads the order lines in pages, adds up revenue by month, product and customer, and saves the result. " +
+        "The tool to use for ANY sales report, a calendar year (months 12) or a longer or shorter period such as the last 18 months. Generates a durable sales report in the background: it reads the order lines in pages, adds up revenue by month, product and customer, and saves the result. " +
         "year is the year the report ends in; months (default 12) is how many months it covers. More than 12 months is a large report that needs the user's confirmation first. " +
         "In a client that supports MCP Tasks this call returns a TASK at once: follow it with the task's own status (the client does this), and answer its confirmation question with the user. " +
         "In a client without Tasks it returns a run_id: call get_report_status with it every few seconds. A report over 12 months then needs confirmed true, and ONLY after the user has said yes. " +
