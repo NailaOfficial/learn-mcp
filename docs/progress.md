@@ -69,5 +69,6 @@ Previous: Step 11 (Durable Objects) is verified live and tagged `step-11-done` (
 
 - Step 14: Tasks code and 284 local tests done (uncommitted resources: none created). Waiting for Naila's 'Neon ho gaya' before any resource commands.
 
+- Step 17 (Testing, evals, observability): code and 390 local tests done (8 Dec), resources not created; checklist docs/step-17-resources.md. 30 eval prompts + tool snapshot, traces and spans, ARCHITECTURE.md with check and self-test, CI workflow (.github/workflows/step-17-ci.yml). Evals not run (need her API key and yes).
 - Step 16 (Security hardening): code and 381 local tests done (8 Dec), resources not created yet; checklist in docs/step-16-resources.md. Six irreversible tools confirm through elicitation (two-call fallback), audit_log (migration 0016), read limit, SECURITY.md.
 - Step 15 (Events): code and 357 local tests done (7 Dec night), resources not created yet; checklist in docs/step-15-resources.md. Steps 16 and later: code prepared in advance, deployed only after her resources.

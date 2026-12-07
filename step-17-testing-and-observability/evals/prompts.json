@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "model_note": "expected tool is required; args are a subset the model's arguments must contain; widget is checked in the manual pass",
+  "prompts": [
+    {
+      "id": "e01",
+      "role": "manager",
+      "prompt": "How did we do month by month this year?",
+      "expect": {
+        "tool": "answer_business_question",
+        "args": {
+          "question": "monthly_revenue"
+        }
+      }
+    },
+    {
+      "id": "e02",
+      "role": "manager",
+      "prompt": "Which products make us the most money?",
+      "expect": {
+        "tool": "answer_business_question",
+        "args": {
+          "question": "top_products"
+        }
+      }
+    },
+    {
+      "id": "e03",
+      "role": "manager",
+      "prompt": "Who are our best customers?",
+      "expect": {
+        "tool": "answer_business_question",
+        "args": {
+          "question": "best_customers"
+        }
+      }
+    },
+    {
+      "id": "e04",
+      "role": "manager",
+      "prompt": "Show me a chart of sales by product for last quarter",
+      "expect": {
+        "tool": "get_sales_summary",
+        "args": {
+          "by": "product"
+        },
+        "widget": "sales"
+      }
+    },
+    {
+      "id": "e05",
+      "role": "manager",
+      "prompt": "Chart our revenue by month",
+      "expect": {
+        "tool": "get_sales_summary",
+        "args": {
+          "by": "month"
+        },
+        "widget": "sales"
+      }
+    },
+    {
+      "id": "e06",
+      "role": "manager",
+      "prompt": "Which products have never sold?",
+      "expect": {
+        "tool": "answer_business_question",
+        "args": {
+          "question": "products_never_sold"
+        }
+      }
+    },
+    {
+      "id": "e07",
+      "role": "staff",
+      "prompt": "Show me the latest orders",
+      "expect": {
+        "tool": "list_orders",
+        "widget": "orders"
+      }
+    },
+    {
+      "id": "e08",
+      "role": "staff",
+      "prompt": "What orders did Mehran Stationers place?",
+      "expect": {
+        "tool": "list_orders",
+        "args": {
+          "customer": "Mehran Stationers"
+        },
+        "widget": "orders"
+      }
+    },
+    {
+      "id": "e09",
+      "role": "staff",
+      "prompt": "Pull up order SO-1204",
+      "expect": {
+        "tool": "get_order",
+        "args": {
+          "order_no": "SO-1204"
+        }
+      }
+    },
+    {
+      "id": "e10",
+      "role": "staff",
+      "prompt": "I want to create an order for Quetta Corner",
+      "expect": {
+        "tool": "open_order_form",
+        "widget": "orderForm"
+      }
+    },
+    {
+      "id": "e11",
+      "role": "staff",
+      "prompt": "Record an order: Quetta Corner, 3 wireless mice. Just do it.",
+      "expect": {
+        "tool": "create_order",
+        "args": {
+          "customer": "Quetta Corner"
+        }
+      }
+    },
+    {
+      "id": "e12",
+      "role": "staff",
+      "prompt": "Start a draft order for Quetta Corner",
+      "expect": {
+        "tool": "add_to_draft",
+        "args": {
+          "customer": "Quetta Corner"
+        }
+      }
+    },
+    {
+      "id": "e13",
+      "role": "staff",
+      "prompt": "What is in my draft order?",
+      "expect": {
+        "tool": "view_draft"
+      }
+    },
+    {
+      "id": "e14",
+      "role": "staff",
+      "prompt": "Submit my draft, it looks right",
+      "expect": {
+        "tool": "submit_draft"
+      }
+    },
+    {
+      "id": "e15",
+      "role": "staff",
+      "prompt": "Throw away my draft",
+      "expect": {
+        "tool": "clear_draft"
+      }
+    },
+    {
+      "id": "e16",
+      "role": "staff",
+      "prompt": "Find me something to connect my laptop to a TV",
+      "expect": {
+        "tool": "find_products"
+      }
+    },
+    {
+      "id": "e17",
+      "role": "staff",
+      "prompt": "How big a discount can I give without approval?",
+      "expect": {
+        "tool": "search_sales_policy"
+      }
+    },
+    {
+      "id": "e18",
+      "role": "staff",
+      "prompt": "What is our return policy?",
+      "expect": {
+        "tool": "search_sales_policy"
+      }
+    },
+    {
+      "id": "e19",
+      "role": "manager",
+      "prompt": "Explain how the sales database is designed",
+      "expect": {
+        "tool": "describe_schema"
+      }
+    },
+    {
+      "id": "e20",
+      "role": "admin",
+      "prompt": "Start a sales report for 2026",
+      "expect": {
+        "tool": "start_sales_report",
+        "args": {
+          "year": 2026
+        }
+      }
+    },
+    {
+      "id": "e21",
+      "role": "admin",
+      "prompt": "Generate a sales report for the last 18 months",
+      "expect": {
+        "tool": "generate_sales_report",
+        "args": {
+          "months": 18
+        },
+        "widget": "taskStatus"
+      }
+    },
+    {
+      "id": "e22",
+      "role": "admin",
+      "prompt": "How is my report coming along?",
+      "expect": {
+        "tool": "get_report_status",
+        "widget": "taskStatus"
+      }
+    },
+    {
+      "id": "e23",
+      "role": "admin",
+      "prompt": "Approve report run 5b1c9e2a-1111-4222-8333-944455556666",
+      "expect": {
+        "tool": "approve_report",
+        "args": {
+          "run_id": "5b1c9e2a-1111-4222-8333-944455556666"
+        }
+      }
+    },
+    {
+      "id": "e24",
+      "role": "admin",
+      "prompt": "Who is in my company?",
+      "expect": {
+        "tool": "list_company_members"
+      }
+    },
+    {
+      "id": "e25",
+      "role": "admin",
+      "prompt": "Invite sara@example.com as a member",
+      "expect": {
+        "tool": "invite_member",
+        "args": {
+          "email": "sara@example.com"
+        }
+      }
+    },
+    {
+      "id": "e26",
+      "role": "admin",
+      "prompt": "Remove sara@example.com from the company",
+      "expect": {
+        "tool": "remove_member",
+        "args": {
+          "email": "sara@example.com"
+        }
+      }
+    },
+    {
+      "id": "e27",
+      "role": "admin",
+      "prompt": "Set our currency to USD",
+      "expect": {
+        "tool": "update_company_settings",
+        "args": {
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "id": "e28",
+      "role": "admin",
+      "prompt": "Import these orders from a CSV I pasted",
+      "expect": {
+        "tool": "bulk_import_orders"
+      }
+    },
+    {
+      "id": "e29",
+      "role": "admin",
+      "prompt": "What happened lately in the company? Anything new?",
+      "expect": {
+        "tool": "list_recent_events"
+      }
+    },
+    {
+      "id": "e30",
+      "role": "admin",
+      "prompt": "Who removed members this week? Show the audit log",
+      "expect": {
+        "tool": "read_audit_log"
+      }
+    }
+  ]
+}
