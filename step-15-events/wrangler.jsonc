@@ -96,7 +96,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "TODO-step-15-kv-id"
+      "id": "f191d1403fcf4538b814f5f59d411d42"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-15,
