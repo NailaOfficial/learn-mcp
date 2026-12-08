@@ -1,6 +1,6 @@
 # Step 15 verification (evidence and honest gaps)
 
-Status: code written and tested locally on 7 Dec 2026. NOT deployed yet: resources, migration 0015 and the live tests are still to be done (see docs/step-15-resources.md in the repo root docs folder).
+Status: code written and tested locally on 7 Dec 2026. Deployed on 8 Dec 2026 as `learn-mcp-step-15` (live tests below).
 
 ## Automated (local, Workers runtime, PGlite)
 - Full suite: 17 files, 357 tests pass; `npx tsc` is clean.
@@ -16,7 +16,15 @@ Status: code written and tested locally on 7 Dec 2026. NOT deployed yet: resourc
   - authority: removed and demoted subscribers are terminated and nothing is sent; a failing role lookup retries instead of dropping.
 - `test/db/*` and the data matrix include `event_outbox` (migration 0015, forced RLS, table count 19).
 
-## Not yet verified (to do after deploy)
-- Live behaviour in claude.ai and ChatGPT (whether either declares the Events extension; `list_recent_events` is the fallback).
+## Live tests, 8 Dec 2026 (claude.ai and ChatGPT)
+The first connection was the enterprise-tier company (dedicated database), then the shared-tier company was tested second. Both companies are named "Naila Ameer's company", so the proof is by company id, checked with a read-only query on the auth database.
+- Admin: set `sales_threshold` to 1, created order SO-1204 (900 PKR), `list_recent_events` showed `order.created` and `sales.threshold_reached` (`claude.png`).
+- A second order (SO-1205, 450 PKR) added only `order.created`, no second threshold event (`screenshots/second-order-no-repeat-threshold.png`).
+- Member of the same company saw only the two `order.created` events, never the threshold event (`screenshots/member-only-order-created.png`).
+- ChatGPT, connected to the same company, listed the same three events for an admin (`chatgpt.png`).
+- Tenant isolation: connected as the admin of the shared-tier company, `list_recent_events` returned no events, so SO-1204 and SO-1205 from the other company never appear (`screenshots/tenant-isolation-shared-company.png`).
+
+## Not yet verified
+- Whether claude.ai or ChatGPT declares the Events extension (`list_recent_events` is the fallback they used).
 - A real HTTPS receiver getting a signed webhook.
-- Queue delivery on Cloudflare (local tests call the consumer directly).
+- Queue delivery on Cloudflare end to end (local tests call the consumer directly).
