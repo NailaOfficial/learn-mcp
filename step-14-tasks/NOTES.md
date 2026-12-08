@@ -29,4 +29,8 @@ The [MCP client support matrix](https://modelcontextprotocol.io/extensions/clien
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Is step mein samajh aaya ke lambi report ko task ki tarah chalaya ja sakta hai aur zaroorat par user se confirmation li ja sakti hai. Hamare live tests mein Claude aur ChatGPT ne fallback tool use kiya; asal Tasks wala raasta automated tests mein check hua.
+
+2. Testing mein 18 mahine ki report maangi thi, lekin 12 mahine wala purana run rukawat ban raha tha aur report bhi 12 mahine ki ban rahi thi. Claude ke saath masla check karke rule theek karwaya, phir dobara test kiya. Ab report mein cover hone wale mahine bhi saaf nazar aate hain.
+
+3. Main MCP Tasks ki documentation khud parhna chahti hoon, taake samajh sakoon ke chalte hue task ko cancel karne par background kaam aur uska status kaise sambhalte hain.
