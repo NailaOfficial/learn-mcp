@@ -58,4 +58,8 @@ Step 15 is a milestone: record the project defence yourself (up to five minutes,
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Is step mein samajh aaya ke order ke saath uska event bhi aik hi transaction mein save karna kyun zaroori hai. Agar koi masla aaye to dono rollback ho jate hain, aisa nahi hota ke order ban jaye lekin uska event reh jaye.
+
+2. Admin, member aur Enterprise accounts badal kar testing karte waqt confusion hui, khaas taur par jab dono companies ka naam aik jaisa tha. Claude ki madad se company ID check ki, phir clear hua ke kis company se connected hoon aur kis account ka result dekh rahi hoon.
+
+3. Main webhook ke bare mein khud parhna chahti hoon ke doosre system ko notification bhejte waqt signature kaise check hota hai aur delivery fail ho to dobara bhejne ka tareeqa kya hota hai.
