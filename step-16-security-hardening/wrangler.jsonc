@@ -32,7 +32,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-16",
-      "database_id": "TODO-step-16-d1-id",
+      "database_id": "b117b5a3-a369-4a51-a6ee-52492888d9e8",
       "migrations_dir": "migrations"
     }
   ],
@@ -96,7 +96,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "TODO-step-16-kv-id"
+      "id": "aab09eb62e1146d28bf80ad96f220aa7"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-16,
@@ -106,11 +106,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "TODO-step-16-hyperdrive-id"
+      "id": "73016630183041eaaa342a0658ab8a19"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "TODO-step-16-hyperdrive-enterprise-id"
+      "id": "160065bc1133468bb287620812d40332"
     }
   ]
 }
