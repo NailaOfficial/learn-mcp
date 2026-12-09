@@ -70,8 +70,17 @@ if ($Seed) {
     npm run db:seed -- $EnterpriseEmail --db enterprise
     if ($LASTEXITCODE -ne 0) { Stop-Here "enterprise seed fail hua" }
     Say "Embed (search ke liye), dono companies"
-    npm run embed -- $Email
-    npm run embed -- $EnterpriseEmail --db enterprise
+    # The embedding call goes over the network to Workers AI; a DNS hiccup is common, so try up to 3 times.
+    $embedOk = $true
+    foreach ($try in @(@($Email), @($EnterpriseEmail, "--db", "enterprise"))) {
+      $done = $false
+      for ($i = 1; $i -le 3 -and -not $done; $i++) {
+        npm run embed -- @try
+        if ($LASTEXITCODE -eq 0) { $done = $true } else { Write-Host "Embed fail hua (koshish $i/3), 5 second ruk kar dobara..." -ForegroundColor Yellow; Start-Sleep -Seconds 5 }
+      }
+      if (-not $done) { $embedOk = $false }
+    }
+    if (-not $embedOk) { Stop-Here "Embed 3 baar fail hua (network). Internet check karo aur wahi command dobara chalao" }
   }
   Say "`nSeed ho gaya. Ab Claude aur ChatGPT mein connector jodo: $url/mcp"
   exit 0
