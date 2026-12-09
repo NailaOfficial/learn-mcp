@@ -1,6 +1,6 @@
 # Step 16 notes: Security hardening
 
-**Live MCP URL:** https://learn-mcp-step-16.naila-mcp.workers.dev/mcp (see [VERIFICATION.md](VERIFICATION.md); this URL works once the step is deployed)
+**Live MCP URL:** https://learn-mcp-step-16.naila-mcp.workers.dev/mcp (see [VERIFICATION.md](VERIFICATION.md) for the live tests; screenshots in `claude.png`, `chatgpt.png` and `screenshots/`)
 
 The step 15 server, now harder to misuse. Details, risks and tests are in [SECURITY.md](SECURITY.md). In short:
 
