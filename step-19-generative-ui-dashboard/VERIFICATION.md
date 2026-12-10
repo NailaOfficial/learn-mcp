@@ -24,9 +24,15 @@ What the evidence says:
 
 Screenshots (blurred): `claude.png` (the forecast widget) and `screenshots/`: the successful runs `claude-call-*` and `claude-forecast-*`, and the failed first tries (`claude-call-first-try-past-chats`, `claude-forecast-first-try-*`) kept on purpose.
 
+## Live test in ChatGPT (plugin "Stockroom Step 19", same enterprise account)
+- First attempt: the chat used the old **Stockroom Step 18** plugin (still switched on), so it is not evidence for this step. The step 19 plugin was then connected in Plugins settings (it had only been created, not connected), and Step 19 was chosen in the chat. Screenshot of that wrong try: `screenshots/chatgpt-first-try-used-step-18.png`.
+- "Who should I call this week?": "Opened Sales dashboard" with **Top customers by revenue** + **Latest orders**, the same panels as in Claude. ChatGPT also called `list_orders` once for Mehran Stationers, so it was not a single call.
+- "What will the next three months look like?": "Opened Sales dashboard" with **Revenue by month** + dashed **Estimate for the next three months** (estimate badge, note about seasons, promotions and new customers). Dec 2026 398,630; Jan 2027 387,267; Feb 2027 375,904, total 1,161,801: identical to the figures in Claude, because the server computes them. No widget timeout this time.
+- ChatGPT's own sentences around the widget (for example "ease gradually", suggested conversations) are its words, not the server's.
+- ChatGPT screenshots: `chatgpt.png` and `screenshots/chatgpt-*`.
+
 ## Not verified
-- ChatGPT: not tested yet on this step.
 - Claude Desktop, a phone, dark mode.
-- Only the enterprise company was connected; the shared company was not tested.
+- Only the enterprise company was connected (in both clients); the shared company was not tested.
 - The 20 dashboard eval prompts (e31 to e50) were not run against the API (paid; waiting for an explicit yes). So the "which tool and panels" result above comes from two manual questions, not from a measured score.
 - CI for this step has never executed.
