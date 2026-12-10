@@ -1,6 +1,6 @@
 # Step 20 notes: Billing and distribution
 
-**Live MCP URL:** https://learn-mcp-step-20.naila-mcp.workers.dev/mcp (see [VERIFICATION.md](VERIFICATION.md); this URL works once the step is deployed)
+**Live MCP URL:** https://learn-mcp-step-20.naila-mcp.workers.dev/mcp (see [VERIFICATION.md](VERIFICATION.md))
 
 ## What was built
 
@@ -12,19 +12,26 @@
 - **`SHOW_UPGRADE=false`** (a ChatGPT listing): the limits stay, but there is no `upgrade_plan`, no prices and no link. See `DISTRIBUTION.md`.
 - A year-long report on Team would use 10% of the month, so the server asks the user first and says how much it will use.
 
-## Decisions to write here (yours)
+## Decisions
 
-1. Do you keep Free at 150 units and no reports? What would Stockroom's costs per call be (Neon, Workers, Workers AI), and what limits cover them with a margin?
-2. At the limit, an admin's blocked call creates a Stripe Checkout session each time. Is that acceptable, or would you create the link only through `upgrade_plan`?
-3. Which deployment is the ChatGPT listing, and how will paying customers reach the payment page without the ChatGPT listing showing it?
+1. Filhal Free plan ki 150 units aur reports ki pabandi rakhungi. Is se customer basic features try kar sakta hai aur hamara kharcha bhi mehdood rehta hai. Asli usage aur cost dekh kar baad mein limit badal sakti hoon; abhi ise profitable hone ki guarantee nahi samajhti.
+
+2. Har blocked call par naya Stripe Checkout session nahi banna chahiye. Server wajah bataye aur upgrade ka option de; link tab bane jab admin khud upgrade_plan use kare. Is se bekar sessions nahi banengi.
+
+3. SHOW_UPGRADE=false ho to customer hamari website ke account ya billing page se upgrade kar sake. Wahan authenticated admin apni company ke liye checkout shuru kare. Yeh rasta abhi bana nahi hai to use proposed next step likhein, completed feature nahi.
 
 ## Known limits
 
-- Nothing here has touched Stripe yet. The tests stub Stripe's API and sign their own webhooks; a real test-mode purchase, a real signature and the redirect pages are unproven until you run them (`docs/step-20-resources.md`).
+- A real Stripe test-mode purchase (sandbox), a real signature and the redirect page were run live in claude.ai (see `VERIFICATION.md`). ChatGPT was only checked on the Free plan; Business, cancellation and failed payments were not tried live.
+- Decision 2 above is not built: the code still creates a Checkout link for an admin whose call hits the limit (`src/server.ts`). Decision 3 (a billing page on a website) is not built either; both are proposed next steps, not features of this step.
 - Failing closed: if Neon can't be reached for the plan check, tools refuse rather than work for free.
 - Units are not refunded if a report fails to start after they were used.
 - The share-of-plan confirmation is in the ordinary report tool; the Tasks path keeps its own "large report" question.
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Is step mein samajh aaya ke plan ki pabandi server lagata hai, sirf chat ka jawab nahi. Payment Stripe ke page par hoti hai aur hamare flow mein verified webhook milne par company ka plan update hua.
+
+2. Webhook setup aur secrets lagane ke qadam samajhne mein waqt laga. Claude ki rehnumai mein setup kiya aur Free par report refuse hone se lekar test checkout, Team upgrade aur report publish hone tak poora flow khud test kiya.
+
+3. Main Stripe ki docs mein subscription cancellation aur failed payments ke bare mein khud parhna chahti hoon, taake samajh sakoon ke in suratoun mein company ka access aur plan kaise update karna chahiye.
