@@ -17,12 +17,18 @@
 2. Is a straight-line forecast honest enough for a client? What would you change before showing it to Stockroom's customers?
 3. Which panel would you add next, and what fixed query would it need?
 
+Jawab 1: “Who should I call this week?” par customers aur recent orders ke panels aaye, jabke aglay teen mahine ke sawal par trend aur forecast aaya. Samajh aaya ke sawal ke mutabiq panels chunna faidemand hai, lekin order approve karne jaise kaam ke liye fixed screen zyada mehfooz hogi.
+
+Jawab 2: Seedhi lakeer wala forecast sirf shuruati andaza hai, pakki prediction nahi. Main “estimate” ke saath iski limitations bhi saaf dikhana chahungi, kyunke yeh season aur achanak badalne wali sales ko nahi samajhta.
+
+Jawab 3: Agla panel main un customers ka jorna chahungi jinhon ne kaafi arse se order nahi diya. Iske liye apni company ke customers ki last order date nikalne wali fixed query ka tareeqa khud seekhungi.
+
 ## Known limits
 
-- Nothing here has run in Claude or ChatGPT yet. Whether the model picks sensible panels depends on the client and is only measured by the eval prompts once you run them (they cost API credit, so they wait for your yes).
+- Tested live in claude.ai and ChatGPT with two questions each (see VERIFICATION.md). Only the enterprise company was connected. The 20 eval prompts have not been run (they cost API credit, so they wait for your yes). Claude Desktop, a phone and dark mode were not tested.
 - The widget layout has been built and type-checked, not looked at on a phone or in dark mode in each client.
 - The forecast is a teaching model, not a statistical one.
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+Testing mein pehle dashboard ke bajaye purane tools se jawab aa raha tha. Claude ke saath tool descriptions clear karwa kar dobara test kiya, to sahi dashboard aaya; is se samajh aaya ke description bhi tool select karne par asar dalti hai.
