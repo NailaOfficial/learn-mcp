@@ -22,6 +22,27 @@ The step 16 server plus:
 - The custom spans could not be seen from here.
 - Part 2 of the evals needs an OAuth access token for a test user; there is no easy way to mint one, so it may stay skipped.
 
+## What I did by hand
+
+Maine PowerShell mein npm run check:architecture:selftest chalaya. R1 se R8 tak har rule torne par check fail hua aur clean copy par pass hua. Aakhir mein “Architecture self-test passed” aaya.
+
+R1 ka ek failure yeh tha:
+
+VIOLATION [R1 only src/db.ts imports the pg driver] src/server.ts:1:import { Client } from "pg";
+Architecture check FAILED. See ARCHITECTURE.md; change the code, or ask the owner to change the rule (never both in one commit).
+
+Maine Cloudflare mein tool_call logs aur trace bhi dekha. Trace mein tool ke span ke andar db.transaction nazar aaya. Iske screenshots step ke screenshots folder mein hain.
+
+Paid API wale evals abhi nahi chalaye, is liye eval-baseline.json ka minimumChoiceScore nahi badla.
+
+## Architecture rules: my decision
+
+Maine saare 8 rules rakhe, koi badla ya hataya nahi. Yeh rules database access, company ki pehchan, cache aur secrets ke istemal ko control mein rakhte hain. Purani SDK aur doosre step se imports ko bhi rokte hain, jis se code check karna aur ghalti pakarna aasaan hota hai.
+
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Is step mein samajh aaya ke sirf tests pass hona kaafi nahi, code ke architecture rules bhi check hone chahiye. Selftest mein rule torne par check fail hua, jis se samajh aaya ke checker waqai ghalti pakar raha hai.
+
+2. Windows par .sh files ke line endings CRLF hone se dikkat aayi. Claude ki rehnumai mein line endings theek ki aur check dobara chalaya, to masla hal ho gaya.
+
+3. Main traces ke bare mein khud parhna chahti hoon, taake samajh sakoon ke tool call ke andar database ka kaam kitna waqt leta hai aur slow hone ki wajah kaise dhoondte hain.
