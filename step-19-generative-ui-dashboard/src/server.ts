@@ -305,7 +305,7 @@ export function createServer(identity: TenantContext): McpServer {
       description:
         "Show your company's orders as a table (an interactive widget with a Load more button), newest first. Optional filters: a date range (from, to), part of a customer's name or email (customer), part of a product name (product). " +
         "Returns up to limit orders (default 20) with each order's number, date, customer, number of items and total in PKR, plus how many orders match in all. " +
-        "If nextCursor is not null there are more: call again with the same filters and cursor set to it. Use get_sales_summary for totals instead of paging through everything.",
+        "If nextCursor is not null there are more: call again with the same filters and cursor set to it. Use get_sales_summary for totals instead of paging through everything. For an open question such as who to call or how sales are going, use show_dashboard instead.",
       inputSchema: z
         .object({
           from: DateText.optional().describe("First order date to include, YYYY-MM-DD."),
@@ -349,7 +349,7 @@ export function createServer(identity: TenantContext): McpServer {
       _meta: { ui: { resourceUri: WIDGET_URI.sales } },
       description:
         "Show a bar chart (an interactive widget) of your company's sales totals grouped by month, product or customer, with the overall number of orders, revenue and average order value, in PKR. " +
-        "Optionally limit the period with from and to (YYYY-MM-DD). For product and customer, only the top limit groups are returned (default 10) and the rest are counted in moreGroups.",
+        "Optionally limit the period with from and to (YYYY-MM-DD). For product and customer, only the top limit groups are returned (default 10) and the rest are counted in moreGroups. For an open question (how are we doing, who should I call, what will next quarter look like) use show_dashboard, which combines the right panels in one call.",
       inputSchema: z
         .object({
           by: z.enum(GROUPS).describe("Group totals by month, product or customer."),
@@ -389,7 +389,7 @@ export function createServer(identity: TenantContext): McpServer {
       title: "Sales dashboard",
       _meta: { ui: { resourceUri: WIDGET_URI.dashboard } },
       description:
-        "Show a dashboard (an interactive widget) made of 1 to 4 panels chosen to answer what the user is asking, in PKR. Pick only the panels the question needs, in the order they should appear. " +
+        "Use this FIRST for any open, business-level question: how are we doing, who should I call or follow up with, what are the trends, best sellers, what will the next months look like. It shows a dashboard (an interactive widget) made of 1 to 4 panels chosen to answer what the user is asking, in PKR, in ONE call, so do not stitch the answer together from get_sales_summary and list_orders. Pick only the panels the question needs, in the order they should appear. " +
         "Panels: " + PANELS.map((p) => `${p} (${PANEL_HELP[p]})`).join("; ") + ". " +
         "Examples: 'how are we doing?' -> kpis + monthly_trend; 'who should I call?' -> top_customers + recent_orders; 'what will next quarter look like?' -> monthly_trend + forecast; 'best sellers' -> top_products. " +
         "Optionally limit the period with from and to (YYYY-MM-DD). The forecast is a straight-line estimate and is labelled as an estimate.",
