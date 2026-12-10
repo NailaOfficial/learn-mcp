@@ -29,8 +29,17 @@ Confirmation of `clear_draft`:
 - claude.ai, second attempt: the wrong word was refused ("The confirmation did not match: it must be exactly "clear". Nothing was done."), then the right word returned `Cleared true` (`claude.png`).
 - ChatGPT: it showed the same confirmation form (Deny and Accept). The wrong word was refused ("Clearing failed because the confirmation did not exactly match clear; your draft remains"), then `clear` cleared the draft (`chatgpt.png`).
 
+## Practice rollback (10 Dec 2026, production Worker, not staging)
+There is no staging Worker, so the practice was done on production with a harmless change (one extra field `release: "rollback-practice"` on the health page; no data, secrets or database touched).
+1. `npx wrangler versions list`: the working version before the change was `2503189e-3974-4339-9f52-0b22207d73a4`.
+2. `npm run deploy` created version `9d9c6b83-e964-4603-9a02-6425b18da5e4`. The health page then showed `release : rollback-practice`.
+3. `npx wrangler rollback 2503189e-3974-4339-9f52-0b22207d73a4 -m "practice rollback" -y` printed SUCCESS and the old version was at 100 percent of traffic.
+4. The health page no longer showed `release`, and `npm run smoke -- https://learn-mcp-step-18.naila-mcp.workers.dev` printed "Smoke test passed" (4 checks ok).
+5. The local change was undone with `git checkout src/index.ts`, so the repo and the live Worker both have the original code.
+First try went wrong: I typed the placeholder `PEHLI-VERSION-ID` and then a version ID with one wrong digit (Cloudflare answered "version could not be found", code 100146). Copying the ID from `versions list` fixed it. A rollback only changes the code: Durable Objects, D1, KV and the queues were not rolled back.
+
 ## Not verified
 - Claude Desktop was not tested.
 - Only the six requests above were run; most of the 31 tools in TEST-PLAN.md were not run in these clients, and the member (403) rows and the multi-tool flows (report approval, removed member, two companies) were not run on this step. Earlier steps tested those flows with the same code.
-- No staging environment exists yet, so the staging deploy, the practice rollback and the CI/CD workflow (never run, including the production approval gate) are not verified.
+- No staging environment exists, so the staging deploy and the CI/CD workflow (never run, including the production approval gate) are not verified.
 - The ChatGPT widget timeout was seen once; I did not investigate why.
