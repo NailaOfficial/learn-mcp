@@ -20,7 +20,7 @@ export default defineConfig(async () => {
     test: {
       projects: [
         {
-          test: { name: "db", include: ["test/db/**/*.test.ts"], environment: "node", testTimeout: 30_000 },
+          test: { name: "db", include: ["test/db/**/*.test.ts"], environment: "node", testTimeout: 30_000, hookTimeout: 120_000 },
         },
         {
           plugins: [
