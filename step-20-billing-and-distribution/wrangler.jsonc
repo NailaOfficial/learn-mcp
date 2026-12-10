@@ -39,7 +39,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-20",
-      "database_id": "TODO-step-20-d1-id",
+      "database_id": "4e5aec36-76b3-4b8d-83f7-61f531361a34",
       "migrations_dir": "migrations"
     }
   ],
@@ -106,7 +106,7 @@
   "kv_namespaces": [
     {
       "binding": "CACHE",
-      "id": "TODO-step-20-kv-id"
+      "id": "a0f8d3d5d7d64ee981b6bfc511c216cd"
     }
   ],
   // The tenant router's databases (src/db.ts), both on Neon branch step-20,
@@ -116,11 +116,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "TODO-step-20-hyperdrive-id"
+      "id": "80726aebe1f24ec2b54a9a95b0b164ab"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "TODO-step-20-hyperdrive-enterprise-id"
+      "id": "a590ee106bd549879252cfdf37eef0f3"
     }
   ],
   // Environments (step 18). The top level above is PRODUCTION (npm run deploy). Staging is a second Worker with its own
