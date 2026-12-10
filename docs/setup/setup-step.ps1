@@ -192,7 +192,7 @@ if ($hasQueues) {
   foreach ($q in @("order-imports", "order-imports-dlq", "events", "events-dlq")) {
     $name = "learn-mcp-step-$nn-$q"
     $o = (npx wrangler queues create $name 2>&1 | Out-String)
-    if ($o -match "already exists") { Write-Host "$name pehle se hai" } elseif ($LASTEXITCODE -ne 0) { Stop-Here "Queue $name nahi bani: $o" } else { Write-Host "$name bani" }
+    if ($o -match "already exists|already taken|11009") { Write-Host "$name pehle se hai" } elseif ($LASTEXITCODE -ne 0) { Stop-Here "Queue $name nahi bani: $o" } else { Write-Host "$name bani" }
   }
 } else { Say "7/9 Is step mein queues nahi hain" }
 
