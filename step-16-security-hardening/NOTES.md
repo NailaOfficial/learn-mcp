@@ -33,4 +33,8 @@ Not a milestone step (the next one is step 18).
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Is step mein samajh aaya ke jo kaam wapas nahi ho sakta, uske liye user se saaf confirmation lena kyun zaroori hai. Audit log se yeh bhi dekha ja sakta hai ke kis ne kya action kiya, aur ise sirf admin dekh sakta hai.
+
+2. Claude mein confirmation dete waqt box expire ho gaya tha, is liye action complete nahi hua. Dobara request karke waqt par confirmation di to kaam ho gaya. Is se samajh aaya ke confirmation ki bhi time limit hoti hai.
+
+3. Main prompt injection ke bare mein khud parhna chahti hoon, taake samajh sakoon ke customer ke naam ya doosre text mein galat hidayaat aa jayein to model unhein hukm samajhne se kaise bache.
