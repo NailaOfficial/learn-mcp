@@ -224,7 +224,7 @@ export function createServer(identity: TenantContext): McpServer {
       title: "Answer a sales question",
       description:
         `Answer a question about your company's sales from the database, by picking one of ten named questions: ${questionList}. ` +
-        "Amounts are in PKR. Optionally limit the period with from and to (inclusive dates, YYYY-MM-DD); the data runs from December 2025 to November 2026. " +
+        "Amounts are in PKR. Optionally limit the period with from and to (inclusive dates, YYYY-MM-DD); the data runs from December 2025 to November 2026. This tool only reports what already happened. For a forecast, a prediction or 'what will the next months look like', do NOT work one out yourself from these numbers: call show_dashboard with the forecast panel. " +
         "For 'last month' or 'this year', work out the dates first. If the user's question doesn't match any named question, say so rather than picking a wrong one.",
       inputSchema: z
         .object({
@@ -392,7 +392,7 @@ export function createServer(identity: TenantContext): McpServer {
         "Use this FIRST for any open, business-level question: how are we doing, who should I call or follow up with, what are the trends, best sellers, what will the next months look like. It shows a dashboard (an interactive widget) made of 1 to 4 panels chosen to answer what the user is asking, in PKR, in ONE call, so do not stitch the answer together from get_sales_summary and list_orders. Pick only the panels the question needs, in the order they should appear. " +
         "Panels: " + PANELS.map((p) => `${p} (${PANEL_HELP[p]})`).join("; ") + ". " +
         "Examples: 'how are we doing?' -> kpis + monthly_trend; 'who should I call?' -> top_customers + recent_orders; 'what will next quarter look like?' -> monthly_trend + forecast; 'best sellers' -> top_products. " +
-        "Optionally limit the period with from and to (YYYY-MM-DD). The forecast is a straight-line estimate and is labelled as an estimate.",
+        "Optionally limit the period with from and to (YYYY-MM-DD). The forecast panel is the only forecast this server gives: for any question about the future (next month, next quarter, next three months, will sales go up) call this tool with monthly_trend + forecast and show its estimate, instead of computing your own from past figures. The forecast is a straight-line estimate and is labelled as an estimate.",
       inputSchema: z
         .object({
           title: z.string().min(1).max(80).describe("Short heading for the dashboard, for example 'Q4 sales health'."),
