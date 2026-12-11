@@ -56,8 +56,14 @@ Say "== Step $nn ($worker), folder: $dir"
 if ($Seed) {
   if ($Step -eq 21) {
     Say "Seed: Stockroom Inventory ka sample data"
-    npm run db:seed
+    if (-not $Email) { Stop-Here "-Email do (jis email se sign up kiya)" }
+    npm run db:seed -- $Email
     if ($LASTEXITCODE -ne 0) { Stop-Here "db:seed fail hua" }
+    if ($EnterpriseEmail) {
+      Say "Seed: enterprise company ($EnterpriseEmail)"
+      npm run db:seed -- $EnterpriseEmail --db enterprise
+      if ($LASTEXITCODE -ne 0) { Stop-Here "enterprise seed fail hua" }
+    }
   } else {
     if (-not $Email -or -not $EnterpriseEmail) { Stop-Here "-Email aur -EnterpriseEmail dono do (jin se sign up kiya)" }
     Say "Seed: shared company ($Email)"
@@ -223,7 +229,7 @@ Write-Host ""
 Say "Ho gaya. Worker: $url"
 Write-Host "Ab browser mein sign up karo: $url/sign-in"
 if ($Step -eq 21) {
-  Write-Host "Phir: .\docs\setup\setup-step.ps1 -Step 21 -Seed"
+  Write-Host "Phir: .\docs\setup\setup-step.ps1 -Step 21 -Seed -Email apni-email@example.com"
 } else {
   Write-Host "Do accounts (naila-step$nn@example.com aur naila-step$nn-ent@example.com), phir:"
   Write-Host ".\docs\setup\setup-step.ps1 -Step $nn -Seed -Email naila-step$nn@example.com -EnterpriseEmail naila-step$nn-ent@example.com"
