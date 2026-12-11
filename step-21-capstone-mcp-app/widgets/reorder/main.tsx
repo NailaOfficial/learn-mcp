@@ -5,9 +5,9 @@ import "../shared/styles.css";
 import { Panel } from "../shared/parts";
 import { useWidget } from "../shared/useWidget";
 
-type Line = { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; amount: number };
-type Group = { supplier: string; lead_time_days: number; total: number; lines: Line[] };
-type Data = { groups: Group[]; products_to_reorder: number; total: number };
+type Line = { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; amount?: number };
+type Group = { supplier: string; lead_time_days: number; total?: number; lines: Line[] };
+type Data = { groups: Group[]; products_to_reorder: number; total?: number };
 
 /**
  * Reorder suggestions, one box per supplier. The button creates a DRAFT purchase order through the host
@@ -50,25 +50,25 @@ function Reorder() {
   return (
     <div>
       <h2>Reorder suggestions</h2>
-      <div className="muted">{data.products_to_reorder} products from {data.groups.length} supplier(s), about {pkr(data.total)}.</div>
+      <div className="muted">{data.products_to_reorder} products from {data.groups.length} supplier(s){data.total !== undefined ? `, about ${pkr(data.total)}` : ""}.</div>
       {data.groups.map((g) => (
         <Panel key={g.supplier} title={g.supplier} badge={`${g.lead_time_days} days`}>
           <div className="scroll">
             <table>
               <thead>
-                <tr><th>SKU</th><th>Product</th><th className="num">On hand</th><th className="num">On order</th><th className="num">Order</th><th className="num">Amount</th></tr>
+                <tr><th>SKU</th><th>Product</th><th className="num">On hand</th><th className="num">On order</th><th className="num">Order</th>{data.total !== undefined && <th className="num">Amount</th>}</tr>
               </thead>
               <tbody>
                 {g.lines.map((l) => (
                   <tr key={l.sku}>
-                    <td>{l.sku}</td><td>{l.name}</td><td className="num">{l.on_hand}</td><td className="num">{l.on_order}</td><td className="num">{l.quantity}</td><td className="num">{pkr(l.amount)}</td>
+                    <td>{l.sku}</td><td>{l.name}</td><td className="num">{l.on_hand}</td><td className="num">{l.on_order}</td><td className="num">{l.quantity}</td>{l.amount !== undefined && <td className="num">{pkr(l.amount)}</td>}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <div className="row" style={{ marginTop: 8 }}>
-            <strong>{pkr(g.total)}</strong>
+            {g.total !== undefined && <strong>{pkr(g.total)}</strong>}
             {made[g.supplier] ? (
               <span className="ok">Draft {made[g.supplier]} created. Nothing was sent to the supplier.</span>
             ) : (

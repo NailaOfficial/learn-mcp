@@ -263,11 +263,14 @@ describe("the approval limit and roles", () => {
   beforeAll(freshCompany);
   it("above the company's limit only an admin can submit; a member gets a clear message and nothing changes", async () => {
     expect((await call(admin, "update_company_settings", { po_approval_limit: 10_000 })).result?.isError).toBeFalsy();
-    const big = data(await call(member, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-A3-80", quantity: 100 }] }));
+    // The admin sees the total; a member's answers carry no amounts at all (test/worker/money.test.ts), so the order is made by the admin here.
+    const big = data(await call(admin, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-A3-80", quantity: 100 }] }));
     expect(big.total).toBe(145_000);
     const refused = await call(member, "submit_purchase_order", { po_no: big.po_no });
     expect(refused.result?.isError).toBe(true);
-    expect(text(refused)).toMatch(/above your company's approval limit of 10000.*Only a company admin/);
+    // The message names no amount, only the rule.
+    expect(text(refused)).toMatch(/above your company's approval limit\. Only a company admin/);
+    expect(text(refused)).not.toMatch(/145000|10000/);
     expect(data(await call(member, "get_purchase_order", { po_no: big.po_no })).status).toBe("draft");
     expect(data(await call(admin, "submit_purchase_order", { po_no: big.po_no })).status).toBe("submitted");
     // Below the limit a member may submit.

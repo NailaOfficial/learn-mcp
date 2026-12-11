@@ -21,8 +21,8 @@ import {
   recordMovement,
   submitPo,
   suggestReorder,
-  type Po,
 } from "./inventory";
+import { canSeeMoney, dashboardFor, groupsFor, poFor, poPageFor, stockPageFor, stockRowFor, type PoView } from "./money";
 import { READ_ONLY, checkWriteLimit, databaseError, forbidden, inputProblem, table } from "./server";
 import { getSettings } from "./settings";
 import type { TenantContext } from "./tenant";
@@ -43,21 +43,24 @@ const PoNo = z.string().trim().regex(/^PO-\d{1,8}$/, "a purchase order number li
 const Status = z.enum(["draft", "submitted", "received", "cancelled"]);
 
 const StockRowSchema = z.object({
-  sku: z.string(), name: z.string(), unit: z.string(), supplier: z.string(), unit_cost: z.number(), reorder_point: z.number(), reorder_qty: z.number(),
+  sku: z.string(), name: z.string(), unit: z.string(), supplier: z.string(), unit_cost: z.number().optional(), reorder_point: z.number(), reorder_qty: z.number(),
   on_hand: z.number(), on_order: z.number(), low: z.boolean(), lead_time_days: z.number(),
 });
 const PoSchema = z.object({
   po_no: z.string(), status: Status, supplier: z.string(), supplier_email: z.string(), lead_time_days: z.number(), note: z.string().nullable(),
   created_at: z.string(), submitted_at: z.string().nullable(), closed_at: z.string().nullable(),
-  lines: z.array(z.object({ sku: z.string(), name: z.string(), quantity: z.number(), unit_cost: z.number(), amount: z.number() })),
-  total: z.number(),
+  lines: z.array(z.object({ sku: z.string(), name: z.string(), quantity: z.number(), unit_cost: z.number().optional(), amount: z.number().optional() })),
+  total: z.number().optional(),
 });
 
-const poText = (po: Po) =>
-  `${po.po_no} to ${po.supplier} (${po.status}), created ${po.created_at}, total ${po.total}:\n` + table(["sku", "name", "quantity", "unit_cost", "amount"], po.lines);
+/** The text of an order. The money columns appear only when the order still has them (src/money.ts removed them for staff). */
+const poText = (po: PoView) =>
+  `${po.po_no} to ${po.supplier} (${po.status}), created ${po.created_at}${po.total !== undefined ? `, total ${po.total}` : ""}:\n` +
+  table(po.lines.some((l) => l.unit_cost !== undefined) ? ["sku", "name", "quantity", "unit_cost", "amount"] : ["sku", "name", "quantity"], po.lines);
 
 export function registerInventoryTools(server: McpServer, ctx: TenantContext, db: Db) {
   const orgId = ctx.orgId;
+  const role = ctx.role;
   const by = { userId: ctx.userId, requestId: ctx.requestId };
   const failed = (error: unknown) => (error instanceof InputProblem ? inputProblem(error) : databaseError(error));
 
@@ -80,16 +83,16 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       }),
       outputSchema: z.object({
         products: z.array(StockRowSchema),
-        matching: z.object({ products: z.number(), low: z.number(), stock_value: z.number() }),
+        matching: z.object({ products: z.number(), low: z.number(), stock_value: z.number().optional() }),
         nextCursor: z.string().nullable(),
       }),
       annotations: READ_ONLY,
     },
     async ({ search, supplier, low_only, limit, cursor }) => {
       try {
-        const page = await db.forTenant(orgId, "read", (tx) => listProducts(tx, orgId, { search, supplier, lowOnly: low_only, limit, cursor }));
+        const page = stockPageFor(role, await db.forTenant(orgId, "read", (tx) => listProducts(tx, orgId, { search, supplier, lowOnly: low_only, limit, cursor })));
         const text =
-          `${page.matching.products} matching products, ${page.matching.low} low, stock worth ${page.matching.stock_value}. This page shows ${page.products.length}` +
+          `${page.matching.products} matching products, ${page.matching.low} low${page.matching.stock_value !== undefined ? `, stock worth ${page.matching.stock_value}` : ""}. This page shows ${page.products.length}` +
           (page.nextCursor ? `; more follow. For the next page call list_products again with the same filters and cursor "${page.nextCursor}".` : "; this is the last page.") +
           "\n" + table(["sku", "name", "supplier", "on_hand", "on_order", "reorder_point", "low"], page.products, 50);
         return { content: [{ type: "text", text }], structuredContent: page };
@@ -103,7 +106,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     "get_product",
     {
       title: "Get a product",
-      description: "Show one product by its SKU: stock on hand, on order, reorder rules, cost, usual supplier and its last 10 stock movements (date, reason, change). Use it to explain why a number is what it is.",
+      description: "Show one product by its SKU: stock on hand, on order, reorder rules, usual supplier and its last 10 stock movements (date, reason, change). The cost is shown to admins only. Use it to explain why a number is what it is.",
       inputSchema: z.object({ sku: Sku }),
       outputSchema: z.object({
         product: StockRowSchema,
@@ -113,10 +116,11 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     },
     async ({ sku }) => {
       try {
-        const result = await db.forTenant(orgId, "read", (tx) => getProduct(tx, orgId, sku));
+        const full = await db.forTenant(orgId, "read", (tx) => getProduct(tx, orgId, sku));
+        const result = { product: stockRowFor(role, full.product), movements: full.movements };
         const p = result.product;
         const text =
-          `${p.sku} ${p.name}: ${p.on_hand} ${p.unit} on hand, ${p.on_order} on order, reorder at ${p.reorder_point} (order ${p.reorder_qty}), cost ${p.unit_cost}, supplier ${p.supplier} (${p.lead_time_days} days).\nLast movements:\n` +
+          `${p.sku} ${p.name}: ${p.on_hand} ${p.unit} on hand, ${p.on_order} on order, reorder at ${p.reorder_point} (order ${p.reorder_qty}), ${p.unit_cost !== undefined ? `cost ${p.unit_cost}, ` : ""}supplier ${p.supplier} (${p.lead_time_days} days).\nLast movements:\n` +
           table(["moved_at", "reason", "qty_change", "po_no", "note"], result.movements);
         return { content: [{ type: "text", text }], structuredContent: result };
       } catch (error) {
@@ -151,13 +155,13 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     {
       title: "Record a stock change",
       description:
-        "Record a change to one product's stock: reason sale (quantity = units sold, taken out), return (quantity = units that came back, put in) or adjustment (a signed correction after a stock count: positive adds, negative removes). " +
+        "Record a change to one product's stock: reason sale (quantity = units sold, taken out), return (quantity = units that came back, put in), damaged (quantity = units that are broken, torn or spoiled, taken out of stock and kept as their own record, with a short note saying what happened) or adjustment (a signed correction after a stock count: positive adds, negative removes). " +
         "Stock can't go below zero: if the quantity is more than is on hand, nothing is recorded and the error says how many are on hand. Goods from a supplier are NOT recorded here: use receive_purchase_order. " +
         "Only call this when the user clearly asks to record the change; repeat the SKU and quantity back to them first if anything is unclear.",
       inputSchema: z.object({
         sku: Sku,
-        reason: z.enum(["sale", "return", "adjustment"]).describe("sale takes stock out, return puts it back, adjustment is a signed count correction."),
-        quantity: z.number().int().min(-100_000).max(100_000).describe("Units. Positive for a sale or return; signed for an adjustment. Not 0."),
+        reason: z.enum(["sale", "return", "adjustment", "damaged"]).describe("sale takes stock out, return puts it back, damaged takes broken or spoiled units out, adjustment is a signed count correction."),
+        quantity: z.number().int().min(-100_000).max(100_000).describe("Units. Positive for a sale, return or damaged; signed for an adjustment. Not 0."),
         note: z.string().trim().min(1).max(300).optional().describe("A short reason, e.g. 'stock count 5 Dec'."),
       }),
       outputSchema: z.object({ sku: z.string(), reason: z.string(), qty_change: z.number(), on_hand_before: z.number(), on_hand_after: z.number() }),
@@ -168,6 +172,8 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       if (limited) return limited;
       try {
         const r = await db.forTenant(orgId, "write", (tx) => recordMovement(tx, orgId, by, { sku, reason, quantity, note }));
+        // Broken goods are a loss the owner wants to be able to trace: besides the movement row (who, when, why) there is an audit row.
+        if (reason === "damaged") await recordAudit(db, ctx, "record_stock_movement", "done", `damaged ${sku} ${r.qty_change}`);
         return { content: [{ type: "text", text: `Recorded ${reason} of ${sku}: ${r.qty_change > 0 ? "+" : ""}${r.qty_change}. On hand ${r.on_hand_before} -> ${r.on_hand_after}.` }], structuredContent: r };
       } catch (error) {
         return failed(error);
@@ -176,8 +182,8 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
   );
 
   const GroupSchema = z.object({
-    supplier: z.string(), lead_time_days: z.number(), total: z.number(),
-    lines: z.array(z.object({ sku: z.string(), name: z.string(), on_hand: z.number(), on_order: z.number(), reorder_point: z.number(), quantity: z.number(), unit_cost: z.number(), amount: z.number() })),
+    supplier: z.string(), lead_time_days: z.number(), total: z.number().optional(),
+    lines: z.array(z.object({ sku: z.string(), name: z.string(), on_hand: z.number(), on_order: z.number(), reorder_point: z.number(), quantity: z.number(), unit_cost: z.number().optional(), amount: z.number().optional() })),
   });
   registerAppTool(
     server,
@@ -186,22 +192,25 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       title: "Suggest what to reorder",
       _meta: { ui: { resourceUri: WIDGET_URI.reorder } },
       description:
-        "Work out what to reorder: every product whose on hand plus on order is at or under its reorder point, grouped by supplier, with a suggested quantity, the cost and the supplier's lead time. Shown as a widget with a button per supplier that creates a DRAFT purchase order. " +
+        "Work out what to reorder: every product whose on hand plus on order is at or under its reorder point, grouped by supplier, with a suggested quantity, the cost (admins only) and the supplier's lead time. Shown as a widget with a button per supplier that creates a DRAFT purchase order. " +
         "Optionally limit it to one supplier. It changes nothing. To make an order call create_purchase_order with the lines of one group, after the user agrees.",
       inputSchema: z.object({ supplier: z.string().trim().min(1).max(100).optional().describe("Part of a supplier's name, to see only that supplier's products.") }),
-      outputSchema: z.object({ groups: z.array(GroupSchema), products_to_reorder: z.number(), total: z.number() }),
+      outputSchema: z.object({ groups: z.array(GroupSchema), products_to_reorder: z.number(), total: z.number().optional() }),
       annotations: READ_ONLY,
     },
     async ({ supplier }) => {
       try {
-        const groups = await db.forTenant(orgId, "read", (tx) => suggestReorder(tx, orgId, supplier));
-        const count = groups.reduce((n, g) => n + g.lines.length, 0);
-        const total = Math.round(groups.reduce((t, g) => t + g.total, 0) * 100) / 100;
+        const full = await db.forTenant(orgId, "read", (tx) => suggestReorder(tx, orgId, supplier));
+        const count = full.reduce((n, g) => n + g.lines.length, 0);
+        const groups = groupsFor(role, full);
+        // The grand total exists only for someone who may see money.
+        const total = canSeeMoney(role) ? Math.round(full.reduce((t, g) => t + g.total, 0) * 100) / 100 : undefined;
+        const columns = canSeeMoney(role) ? ["sku", "name", "on_hand", "on_order", "reorder_point", "quantity", "amount"] : ["sku", "name", "on_hand", "on_order", "reorder_point", "quantity"];
         const text = groups.length
-          ? `${count} products to reorder from ${groups.length} supplier(s), about ${total} in all:\n` +
-            groups.map((g) => `${g.supplier} (lead time ${g.lead_time_days} days, ${g.total}):\n${table(["sku", "name", "on_hand", "on_order", "reorder_point", "quantity", "amount"], g.lines)}`).join("\n\n")
+          ? `${count} products to reorder from ${groups.length} supplier(s)${total !== undefined ? `, about ${total} in all` : ""}:\n` +
+            groups.map((g) => `${g.supplier} (lead time ${g.lead_time_days} days${g.total !== undefined ? `, ${g.total}` : ""}):\n${table(columns, g.lines)}`).join("\n\n")
           : "Nothing needs reordering: every product is above its reorder point.";
-        return { content: [{ type: "text", text }], structuredContent: { groups, products_to_reorder: count, total } };
+        return { content: [{ type: "text", text }], structuredContent: { groups, products_to_reorder: count, ...(total !== undefined ? { total } : {}) } };
       } catch (error) {
         return failed(error);
       }
@@ -232,7 +241,8 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       const limited = await checkWriteLimit(ctx);
       if (limited) return limited;
       try {
-        const po = await db.forTenant(orgId, "write", (tx) => createPo(tx, orgId, by, { supplier, lines, note, requestRef: request_ref }));
+        const full = await db.forTenant(orgId, "write", (tx) => createPo(tx, orgId, by, { supplier, lines, note, requestRef: request_ref }));
+        const po = { ...poFor(role, full), alreadyCreated: full.alreadyCreated };
         const text = (po.alreadyCreated ? "This request was already saved; here is that order. " : "Created draft ") + poText(po) + (po.alreadyCreated ? "" : "\nNothing has been sent to the supplier yet.");
         return { content: [{ type: "text", text }], structuredContent: po };
       } catch (error) {
@@ -246,22 +256,22 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     {
       title: "List purchase orders",
       description:
-        "List your company's purchase orders, newest first: number, status (draft, submitted, received, cancelled), supplier, date, number of lines and total. Optional status filter. Returns up to limit orders (default 20); if nextCursor is not null call again with cursor set to it.",
+        "List your company's purchase orders, newest first: number, status (draft, submitted, received, cancelled), supplier, date, number of lines and (for admins) the total. Optional status filter. Returns up to limit orders (default 20); if nextCursor is not null call again with cursor set to it.",
       inputSchema: z.object({
         status: Status.optional().describe("Only orders in this status."),
         limit: z.number().int().min(1).max(50).default(20).describe("Orders per page, 1 to 50."),
         cursor: z.string().min(1).max(20).optional().describe("nextCursor from the previous page."),
       }),
       outputSchema: z.object({
-        orders: z.array(z.object({ po_no: z.string(), status: Status, supplier: z.string(), created_at: z.string(), lines: z.number(), total: z.number() })),
+        orders: z.array(z.object({ po_no: z.string(), status: Status, supplier: z.string(), created_at: z.string(), lines: z.number(), total: z.number().optional() })),
         nextCursor: z.string().nullable(),
       }),
       annotations: READ_ONLY,
     },
     async ({ status, limit, cursor }) => {
       try {
-        const page = await db.forTenant(orgId, "read", (tx) => listPos(tx, orgId, { status, limit, cursor }));
-        const text = table(["po_no", "status", "supplier", "created_at", "lines", "total"], page.orders, 50) + (page.nextCursor ? `\nMore follow: call again with cursor "${page.nextCursor}".` : "");
+        const page = poPageFor(role, await db.forTenant(orgId, "read", (tx) => listPos(tx, orgId, { status, limit, cursor })));
+        const text = table(canSeeMoney(role) ? ["po_no", "status", "supplier", "created_at", "lines", "total"] : ["po_no", "status", "supplier", "created_at", "lines"], page.orders, 50) + (page.nextCursor ? `\nMore follow: call again with cursor "${page.nextCursor}".` : "");
         return { content: [{ type: "text", text }], structuredContent: page };
       } catch (error) {
         return failed(error);
@@ -275,14 +285,14 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     {
       title: "Get a purchase order",
       _meta: { ui: { resourceUri: WIDGET_URI.po } },
-      description: "Show one purchase order by its number (for example PO-1001) as a card: supplier, status, dates, every line with quantity, cost and amount, and the total.",
+      description: "Show one purchase order by its number (for example PO-1001) as a card: supplier, status, dates, every line with its quantity (and, for admins, cost and amount) and, for admins, the total.",
       inputSchema: z.object({ po_no: PoNo }),
       outputSchema: PoSchema,
       annotations: READ_ONLY,
     },
     async ({ po_no }) => {
       try {
-        const po = await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, po_no));
+        const po = poFor(role, await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, po_no)));
         return { content: [{ type: "text", text: poText(po) }], structuredContent: po };
       } catch (error) {
         return failed(error);
@@ -307,7 +317,8 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       try {
         // The limit is read fresh (cached for 5 minutes at most, cleared when an admin changes it), and the role is the one looked up for this very request.
         const { settings } = await getSettings(ctx, db);
-        const po = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, settings.po_approval_limit, po_no));
+        const full = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, settings.po_approval_limit, po_no));
+        const po = poFor(role, full);
         await recordAudit(db, ctx, "submit_purchase_order", "done", po.po_no);
         return { content: [{ type: "text", text: `Submitted. ${poText(po)}\nExpected in about ${po.lead_time_days} days.` }], structuredContent: po };
       } catch (error) {
@@ -330,7 +341,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       const limited = await checkWriteLimit(ctx);
       if (limited) return limited;
       try {
-        const po = await db.forTenant(orgId, "write", (tx) => receivePo(tx, orgId, by, po_no));
+        const po = poFor(role, await db.forTenant(orgId, "write", (tx) => receivePo(tx, orgId, by, po_no)));
         await recordAudit(db, ctx, "receive_purchase_order", "done", po.po_no);
         return { content: [{ type: "text", text: `Received. Stock was added for ${po.lines.length} product(s). ${poText(po)}` }], structuredContent: po };
       } catch (error) {
@@ -354,15 +365,16 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       const limited = await checkWriteLimit(ctx);
       if (limited) return limited;
       try {
-        const po = await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, input.po_no));
+        const full = await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, input.po_no));
+        const po = poFor(role, full);
         if (po.status === "submitted" && ctx.role !== "admin") return forbidden("cancelling a submitted purchase order");
         if (po.status !== "draft" && po.status !== "submitted") return inputProblem(new InputProblem(`${po.po_no} is ${po.status}, so it can't be cancelled.`));
         const sure = await confirm({
           who: ctx, db, extra, tool: "cancel_purchase_order", args: input, expect: po.po_no,
-          summary: `This cancels ${po.po_no} to ${po.supplier} (${po.status}, total ${po.total}).`,
+          summary: `This cancels ${po.po_no} to ${po.supplier} (${po.status}${po.total !== undefined ? `, total ${po.total}` : ""}).`,
         });
         if (!sure.proceed) return sure.result;
-        const cancelled = await db.forTenant(orgId, "write", (tx) => cancelPo(tx, orgId, po.po_no));
+        const cancelled = poFor(role, await db.forTenant(orgId, "write", (tx) => cancelPo(tx, orgId, po.po_no)));
         await recordAudit(db, ctx, "cancel_purchase_order", "done", cancelled.po_no);
         return { content: [{ type: "text", text: `Cancelled. ${poText(cancelled)}` }], structuredContent: cancelled };
       } catch (error) {
@@ -374,10 +386,10 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
   const DashboardSchema = z.object({
     title: z.string(),
     panels: z.array(z.enum(PANELS)),
-    kpis: z.object({ products: z.number(), stock_value: z.number(), low_stock: z.number(), open_orders: z.number(), open_order_value: z.number() }).optional(),
+    kpis: z.object({ products: z.number(), stock_value: z.number().optional(), low_stock: z.number(), open_orders: z.number(), open_order_value: z.number().optional() }).optional(),
     low_stock: z.array(z.object({ sku: z.string(), name: z.string(), on_hand: z.number(), on_order: z.number(), reorder_point: z.number() })).optional(),
     top_sellers: z.array(z.object({ sku: z.string(), name: z.string(), units: z.number() })).optional(),
-    open_orders: z.array(z.object({ po_no: z.string(), supplier: z.string(), submitted_at: z.string().nullable(), total: z.number() })).optional(),
+    open_orders: z.array(z.object({ po_no: z.string(), supplier: z.string(), submitted_at: z.string().nullable(), total: z.number().optional() })).optional(),
     weekly_sales: z.array(z.object({ week: z.string(), units: z.number() })).optional(),
   });
   registerAppTool(
@@ -401,7 +413,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     },
     async ({ title, panels }) => {
       try {
-        const dashboard = await db.forTenant(orgId, "read", (tx) => buildDashboard(tx, orgId, title, panels));
+        const dashboard = dashboardFor(role, await db.forTenant(orgId, "read", (tx) => buildDashboard(tx, orgId, title, panels)));
         return { content: [{ type: "text", text: dashboardText(dashboard) }], structuredContent: dashboard };
       } catch (error) {
         return failed(error);

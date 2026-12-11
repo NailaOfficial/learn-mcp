@@ -1,4 +1,5 @@
 import type { Tx } from "./db";
+import type { DashboardView } from "./money";
 
 /**
  * Stockroom Inventory: every query the tools run. All of it is FIXED SQL with $1, $2... parameters:
@@ -102,17 +103,17 @@ export async function listSuppliers(tx: Tx, orgId: string): Promise<SupplierRow[
 
 // ------------------------------------------------------------------ movements
 
-export type Reason = "sale" | "return" | "adjustment";
+export type Reason = "sale" | "return" | "adjustment" | "damaged";
 export type Who = { userId: string; requestId: string };
 
 /**
- * Records a stock change. `quantity` is what the person says: units sold, units returned, or a signed correction.
+ * Records a stock change. `quantity` is what the person says: units sold, units returned, units damaged, or a signed correction.
  * The product row is locked first (FOR UPDATE), so two sales at the same moment can't both see "5 on hand" and take 4 each.
  */
 export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: string; reason: Reason; quantity: number; note?: string }) {
   if (a.quantity === 0) throw new InputProblem("The quantity can't be 0.");
   if (a.reason !== "adjustment" && a.quantity < 0) {
-    throw new InputProblem(`For a ${a.reason}, give the number of units as a positive number (${a.reason === "sale" ? "units sold" : "units returned"}). Use reason "adjustment" with a negative number to correct the count down.`);
+    throw new InputProblem(`For a ${a.reason}, give the number of units as a positive number (${a.reason === "sale" ? "units sold" : a.reason === "damaged" ? "units damaged" : "units returned"}). Use reason "adjustment" with a negative number to correct the count down.`);
   }
   const [prod] = await tx.query<{ product_id: number; active: boolean }>(
     "SELECT product_id, active FROM products WHERE org_id = $1 AND sku = $2 FOR UPDATE",
@@ -120,7 +121,7 @@ export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: s
   );
   if (!prod) throw await notFoundSku(tx, orgId, a.sku);
   if (!prod.active) throw new InputProblem(`${a.sku} is not an active product, so its stock can't be changed.`);
-  const change = a.reason === "sale" ? -a.quantity : a.quantity;
+  const change = a.reason === "sale" || a.reason === "damaged" ? -a.quantity : a.quantity;
   const [now] = await tx.query<{ on_hand: number }>(
     "SELECT COALESCE(sum(qty_change), 0)::int AS on_hand FROM stock_movements WHERE org_id = $1 AND product_id = $2",
     [orgId, prod.product_id],
@@ -296,7 +297,8 @@ export async function submitPo(tx: Tx, orgId: string, role: "admin" | "member", 
   if (before.status === "draft") {
     if (before.lines.length === 0) throw new InputProblem(`${poNo} has no lines.`);
     if (limit > 0 && before.total > limit && role !== "admin") {
-      throw new InputProblem(`${poNo} totals ${before.total}, above your company's approval limit of ${limit}. Only a company admin can submit it. Ask an admin to submit ${poNo}.`);
+      // No amounts here: a member must not learn what an order costs from an error message.
+      throw new InputProblem(`${poNo} is above your company's approval limit. Only a company admin can submit it. Ask an admin to submit ${poNo}.`);
     }
   }
   await moveStatus(tx, orgId, poNo, ["draft"], "submitted", "submitted_at = now()");
@@ -398,12 +400,21 @@ export async function buildDashboard(tx: Tx, orgId: string, title: string, panel
   return out;
 }
 
-export function dashboardText(d: Dashboard): string {
+/** The text the model reads. It takes the dashboard AFTER src/money.ts has removed what the caller may not see. */
+export function dashboardText(d: DashboardView): string {
   const parts = [d.title];
-  if (d.kpis) parts.push(`${d.kpis.products} products, stock worth ${d.kpis.stock_value}, ${d.kpis.low_stock} at or under their reorder point, ${d.kpis.open_orders} open purchase orders worth ${d.kpis.open_order_value}.`);
+  if (d.kpis) {
+    const k = d.kpis;
+    parts.push(
+      `${k.products} products` +
+        (k.stock_value !== undefined ? `, stock worth ${k.stock_value}` : "") +
+        `, ${k.low_stock} at or under their reorder point, ${k.open_orders} open purchase orders` +
+        (k.open_order_value !== undefined ? ` worth ${k.open_order_value}` : "") + ".",
+    );
+  }
   if (d.low_stock) parts.push(`Low stock: ${d.low_stock.map((r) => `${r.sku} ${r.on_hand} on hand (point ${r.reorder_point})`).join("; ") || "none"}.`);
   if (d.top_sellers) parts.push(`Top sellers, 30 days: ${d.top_sellers.map((r) => `${r.sku} ${r.units}`).join("; ") || "no sales"}.`);
-  if (d.open_orders) parts.push(`Open orders: ${d.open_orders.map((r) => `${r.po_no} ${r.supplier} ${r.total}`).join("; ") || "none"}.`);
+  if (d.open_orders) parts.push(`Open orders: ${d.open_orders.map((r) => (r.total !== undefined ? `${r.po_no} ${r.supplier} ${r.total}` : `${r.po_no} ${r.supplier}`)).join("; ") || "none"}.`);
   if (d.weekly_sales) parts.push(`Units sold per week: ${d.weekly_sales.map((r) => `${r.week} ${r.units}`).join("; ") || "no sales"}.`);
   return parts.join("\n");
 }

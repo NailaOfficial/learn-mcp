@@ -22,6 +22,7 @@ describe("migrations", () => {
       "0002_inventory.sql",
       "0003_company_playbook.sql",
       "0004_audit_log.sql",
+      "0005_damaged_stock.sql",
     ]);
   });
 

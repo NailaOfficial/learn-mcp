@@ -7,10 +7,10 @@ import { useWidget } from "../shared/useWidget";
 type Dashboard = {
   title: string;
   panels: string[];
-  kpis?: { products: number; stock_value: number; low_stock: number; open_orders: number; open_order_value: number };
+  kpis?: { products: number; stock_value?: number; low_stock: number; open_orders: number; open_order_value?: number };
   low_stock?: { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number }[];
   top_sellers?: { sku: string; name: string; units: number }[];
-  open_orders?: { po_no: string; supplier: string; submitted_at: string | null; total: number }[];
+  open_orders?: { po_no: string; supplier: string; submitted_at: string | null; total?: number }[];
   weekly_sales?: { week: string; units: number }[];
 };
 
@@ -30,10 +30,11 @@ function DashboardView() {
             <Panel key={name} title="Headline numbers">
               <KpiRow cards={[
                 { label: "Products", value: k.products, format: "count" },
-                { label: "Stock value", value: k.stock_value, format: "money" },
+                // The server leaves the two money cards out for staff, so they are added only when present.
+                ...(k.stock_value !== undefined ? [{ label: "Stock value", value: k.stock_value, format: "money" as const }] : []),
                 { label: "At or under reorder point", value: k.low_stock, format: "count" },
                 { label: "Open purchase orders", value: k.open_orders, format: "count" },
-                { label: "Value on order", value: k.open_order_value, format: "money" },
+                ...(k.open_order_value !== undefined ? [{ label: "Value on order", value: k.open_order_value, format: "money" as const }] : []),
               ]} />
             </Panel>
           );
@@ -55,7 +56,7 @@ function DashboardView() {
         if (name === "open_orders" && data.open_orders) {
           return (
             <Panel key={name} title="Open purchase orders">
-              {data.open_orders.length === 0 ? <p className="muted">None on its way.</p> : <DataTable columns={["po_no", "supplier", "submitted_at", "total"]} rows={data.open_orders} />}
+              {data.open_orders.length === 0 ? <p className="muted">None on its way.</p> : <DataTable columns={data.open_orders.some((o) => o.total !== undefined) ? ["po_no", "supplier", "submitted_at", "total"] : ["po_no", "supplier", "submitted_at"]} rows={data.open_orders} />}
             </Panel>
           );
         }

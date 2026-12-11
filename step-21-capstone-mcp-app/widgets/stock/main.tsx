@@ -5,7 +5,7 @@ import "../shared/styles.css";
 import { useWidget } from "../shared/useWidget";
 
 type Product = { sku: string; name: string; unit: string; supplier: string; on_hand: number; on_order: number; reorder_point: number; low: boolean };
-type Page = { products: Product[]; matching: { products: number; low: number; stock_value: number }; nextCursor: string | null };
+type Page = { products: Product[]; matching: { products: number; low: number; stock_value?: number }; nextCursor: string | null };
 
 /**
  * Stock table. Shows what list_products returned, and loads the next page by calling list_products again
@@ -44,7 +44,7 @@ function StockTable() {
     <div>
       <h2>Stock</h2>
       <div className="muted">
-        {data.matching.products} products, {data.matching.low} low, stock worth {pkr(data.matching.stock_value)}. Showing {data.products.length}.
+        {data.matching.products} products, {data.matching.low} low{data.matching.stock_value !== undefined ? `, stock worth ${pkr(data.matching.stock_value)}` : ""}. Showing {data.products.length}.
       </div>
       {data.products.length === 0 ? (
         <p className="muted">No products match.</p>

@@ -40,10 +40,10 @@ Key design choices:
 | Remote server, good tools | 12 inventory tools in `src/inventory-tools.ts`, annotations and recoverable errors |
 | Sign-in, many companies | Better Auth + D1, organization plugin, roles admin and member |
 | Tenant isolation everywhere | RLS on every table, tenant-scoped keys and object names, `tenancy.test.ts` |
-| Business data | `db/migrations/0001-0004`, 3NF, seed for two sample companies |
+| Business data | `db/migrations/0001-0005`, 3NF, seed for two sample companies |
 | Screens in the chat | `widgets/stock`, `reorder`, `po`, `dashboard` |
 | Safe against attack | SECURITY.md, injection tests on PO and supplier notes, confirmation before cancel |
-| Proven and observable | 106 tests, 26 eval prompts, logs and traces (OBSERVABILITY.md) |
+| Proven and observable | 117 tests, 26 eval prompts, logs and traces (OBSERVABILITY.md) |
 | Production | staging and production environments, CI/CD workflow, RELEASE.md |
 | A price | below, and in CLIENT.md |
 
@@ -88,6 +88,7 @@ Key design choices:
 ## Known limits and fallbacks
 
 - Not deployed and not tried in Claude or ChatGPT by Claude (the code author); see VERIFICATION.md.
+- Money is hidden from staff only in the inventory tools. The company settings (including the approval limit) are readable by every member, and the playbook and the audit log are not filtered for money, because the client did not ask for it; an admin must not write rates into the playbook.
 - Currency is a company setting but amounts are plain numbers; there is no tax or multi-currency handling.
 - One supplier per purchase order, one price per product.
 - No partial receiving: a purchase order is received whole.
@@ -109,7 +110,7 @@ Key design choices:
 
 Running costs behind one client (a small distributor, a few users): Workers paid plan (about 5 USD a month, shared across all my Workers), Neon (a small paid or free-tier branch, a few USD), Hyperdrive, D1, KV and one Durable Object class (inside the included amounts at this size). I did not look up current prices while writing this, so check the Cloudflare and Neon pricing pages before quoting a client; treat these as estimates, not facts.
 
-Suggested price for a small distributor: **39 USD a month per company** (up to 10 users), plus a one-time setup of 150 to 300 USD for loading their products and suppliers. Reasoning: the infrastructure is a small fraction of that; most of the price pays for my time to support it and for the work it saves (finding what is low and drafting orders weekly). A client with hundreds of SKUs needs the import extra first, and that is quoted separately.
+Suggested price for a small distributor (a general suggestion, before the client Salman Rashid told his budget): **39 USD a month per company** (up to 10 users), plus a one-time setup of 150 to 300 USD for loading their products and suppliers. For Salman, whose budget is Rs 1,000 to 3,000 a month, CLIENT.md uses a tentative Rs 2,000 a month; he has not accepted it, and the setup fee and final price are decided after a cost estimate and his own confirmation. Reasoning for the general suggestion: the infrastructure is a small fraction of that; most of the price pays for my time to support it and for the work it saves (finding what is low and drafting orders weekly). A client with hundreds of SKUs needs the import extra first, and that is quoted separately.
 
 ## Required reading and what I would sell
 
