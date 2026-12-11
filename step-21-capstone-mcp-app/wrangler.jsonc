@@ -26,7 +26,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-auth-21",
-      "database_id": "TODO-step-21-d1-id",
+      "database_id": "57fdf565-4a72-4faf-8edc-c092fa57a4e0",
       "migrations_dir": "migrations"
     }
   ],
@@ -39,14 +39,14 @@
   // Cache only, every key starts with the company (tenantKey):
   //   org:<orgId>:tenant    the company's tier and database (60 s)
   //   org:<orgId>:settings  the company's settings (5 min, cleared on update)
-  "kv_namespaces": [{ "binding": "CACHE", "id": "TODO-step-21-kv-id" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "8271aad5c00543aeaaaadc211d6b4b7a" }],
   // The tenant router's databases (src/db.ts), both on the Neon project for this step,
   // both reached as mcp_connector with query caching OFF (npm run db:connector):
   //   HYPERDRIVE             database neondb: the shared tier, rows kept apart by RLS
   //   HYPERDRIVE_ENTERPRISE  database stockroom_enterprise: one dedicated company
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "TODO-step-21-hyperdrive-id" },
-    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "TODO-step-21-hyperdrive-enterprise-id" }
+    { "binding": "HYPERDRIVE", "id": "d32e77df1f374b608388f8ac0865ea96" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "42cdaa64f2d14faaad10e8c7e37121e1" }
   ],
   // Environments. The top level above is PRODUCTION (npm run deploy). Staging is a second Worker with its own
   // copy of every resource (bindings are not inherited), so a release can be tried before it reaches production.
