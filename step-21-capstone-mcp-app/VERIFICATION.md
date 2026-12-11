@@ -14,10 +14,12 @@ Status: code and docs written 8 Dec 2026; client changes (money hidden from staf
 ## Live (11 Dec 2026, admin account, screenshots `claude.png` and `chatgpt.png`)
 - Claude (claude.ai, connector "Stockroom Step 21", seeded sample inventory): companies listed (one company, admin); the dashboard widget rendered (20 products, 9 at or under reorder point, 1 open order); the `weekly-reorder-review` skill loaded and its `REVIEW-FORMAT.md` was read after the client asked permission; five draft purchase orders were created (none submitted) and the reorder widget rendered with its order buttons; a damaged movement of 3 boxes moved stock from 20 to 17 with reason `damaged`; the audit log showed that entry (tool, outcome, `damaged PEN-BK-10 -3`, user id, no free text); cancelling a draft asked for the typed PO number first and then cancelled it.
 - ChatGPT (plugin "Stockroom Step 21"): connected; companies and the dashboard widget worked (stock value 528,585 after the damaged movement).
+- Staff (member) live test, 11 Dec 2026: a second account (invited as `member` with `invite_member`, accepted at the invitation link, connected from a separate browser) chose the admin's company. `list_my_companies` showed the role as member. `list_products` returned SKU, product, supplier, on hand, on order and reorder point, with no cost column and no stock value (`claude-staff-products.png`). The same staff member created draft PO-1007 and opened it: the card shows SKU, product and quantity only, with no unit cost, amount or total (`claude-staff-po.png`).
+- Known issue, cause not found: on the company-choice page the first click showed "Failed to fetch" once in ChatGPT and twice in Edge (the connector stayed "not active"); starting the connect again from the Plugins page and waiting for the list to load worked each time. Not reproduced in a test; the page code is the same as in step 20.
 
 ## Not verified
 - In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
-- Live as a staff member: the money hiding was proved by the tests (`money.test.ts`), not yet by signing in as a second user in Claude or ChatGPT.
+- Staff in ChatGPT, and the staff `submit_purchase_order` message above the approval limit, were not tried live (they are in the tests).
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.
 - The GitHub Actions workflow has never run.
 - Trace spans were never seen in the Cloudflare dashboard.
