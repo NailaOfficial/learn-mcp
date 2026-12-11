@@ -1,5 +1,5 @@
 /**
- * Gives the mcp_connector role (created by migration 0005) LOGIN and a new
+ * Gives the mcp_connector role (created by migration 0001) LOGIN and a new
  * random password, checks it really is least-privilege in every tenant
  * database, and creates one Hyperdrive config per database (shared and
  * enterprise), each with query caching OFF.
@@ -48,13 +48,13 @@ for (const [i, t] of dbs.entries()) {
     await check.query(
       `SELECT current_user AS name, current_database() AS database, r.rolbypassrls AS bypass_rls, r.rolsuper AS superuser,
               has_schema_privilege('public', 'CREATE') AS can_create,
-              (SELECT count(*)::int FROM orders) AS orders_without_company
+              (SELECT count(*)::int FROM products) AS rows_without_company
        FROM pg_roles r WHERE r.rolname = current_user`,
     )
-  ).rows as { name: string; database: string; bypass_rls: boolean; superuser: boolean; can_create: boolean; orders_without_company: number }[];
+  ).rows as { name: string; database: string; bypass_rls: boolean; superuser: boolean; can_create: boolean; rows_without_company: number }[];
   await check.end();
   console.log("Connector role:", role);
-  if (!role || role.bypass_rls || role.superuser || role.can_create || role.orders_without_company !== 0) {
+  if (!role || role.bypass_rls || role.superuser || role.can_create || role.rows_without_company !== 0) {
     console.error(`The connector role is NOT least-privilege in ${t.database}. Stopping: Hyperdrive was not changed.`);
     process.exit(1);
   }
