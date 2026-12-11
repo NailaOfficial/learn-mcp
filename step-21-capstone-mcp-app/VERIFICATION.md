@@ -1,6 +1,6 @@
 # Step 21 verification (evidence and honest gaps)
 
-Status: code and docs written 8 Dec 2026; client changes (money hidden from staff, damaged stock) added 11 Dec 2026. NOT deployed. No live test in Claude or ChatGPT.
+Status: code and docs written 8 Dec 2026; client changes (money hidden from staff, damaged stock) added 11 Dec 2026. Deployed 11 Dec 2026 as `learn-mcp-step-21` and tried live in Claude and ChatGPT the same evening (see Live below).
 
 ## Automated (all run locally, `npm test`)
 - `test/db/migrations.test.ts`, `test/db/rls.test.ts`: the four migrations apply; every business table has forced row-level security; the connector role can only insert and select `stock_movements` and `audit_log`; checks on sign, reason and PO status.
@@ -11,11 +11,15 @@ Status: code and docs written 8 Dec 2026; client changes (money hidden from staf
 - `test/worker/tool-snapshot.test.ts` and `evals-core.test.ts`: the tool definitions match `evals/tools.snapshot.json`, and the 26 eval prompts name real tools and arguments.
 - `npm run check:architecture` (9 rules) and its self-test, `npm run secrets:check`, `tsc`, the widgets build.
 
+## Live (11 Dec 2026, admin account, screenshots `claude.png` and `chatgpt.png`)
+- Claude (claude.ai, connector "Stockroom Step 21", seeded sample inventory): companies listed (one company, admin); the dashboard widget rendered (20 products, 9 at or under reorder point, 1 open order); the `weekly-reorder-review` skill loaded and its `REVIEW-FORMAT.md` was read after the client asked permission; five draft purchase orders were created (none submitted) and the reorder widget rendered with its order buttons; a damaged movement of 3 boxes moved stock from 20 to 17 with reason `damaged`; the audit log showed that entry (tool, outcome, `damaged PEN-BK-10 -3`, user id, no free text); cancelling a draft asked for the typed PO number first and then cancelled it.
+- ChatGPT (plugin "Stockroom Step 21"): connected; companies and the dashboard widget worked (stock value 528,585 after the damaged movement).
+
 ## Not verified
-- Any real deploy: the `TODO-...` ids in `wrangler.jsonc` are placeholders until the resources exist.
-- Anything in Claude or ChatGPT: the four widgets, whether each client sends the elicitation form or uses the fallback, the reorder widget's order button, the weekly-reorder-review skill.
+- In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
+- Live as a staff member: the money hiding was proved by the tests (`money.test.ts`), not yet by signing in as a second user in Claude or ChatGPT.
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.
 - The GitHub Actions workflow has never run.
 - Trace spans were never seen in the Cloudflare dashboard.
 - Expired tokens and tokens for another audience are not tested (SECURITY.md risk 8).
-- The Neon branch and Hyperdrive config for this step do not exist yet; PGlite stands in for Postgres in tests.
+- The unit tests still use PGlite in place of Postgres; the live runs above used the real Neon branch `step-21` through Hyperdrive.

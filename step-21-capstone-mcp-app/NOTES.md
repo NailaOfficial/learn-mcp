@@ -1,6 +1,6 @@
 # Step 21 notes: Stockroom Inventory (capstone)
 
-**Live MCP URL:** https://learn-mcp-step-21.naila-mcp.workers.dev/mcp (works once the step is deployed; see [VERIFICATION.md](VERIFICATION.md))
+**Live MCP URL:** https://learn-mcp-step-21.naila-mcp.workers.dev/mcp (deployed; see [VERIFICATION.md](VERIFICATION.md))
 
 **Project defence video:** (Naila adds her own link here)
 **Demo video (up to 3 minutes):** (Naila adds her own link here)
