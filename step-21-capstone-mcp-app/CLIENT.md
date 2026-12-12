@@ -81,7 +81,7 @@ Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finan
 - Har cheez ki apni unit (bag, kg, foot) taake cement, sariya aur pipes ka hisab alag rahe.
 - Staff ko sirf stock dikhe; malik ko baqi sab.
 
-**Salman ki do baaton ke liye code mein do badlav kiye gaye (11 December 2026, tests ke saath; abhi deploy aur Claude mein live test nahi hua):**
+**Salman ki do baaton ke liye code mein do badlav kiye gaye (11 December 2026, tests ke saath; deploy ho chuka hai aur Claude mein live test ho chuka hai, dekhein VERIFICATION.md):**
 1. Purchase rate, stock ki value, line ki raqam aur order ka total ab sirf malik (admin) ko milta hai. Staff ko ye server se hi nahi bheja jata (sirf screen par chhupana nahi).
 2. Toota ya kharab maal ab alag wajah "damaged" se record hota hai: stock kam hota hai, kis ne kiya aur kyun ye likha rehta hai, aur audit record bhi banta hai.
 
@@ -109,16 +109,18 @@ Price ke peeche kharcha (estimates, current pricing Cloudflare aur Neon ke pages
 Final price (Salman se baat ke baad): ____
 
 ## 4. Demo feedback
-Demo ki tareekh: (abhi nahi hua)
-Un ke comments (kya pasand aaya, kya samajh nahi aaya, kya badalna hai):
+Demo ki tareekh: 12 December 2026, WhatsApp call (28 minute) par screen share. Naila ne Claude mein Stockroom Step 21 se wohi sawal poochay jo Salman ke 5 tests se bane hain. Sample data stationery ka tha (cement ka nahi), ye Salman ko pehle bataya gaya.
+Naila ke mutabiq Salman ne kaha ke wohi sawal kar lein, product se farq nahi padta, use sirf natija dekhna hai; jab software banega to wo unki apni product hogi, abhi sirf demo dekhna tha.
+Un ke apne comments (kya pasand aaya, kya badalna hai): abhi likhne baaqi hain, Salman ke apne lafz milne par yahan likhe jayenge.
 
 ## 5. Acceptance tests (un ke lafzon mein)
-Ye 5 tests Salman ki apni baaton se bane hain. Result demo ke baad, jab wo khud try kare, tab bharna hai.
+Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo screen par dikha (Naila ne Claude mein chalaya). Salman ki apni raay (passed ya failed) abhi nahi mili, is liye us ka alag column khali hai.
 
-| # | Test (unke lafzon mein) | Result (passed ya failed) | Note |
-| --- | --- | --- | --- |
-| 1 | Main poochhun "kya khatam ho raha hai" aur cement jaisi kam hone wali cheezein dikhein. | | |
-| 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | | |
-| 3 | Staff rate na badal sake aur entry delete na kar sake. | | |
-| 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | | |
-| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | | |
+| # | Test (unke lafzon mein) | Demo mein natija (12 Dec) | Salman ki raay | Note |
+| --- | --- | --- | --- | --- |
+| 1 | Main poochhun "kya khatam ho raha hai" aur cement jaisi kam hone wali cheezein dikhein. | Passed. 9 cheezein reorder point par ya neeche dikhin, sab se kam stock wali sab se oopar. | abhi nahi mili | Data stationery ka tha. |
+| 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | Aadha. Staff ko list aur draft order mein rate aur total nahi dikhe (11 Dec ke staff screenshots). Staff se stock ki entry (aaya ya bika) live nahi aazmayi. | abhi nahi mili | Staff entry ka live test baaqi. |
+| 3 | Staff rate na badal sake aur entry delete na kar sake. | Aadha. Rate badalne ka koi tool hi nahi hai, Claude ne admin ke account se bhi kaha "ye main nahi kar sakta". Entry delete ka staff ke account se test nahi hua. | abhi nahi mili | Ye rukawat tool na hone se hai, na ke staff ke role se. |
+| 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | Passed. PEN-BK-10 ka stock 14 se 12, reason "damaged"; Claude ne poochha ke "2 pieces" ka matlab 2 boxes hai (stock box mein hai). | abhi nahi mili | |
+| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Aadha. List mein har cheez ki unit (pack, pcs, box, ream) dikhi. Claude ke likhe jawab mein kai cheezon ki unit "naam mein nahin" likhi (tool ka text unit nahi bhejta). Order Claude ko likh kar submit hua: PO-1013, "Expected in about 7 days". | abhi nahi mili | Submit se supplier ko kuch nahi jata, sirf status "submitted" hota hai. Claude ne "bheja gaya" likha, ye galat tha. |
+
