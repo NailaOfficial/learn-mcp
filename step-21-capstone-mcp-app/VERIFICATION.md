@@ -32,9 +32,26 @@ Staff (member) account in Edge, admin account in Chrome, both in claude.ai. Each
 
 ## Not verified
 - In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
-- Staff in ChatGPT was not tried live (claude.ai only).
+- Staff in ChatGPT was not tried live (staff were tried in claude.ai only). Admin screens in ChatGPT: see "Screens checked on 12 Dec 2026" below.
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.
 - The GitHub Actions workflow has never run.
 - Trace spans were never seen in the Cloudflare dashboard.
 - Expired tokens and tokens for another audience are not tested (SECURITY.md risk 8).
 - The unit tests still use PGlite in place of Postgres; the live runs above used the real Neon branch `step-21` through Hyperdrive.
+
+
+## Screens checked on 12 Dec 2026 (admin account, screenshots in `evidence/`)
+
+| ID | Client | Screen | Result |
+| --- | --- | --- | --- |
+| C1 | ChatGPT | Low-stock list (stock widget) | 8 low products, units pcs/pack/set/box shown (C1a, C1b) |
+| C2 | ChatGPT | Supplier-wise reorder widget | 4 suppliers, total Rs 281,800; "Create draft order" buttons seen, not clicked, no order created (C2a to C2c) |
+| C3 | ChatGPT | Dashboard, first try | Numbers right; the "Closest to running out" table had no unit column (C3a to C3d) |
+| C4 | Claude | Dashboard | Numbers right and the unit column shown (C4a to C4c) |
+| C5 | ChatGPT | Dashboard after redeploy of commit 169dbfa and Refresh tools | Unit column shown (C5a to C5d) |
+
+Notes:
+- The missing unit column in C3: the tool data, the served widget and Claude all had the unit. The cause of the ChatGPT result is NOT confirmed. After the widget addresses were versioned (`.v2.html`) and the tools refreshed, ChatGPT showed the column. That fits an old copy kept by the host, but it was not proven, because two things changed at once (new addresses and a refresh).
+- Rs 54,210 on the C1 stock list is the stock value of the 8 low-stock products only (the matching products). Rs 532,015 on the dashboard is the value of the whole stock (20 products). They are different numbers, not a contradiction. The stock list now says "for these matching products only".
+- In C2 the total Rs 281,800 is the sum of the four supplier totals.
+- The two open orders (PO-1013, PO-1001) and 8 low products with 0 on order are consistent: the open orders are for products that are not in the low list.
