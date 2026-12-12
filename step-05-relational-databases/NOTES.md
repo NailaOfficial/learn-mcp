@@ -182,3 +182,9 @@ npm run deploy
 ## Defence notes (for the video at step 08, not this step)
 
 Questions to be ready for: Why is `org_id` in every key? Why is `unit_price` on `order_items` if 3NF says to store a fact once? Why can't the model send SQL? What happens if a migration fails halfway?
+
+## Reflection
+
+- **What I learned:** Is step mein samajh aaya ke customers, products aur orders ka data database ki alag tables mein hota hai aur keys se aapas mein jurta hai. Maine sales database ka design aur top customers ka result poochh kar dekha.
+- **What was hard and how I got past it:** Neon ki connection string .dev.vars mein lagate waqt uljhan hui. Claude ki rehnumai mein configuration ki aur string ko chat ya Git mein share kiye baghair setup complete kiya.
+- **What I will learn next on my own:** Main SQL joins khud seekhna chahti hoon, taake samajh sakoon ke customers aur orders ki tables mila kar top customers ka jawab kaise nikalta hai.
