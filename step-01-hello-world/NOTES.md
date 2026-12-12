@@ -71,3 +71,9 @@ Save the screenshots of each one calling `greet` as `claude.png` and `chatgpt.pn
 - `@cloudflare/vitest-plugin` instead of `@cloudflare/vitest-pool-workers`: the older package now says it is deprecated and renamed.
 - Inputs are trimmed and length-limited, so an empty name or a huge string is refused by the schema instead of reaching the tool.
 - A bad time zone returns `isError: true` with a hint, rather than throwing, so the model can retry with a correct zone.
+
+## Reflection
+
+- **What I learned:** Is step mein samajh aaya ke MCP server ko Cloudflare par deploy karke Claude aur ChatGPT dono se use kiya ja sakta hai. Maine dono mein greet tool chala kar dekha ke mera naam server tak gaya aur usi naam ke saath jawab aaya.
+- **What was hard and how I got past it:** Cloudflare login mein dikkat hui. Pehli baar account banane mein waqt laga to Wrangler ka login timeout ho gaya aur browser mein localhost nahi khul raha tha. Account banne ke baad dobara login kiya to successfully logged in aaya, phir deploy aur connector ki testing ki.
+- **What I will learn next on my own:** Main khud seekhna chahti hoon ke MCP mein naya tool kaise add karte hain aur uske input aur error messages kaise tay karte hain.
