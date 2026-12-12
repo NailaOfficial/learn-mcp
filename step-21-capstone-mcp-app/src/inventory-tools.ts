@@ -391,7 +391,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
           summary: `This cancels ${po.po_no} to ${po.supplier} (${po.status}${po.total !== undefined ? `, total ${po.total}` : ""}).`,
         });
         if (!sure.proceed) return sure.result;
-        const cancelled = poFor(role, await db.forTenant(orgId, "write", (tx) => cancelPo(tx, orgId, po.po_no)));
+        const cancelled = poFor(role, await db.forTenant(orgId, "write", (tx) => cancelPo(tx, orgId, ctx.role, po.po_no)));
         await recordAudit(db, ctx, "cancel_purchase_order", "done", cancelled.po_no);
         return { content: [{ type: "text", text: `Cancelled. ${poText(cancelled)}` }], structuredContent: cancelled };
       } catch (error) {

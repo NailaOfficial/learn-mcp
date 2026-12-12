@@ -247,6 +247,8 @@ export type NewPo = { supplier: string; lines: { sku: string; quantity: number }
  * and each line is priced at the product's current cost. A retry with the same requestRef returns the order made the first time.
  */
 export async function createPo(tx: Tx, orgId: string, by: Who, a: NewPo): Promise<Po & { alreadyCreated: boolean }> {
+  // Taken before the retry lookup, so two requests with the same reference queue up: the second one finds the first one's order.
+  await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`po:${orgId}`]);
   if (a.requestRef) {
     const [same] = await tx.query<PoHead & Record<string, unknown>>(`${PO_HEAD} WHERE o.org_id = $1 AND o.request_ref = $2`, [orgId, a.requestRef]);
     if (same) return { ...(await withLines(tx, orgId, same)), alreadyCreated: true };
@@ -275,8 +277,7 @@ export async function createPo(tx: Tx, orgId: string, by: Who, a: NewPo): Promis
   if (wrong.length) {
     throw new InputProblem(`${wrong.map((l) => l.sku).join(", ")} ${wrong.length === 1 ? "is" : "are"} not supplied by ${supplier.name} (or not active). A purchase order goes to one supplier: make a separate order for the others. Nothing was created.`);
   }
-  // One company's new order numbers are handed out one at a time: PO-1001, PO-1002, ...
-  await tx.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`po:${orgId}`]);
+  // One company's new order numbers are handed out one at a time (the lock above): PO-1001, PO-1002, ...
   const [next] = await tx.query<{ n: number }>(
     "SELECT COALESCE(max(substr(po_no, 4)::int), 1000) + 1 AS n FROM purchase_orders WHERE org_id = $1",
     [orgId],
@@ -332,8 +333,10 @@ export async function receivePo(tx: Tx, orgId: string, by: Who, poNo: string): P
 }
 
 /** Draft or submitted -> cancelled. A received order can't be cancelled: the stock is already in. */
-export async function cancelPo(tx: Tx, orgId: string, poNo: string): Promise<Po> {
-  await moveStatus(tx, orgId, poNo, ["draft", "submitted"], "cancelled", "closed_at = now()");
+export async function cancelPo(tx: Tx, orgId: string, role: "admin" | "member", poNo: string): Promise<Po> {
+  // The role decides which statuses may be cancelled, inside the same UPDATE that changes the row. A member who checked a draft,
+  // while an admin submitted it a moment later, therefore can't cancel the submitted order.
+  await moveStatus(tx, orgId, poNo, role === "admin" ? ["draft", "submitted"] : ["draft"], "cancelled", "closed_at = now()");
   return getPo(tx, orgId, poNo);
 }
 
