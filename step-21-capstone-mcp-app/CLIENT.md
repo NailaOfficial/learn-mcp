@@ -1,6 +1,6 @@
 # CLIENT.md
 
-Is file mein sirf wohi likha hai jo asal mein hua. Salman ki apni raay (section 4 aur 5) aur final price abhi baaqi hain.
+Is file mein sirf wohi likha hai jo asal mein hua. Salman ki apni raay (section 4 aur 5) abhi baaqi hai. Monthly price Rs 3,000 par Naila ki batayi hui manzoori aa chuki hai (section 3); setup fee aur service shuru hone ki tareekh pending hain.
 
 **Source labels (kis baat ka zariya kya hai):**
 - [Sawalnama] Salman ke apne online jawab (poll ke PDF se milaye gaye).
@@ -109,13 +109,15 @@ Baqi hadd: company settings (approval limit) har member parh sakta hai; ye Salma
 ## 3. Price
 Salman ka budget: Rs 1,000 se 3,000 mahina.
 
-Proposal ke liye **tentative price: Rs 2,000 mahina**. Ye sirf mera tajweez kiya hua price hai, **Salman ne ise abhi qubool nahi kiya**. Setup fee (products aur suppliers load karne ki) aur final price cost estimate aur Salman ki asli tasdeeq (validation) ke baad tay hogi.
+**Monthly price: Rs 3,000** (12 Dec 2026, 4:30 PM ke baad). Source: Naila ne bataya ke Salman Rs 3,000 mahina dene par razi hain (Naila ki taraf se reported approval; ye Salman ke apne likhe lafz nahi hain, unki apni tasdeeq WhatsApp par alag se ho sakti hai). Pehle ka Rs 2,000 tentative price ab replace ho gaya hai.
+
+Abhi pending: **setup fee** (products aur suppliers load karne ki) aur **service shuru hone ki tareekh**.
 
 NOTES.md mein purana suggestion 39 USD mahina tha, jo Salman ke budget se bohat zyada hai, is liye wo is client ke liye nahi chalta.
 
 Price ke peeche kharcha (estimates, current pricing Cloudflare aur Neon ke pages se check karni hai, maine abhi nahi dekhi): Cloudflare Workers (agar paid plan lena pade to wo kai Workers mein shared hota hai), Neon, aur Hyperdrive, D1, KV, Durable Object (is size par included hissa). Mera khayal hai ke ek chhote client ka infrastructure kharcha is price se kaafi kam rahega, lekin ye number dekh kar likhna hai.
 
-Final price (Salman se baat ke baad): ____
+Final monthly price: Rs 3,000 (Naila ki reported approval, 12 Dec). Setup fee: pending. Service start date: pending.
 
 ## 4. Demo feedback
 Demo ki tareekh: 12 December 2026, WhatsApp call (28 minute) par screen share. Naila ne Claude mein Stockroom Step 21 se wohi sawal poochay jo Salman ke 5 tests se bane hain. Sample data stationery ka tha (cement ka nahi), ye Salman ko pehle bataya gaya.
@@ -127,7 +129,7 @@ Un ke apne comments (kya pasand aaya, kya badalna hai): abhi likhne baaqi hain, 
 2. Toota hua maal alag reason se record hona kaam ka hai; quantity aur unit saaf honi chahiye taake pieces aur boxes mein ghalti na ho.
 3. Final order uski ijazat se submit ho; screen par saaf likha ho ke sirf system mein submitted hua hai, supplier ko message nahi gaya.
 4. Staff ko stock aur entries ka access chahiye, rate aur total nahi; staff ki live entry aur baaqi restricted actions ke tests baaqi hain.
-5. System ko apne products ke saath trial karna; Rs 2,000 mahina abhi sirf proposed price hai; setup fee aur purchase commitment pending hain.
+5. System ko apne products ke saath trial karna; Rs 3,000 mahina price par Naila ne bataya ke Salman razi hain (reported, Salman ke apne lafz nahi); setup fee, start date aur purchase commitment pending hain.
 Jab Salman khud ye confirm karega (apne lafz mein), tab ye Salman ki raay ke column mein jayega.
 
 Demo ke baad do cheezein theek ki gayin (11 aur 12 Dec ke commit): list_products ke likhe jawab mein ab unit bhi aati hai, aur submit ke jawab mein saaf likha hai ke supplier ko kuch nahi bheja gaya. Ye deploy aur dobara live test ke baad hi "theek" kahenge.
