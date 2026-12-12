@@ -118,7 +118,7 @@ Main Salman Rashid jaisi chhoti building-material dukanon ko stock aur purchase-
 
 ## Architecture decisions to confirm (Naila)
 
-ARCHITECTURE.md lists rules R1 to R9 (Claude proposed them). My decision (Naila): I keep all nine, with no change and none removed. Keeping database access, the tenant identity, the secrets and the inventory SQL each in one place makes a mistake easier to catch, and `scripts/check-architecture.sh` fails any change that crosses one.
+ARCHITECTURE.md lists rules R1 to R9 (Claude proposed them). I decided together with Claude and GPT to keep all nine, with no change and none removed. Keeping database access, the tenant identity, the secrets and the inventory SQL each in one place makes a mistake easier to catch, and `scripts/check-architecture.sh` fails any change crossing one.
 
 ## Reflection
 
