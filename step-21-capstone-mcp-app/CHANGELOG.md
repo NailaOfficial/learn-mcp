@@ -19,3 +19,6 @@
 ## 1.0.0 (step 21)
 
 First release of Stockroom Inventory: 12 inventory tools, 4 widgets, the weekly-reorder-review skill and company playbook, per-user rate limits in a Durable Object, audit log, confirmation before cancelling a purchase order. Migrations 0001 to 0004. To undo: roll the Worker back (RELEASE.md); migrations are not undone.
+
+- 12 Dec 2026: widget `ui://` addresses now end in `.v2.html`, so a host that kept an older copy of a widget fetches the current one. Reason: in ChatGPT the dashboard "Closest to running out" table showed no unit column, while the served widget, the tool data and Claude all show it. That a cached old widget is the cause is NOT confirmed; this change is a precaution and the ChatGPT retest decides.
+- 12 Dec 2026: the stock list widget and text now say the stock value shown is for the matching products only (for example Rs 54,210 for the 8 low-stock items, while the dashboard's Rs 532,015 is the whole stock).

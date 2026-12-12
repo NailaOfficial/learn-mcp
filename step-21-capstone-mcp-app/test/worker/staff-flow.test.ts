@@ -177,7 +177,7 @@ describe("changing a rate or deleting an entry: what is really supported", () =>
 
 describe("what the dashboard widget draws", () => {
   it("the served dashboard widget has a unit column for the low-stock table, and the data carries a unit on every row", async () => {
-    const uri = "ui://stockroom/inventory-dashboard.html";
+    const uri = "ui://stockroom/inventory-dashboard.v2.html";
     const read = (await (await mcpRequest(admin.token, "resources/read", { uri }, uri)).json()) as JsonRpcResponse<{ contents: { text: string }[] }>;
     const html = read.result!.contents[0]!.text;
     expect(html).toMatch(/`sku`,`name`,`unit`,`on_hand`,`on_order`,`reorder_point`/);

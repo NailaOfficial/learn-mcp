@@ -144,7 +144,7 @@
         "po_no"
       ]
     },
-    "widget": "ui://stockroom/purchase-order.html"
+    "widget": "ui://stockroom/purchase-order.v2.html"
   },
   {
     "name": "invite_member",
@@ -235,7 +235,7 @@
         }
       }
     },
-    "widget": "ui://stockroom/stock.html"
+    "widget": "ui://stockroom/stock.v2.html"
   },
   {
     "name": "list_purchase_orders",
@@ -436,7 +436,7 @@
         "panels"
       ]
     },
-    "widget": "ui://stockroom/inventory-dashboard.html"
+    "widget": "ui://stockroom/inventory-dashboard.v2.html"
   },
   {
     "name": "submit_purchase_order",
@@ -484,7 +484,7 @@
         }
       }
     },
-    "widget": "ui://stockroom/reorder.html"
+    "widget": "ui://stockroom/reorder.v2.html"
   },
   {
     "name": "update_company_playbook",

@@ -13,10 +13,10 @@ import dashboardHtml from "../dist/widgets/dashboard/index.html";
  * for everyone, and the data arrives through tool results.
  */
 export const WIDGET_URI = {
-  stock: "ui://stockroom/stock.html",
-  reorder: "ui://stockroom/reorder.html",
-  po: "ui://stockroom/purchase-order.html",
-  dashboard: "ui://stockroom/inventory-dashboard.html",
+  stock: "ui://stockroom/stock.v2.html",
+  reorder: "ui://stockroom/reorder.v2.html",
+  po: "ui://stockroom/purchase-order.v2.html",
+  dashboard: "ui://stockroom/inventory-dashboard.v2.html",
 } as const;
 
 const WIDGETS = [
