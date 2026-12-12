@@ -1,15 +1,15 @@
 # CLIENT.md
 
-Is file mein sirf wohi likha hai jo asal mein hua. Client A ki apni raay (section 4 aur 5) abhi baaqi hai. Monthly price Rs 3,000 par Naila ki batayi hui manzoori aa chuki hai (section 3); setup fee aur service shuru hone ki tareekh pending hain.
+Is file mein sirf wohi likha hai jo asal mein hua. Salman ki apni raay (section 4 aur 5) abhi baaqi hai. Monthly price Rs 3,000 par Naila ki batayi hui manzoori aa chuki hai (section 3); setup fee aur service shuru hone ki tareekh pending hain.
 
 **Source labels (kis baat ka zariya kya hai):**
-- [Sawalnama] Client A ke apne online jawab (poll ke PDF se milaye gaye).
-- [WhatsApp 11 Dec] Client A ke WhatsApp par likhe 3 jawab, Naila ke paas chat mein hain.
+- [Sawalnama] Salman ke apne online jawab (poll ke PDF se milaye gaye).
+- [WhatsApp 11 Dec] Salman ke WhatsApp par likhe 3 jawab, Naila ke paas chat mein hain.
 - [Call 12 Dec] 28 minute ki call; jo Naila ne bataya.
-- [Draft, tasdeeq baaqi] AI ya kisi aur ka likha hua khulasa; jab tak Client A khud confirm na kare, ye "Client A ke lafz" nahi hai.
+- [Draft, tasdeeq baaqi] AI ya kisi aur ka likha hua khulasa; jab tak Salman khud confirm na kare, ye "Salman ke lafz" nahi hai.
 
 ## Client (final, 12 December 2026)
-Naam: Client A
+Naam: Salman Rashid
 Business: building material ki dukaan (cement, sariya, eent, rait, bajri, pipes aur fittings)
 Kitne log, kitni cheezein: 2 se 3 log stock dekhte hain; 200 se 1000 cheezein
 Tareekh: 11 December 2026
@@ -21,14 +21,14 @@ Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 s
 
 - Abhi stock kaise track karte hain: register ya copy, aur WhatsApp.
 - Kab pata chalta hai ke cheez khatam ho rahi hai: staff bata deta hai.
-- Order kaun deta hai: staff kami batata hai, lekin salesman ko final order Client A khud deta hai. Salesman dukaan par aata hai.
+- Order kaun deta hai: staff kami batata hai, lekin salesman ko final order Salman khud deta hai. Salesman dukaan par aata hai.
 - Maal kitne din mein aata hai: aam taur par order ke 2 se 3 din mein; supplier ke paas kami ho to der lagti hai.
 - Sab se zyada kya bikta hai: cement aur sariya.
 - Kya arse se para rehta hai: pipes ki kuch fittings aur kam chalne wale sizes.
 - Sab se bara masla: stock dono taraf ka masla hai. Pichli baar cement kam par gaya aur grahak ka poora order nahi de sake, jabke kuch fittings kaafi arse se pari hain.
 - Kya chahta hai: roz sab se pehle "kya khatam ho raha hai" jaanna.
 - Alag hisab: cement bags, sariya ka weight, pipes ki length. Toota ya kharab maal bhi record ho.
-- Mahine ka kharcha: Rs 1,000 se 3,000 tak. Form mein ghalti se "Rs 3,000 se zyada" chun liya tha; Client A ne baad mein khud sahi kiya (11 December 2026).
+- Mahine ka kharcha: Rs 1,000 se 3,000 tak. Form mein ghalti se "Rs 3,000 se zyada" chun liya tha; Salman ne baad mein khud sahi kiya (11 December 2026).
 - Un ke apne lafzon mein [WhatsApp 11 Dec; Naila apni chat se lafz-ba-lafz milaye, maine ab tak sirf ye mana hai, PDF mein ye nahi hain]:
   - "Cement kabhi kam par jata hai aur customer ka poora order nahi de pate."
   - "Staff mujhe kami bata deta hai, lekin salesman ko final order main khud deta hoon."
@@ -74,9 +74,9 @@ Naila ne WhatsApp call par screen share kar ke demo dikhaya (reorder suggestions
 
 Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finance ko dikhe, ETA har item ka alag, aur Rs 3,000 mahina theek hai. Ye sab abhi nahi bana (sale price, profit, per-item ETA, import).
 
-## 1c. Faisla: Client A final
-12 December 2026 ko dono dukanon ke jawab dekh kar maine Client A ko final client rakha. Wajah:
-- Client A ki zarooratein mere system se milti hain: staff ko paisa na dikhe aur toota hua maal alag record ho (ye dono maine uske jawab ke baad banaye aur test kiye), har cheez ki apni unit hai, aur "kya khatam ho raha hai" uska pehla sawal hai.
+## 1c. Faisla: Salman Rashid final
+12 December 2026 ko dono dukanon ke jawab dekh kar maine Salman Rashid ko final client rakha. Wajah:
+- Salman ki zarooratein mere system se milti hain: staff ko paisa na dikhe aur toota hua maal alag record ho (ye dono maine uske jawab ke baad banaye aur test kiye), har cheez ki apni unit hai, aur "kya khatam ho raha hai" uska pehla sawal hai.
 - Uske paas pehle se software nahi, register aur WhatsApp hai, to badalne ki wajah saaf hai. Budget Rs 1,000 se 3,000 mahina hai aur mere tentative price se milta hai.
 - Client B (an IT shop) ko jo chahiye (sale price, profit ratio, har item ka ETA, bohat sari cheezon ka import) wo abhi nahi bana. Wo agla qadam hai, is baar nahi kiya.
 - Client B ka budget (Rs 3,000 se zyada) aur "profit ratio" ki zaroorat batati hai ke bade IT dukaan ke liye alag, mehngi shakal ho sakti hai. Isko maine aglay version ki ghair-aazmayi zaroorat ke taur par likha hai, kisi ne ise mere system par aazmaya nahi.
@@ -86,15 +86,15 @@ Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finan
 - Stock dekhna: har cheez ki quantity, kya kam hai, kya order par hai (Claude ya ChatGPT mein poochh kar).
 - Haftay ka reorder: kam hone wali cheezon ki list supplier ke hisab se, aur usse purchase order ka draft.
 - Staff stock ki entry kar sake: aaya hua maal, bika hua maal, wapas aaya hua maal, aur correction.
-- Client A (malik) final purchase order submit kare. Ek hadd (approval limit) se bade order sirf malik submit kare.
+- Salman (malik) final purchase order submit kare. Ek hadd (approval limit) se bade order sirf malik submit kare.
 - Har cheez ki apni unit (bag, kg, foot) taake cement, sariya aur pipes ka hisab alag rahe.
 - Staff ko sirf stock dikhe; malik ko baqi sab.
 
-**Client A ki do baaton ke liye code mein do badlav kiye gaye (11 December 2026, tests ke saath; deploy ho chuka hai aur Claude mein live test ho chuka hai, dekhein VERIFICATION.md):**
+**Salman ki do baaton ke liye code mein do badlav kiye gaye (11 December 2026, tests ke saath; deploy ho chuka hai aur Claude mein live test ho chuka hai, dekhein VERIFICATION.md):**
 1. Purchase rate, stock ki value, line ki raqam aur order ka total ab sirf malik (admin) ko milta hai. Staff ko ye server se hi nahi bheja jata (sirf screen par chhupana nahi).
 2. Toota ya kharab maal ab alag wajah "damaged" se record hota hai: stock kam hota hai, kis ne kiya aur kyun ye likha rehta hai, aur audit record bhi banta hai.
 
-Baqi hadd: company settings (approval limit) har member parh sakta hai; ye Client A ne nahi manga tha.
+Baqi hadd: company settings (approval limit) har member parh sakta hai; ye Salman ne nahi manga tha.
 
 **Out of scope (kya nahi milega):**
 - Hisab kitab, supplier ki payment, munafa ka hisab aur tax.
@@ -103,41 +103,41 @@ Baqi hadd: company settings (approval limit) har member parh sakta hai; ye Clien
 - Bill ya invoice chhapna.
 
 **Kaun use karega, kis role mein:**
-- Client A: admin (malik). Rate, order submit, cancel, sab.
+- Salman Rashid: admin (malik). Rate, order submit, cancel, sab.
 - Staff (2 se 3 log): member. Stock dekhna aur entry karna.
 
 ## 3. Price
-Client A ka budget: Rs 1,000 se 3,000 mahina.
+Salman ka budget: Rs 1,000 se 3,000 mahina.
 
-**Monthly price: Rs 3,000** (12 Dec 2026, 4:30 PM ke baad). Source: Naila ne bataya ke Client A Rs 3,000 mahina dene par razi hain (Naila ki taraf se reported approval; ye Client A ke apne likhe lafz nahi hain, unki apni tasdeeq WhatsApp par alag se ho sakti hai). Pehle ka Rs 2,000 tentative price ab replace ho gaya hai.
+**Monthly price: Rs 3,000** (12 Dec 2026, 4:30 PM ke baad). Source: Naila ne bataya ke Salman Rs 3,000 mahina dene par razi hain (Naila ki taraf se reported approval; ye Salman ke apne likhe lafz nahi hain, unki apni tasdeeq WhatsApp par alag se ho sakti hai). Pehle ka Rs 2,000 tentative price ab replace ho gaya hai.
 
 Abhi pending: **setup fee** (products aur suppliers load karne ki) aur **service shuru hone ki tareekh**.
 
-NOTES.md mein purana suggestion 39 USD mahina tha, jo Client A ke budget se bohat zyada hai, is liye wo is client ke liye nahi chalta.
+NOTES.md mein purana suggestion 39 USD mahina tha, jo Salman ke budget se bohat zyada hai, is liye wo is client ke liye nahi chalta.
 
 Price ke peeche kharcha (estimates, current pricing Cloudflare aur Neon ke pages se check karni hai, maine abhi nahi dekhi): Cloudflare Workers (agar paid plan lena pade to wo kai Workers mein shared hota hai), Neon, aur Hyperdrive, D1, KV, Durable Object (is size par included hissa). Mera khayal hai ke ek chhote client ka infrastructure kharcha is price se kaafi kam rahega, lekin ye number dekh kar likhna hai.
 
 Final monthly price: Rs 3,000 (Naila ki reported approval, 12 Dec). Setup fee: pending. Service start date: pending.
 
 ## 4. Demo feedback
-Demo ki tareekh: 12 December 2026, WhatsApp call (28 minute) par screen share. Naila ne Claude mein Stockroom Step 21 se wohi sawal poochay jo Client A ke 5 tests se bane hain. Sample data stationery ka tha (cement ka nahi), ye Client A ko pehle bataya gaya.
-Naila ke mutabiq Client A ne kaha ke wohi sawal kar lein, product se farq nahi padta, use sirf natija dekhna hai; jab software banega to wo unki apni product hogi, abhi sirf demo dekhna tha.
-Un ke apne comments (kya pasand aaya, kya badalna hai): abhi likhne baaqi hain, Client A ke apne lafz milne par yahan likhe jayenge.
+Demo ki tareekh: 12 December 2026, WhatsApp call (28 minute) par screen share. Naila ne Claude mein Stockroom Step 21 se wohi sawal poochay jo Salman ke 5 tests se bane hain. Sample data stationery ka tha (cement ka nahi), ye Salman ko pehle bataya gaya.
+Naila ke mutabiq Salman ne kaha ke wohi sawal kar lein, product se farq nahi padta, use sirf natija dekhna hai; jab software banega to wo unki apni product hogi, abhi sirf demo dekhna tha.
+Un ke apne comments (kya pasand aaya, kya badalna hai): abhi likhne baaqi hain, Salman ke apne lafz milne par yahan likhe jayenge.
 
-[Draft, tasdeeq baaqi] 12 December ko Naila ne Client A ke naam se 5 baaton ka ek khulasa bheja. Ye Client A ke apne lafz nahi lagte (jaise "Client acceptance: confirmation pending" kisi reviewer ka likha hua lagta hai), is liye maine ise Client A ke column mein nahi likha. Khulasa ye kehta hai:
+[Draft, tasdeeq baaqi] 12 December ko Naila ne Salman ke naam se 5 baaton ka ek khulasa bheja. Ye Salman ke apne lafz nahi lagte (jaise "Client acceptance: confirmation pending" kisi reviewer ka likha hua lagta hai), is liye maine ise Salman ke column mein nahi likha. Khulasa ye kehta hai:
 1. Kam stock ki list uski zaroorat se milti hai, apne products load hone par cement, sariya aur fittings isi tarah dekhna chahega.
 2. Toota hua maal alag reason se record hona kaam ka hai; quantity aur unit saaf honi chahiye taake pieces aur boxes mein ghalti na ho.
 3. Final order uski ijazat se submit ho; screen par saaf likha ho ke sirf system mein submitted hua hai, supplier ko message nahi gaya.
 4. Staff ko stock aur entries ka access chahiye, rate aur total nahi; staff ki live entry aur baaqi restricted actions ke tests baaqi hain.
-5. System ko apne products ke saath trial karna; Rs 3,000 mahina price par Naila ne bataya ke Client A razi hain (reported, Client A ke apne lafz nahi); setup fee, start date aur purchase commitment pending hain.
-Jab Client A khud ye confirm karega (apne lafz mein), tab ye Client A ki raay ke column mein jayega.
+5. System ko apne products ke saath trial karna; Rs 3,000 mahina price par Naila ne bataya ke Salman razi hain (reported, Salman ke apne lafz nahi); setup fee, start date aur purchase commitment pending hain.
+Jab Salman khud ye confirm karega (apne lafz mein), tab ye Salman ki raay ke column mein jayega.
 
 Demo ke baad do cheezein theek ki gayin (11 aur 12 Dec ke commit): list_products ke likhe jawab mein ab unit bhi aati hai, aur submit ke jawab mein saaf likha hai ke supplier ko kuch nahi bheja gaya. Ye deploy aur dobara live test ke baad hi "theek" kahenge.
 
 ## 5. Acceptance tests (un ke lafzon mein)
-Ye 5 tests Client A ki apni baaton se bane hain. "Demo mein natija" wo hai jo screen par dikha (Naila ne Claude mein chalaya). Client A ki apni raay (passed ya failed) abhi nahi mili, is liye us ka alag column khali hai.
+Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo screen par dikha (Naila ne Claude mein chalaya). Salman ki apni raay (passed ya failed) abhi nahi mili, is liye us ka alag column khali hai.
 
-| # | Test (unke lafzon mein) | Demo mein natija (12 Dec) | Client A ki raay | Note |
+| # | Test (unke lafzon mein) | Demo mein natija (12 Dec) | Salman ki raay | Note |
 | --- | --- | --- | --- | --- |
 | 1 | Main poochhun "kya khatam ho raha hai" aur cement jaisi kam hone wali cheezein dikhein. | Passed. 9 cheezein reorder point par ya neeche dikhin, sab se kam stock wali sab se oopar. | abhi nahi mili | Data stationery ka tha. |
 | 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | Passed (technical, live 12 Dec, staff account, deployed version 083d9b40). Staff ne PO-1018 receive kiya (stock +10, T3b/T3c) aur 2 pcs ki sale likhi (32 se 30, T4). Kisi jawab mein rate ya total nahi aaya. | abhi nahi mili | Saboot: `evidence/T3*.png`, `T4*.png`. Raw jawab mein bhi paisa nahi, ye `money.test.ts` mein text aur structured data dono par check hota hai. |
@@ -148,7 +148,7 @@ Ye 5 tests Client A ki apni baaton se bane hain. "Demo mein natija" wo hai jo sc
 
 ## Staff (member) kya kar sakta hai aur kya nahi (code aur tests ke mutabiq, 12 Dec)
 
-Ye table sirf technical hai. Live test ke natije alag likhe jayenge; Client A ki manzoori is se alag hai.
+Ye table sirf technical hai. Live test ke natije alag likhe jayenge; Salman ki manzoori is se alag hai.
 
 | Kaam | Staff (member) | Malik (admin) | Kaise rokta hai |
 | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ Do alag baatein: (1) "Entry delete" yani purani entry mitana kisi ke liye bhi su
 
 ## Live technical tests, 12 Dec 2026 (deployed version 083d9b40, Worker learn-mcp-step-21)
 
-Ye technical natije hain; Client A ki manzoori ya price ki baat in se alag hai. Har test ka screenshot `evidence/` mein hai (doosre tabs aur unrelated cheezein dhundli ki gayi hain). Staff = Edge, member account. Admin = Chrome, admin account.
+Ye technical natije hain; Salman ki manzoori ya price ki baat in se alag hai. Har test ka screenshot `evidence/` mein hai (doosre tabs aur unrelated cheezein dhundli ki gayi hain). Staff = Edge, member account. Admin = Chrome, admin account.
 
 | ID | Test | Natija | Saboot |
 | --- | --- | --- | --- |
