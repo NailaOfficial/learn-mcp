@@ -116,3 +116,9 @@ Choose transport "Streamable HTTP", URL `https://learn-mcp-step-03.naila-mcp.wor
 ## Change on 5 Dec 2026 (own KV namespace)
 
 This step first reused the step 02 `NOTES` namespace. The bootcamp's rule is that every step owns its resources, so on 5 Dec I created `learn-mcp-step-03-notes` and pointed this step at it. The code is unchanged. The old namespace and its notes are kept for steps 02 and 03's earlier evidence. The new namespace starts empty. Pushed as tag `step-03-done-v2`; `step-03-done` is not moved (SUBMITTING.md: tags are final).
+
+## Reflection
+
+- **What I learned:** Is step mein tool, resource aur prompt ka farq samajh aaya. Note ko resource ke taur par parh sakte hain aur tayyar prompt se notes ka summary banwa sakte hain.
+- **What was hard and how I got past it:** Resources Claude ke menu mein nazar nahi aa rahe the aur ChatGPT mein bhi prompts aur resources nahi dikhe. Claude ki rehnumai mein MCP Inspector se check kiya, taake sirf menu mein na dikhne ko server ki kharabi na samjhein.
+- **What I will learn next on my own:** Main MCP resources aur prompts ki documentation khud parhna chahti hoon, taake samajh sakoon ke clients unhein kaise dikhate aur use karte hain.
