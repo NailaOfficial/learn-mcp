@@ -110,11 +110,11 @@ Key design choices:
 
 Running costs behind one client (a small distributor, a few users): Workers paid plan (about 5 USD a month, shared across all my Workers), Neon (a small paid or free-tier branch, a few USD), Hyperdrive, D1, KV and one Durable Object class (inside the included amounts at this size). I did not look up current prices while writing this, so check the Cloudflare and Neon pricing pages before quoting a client; treat these as estimates, not facts.
 
-Suggested price for a small distributor (a general suggestion, before the client Salman Rashid told his budget): **39 USD a month per company** (up to 10 users), plus a one-time setup of 150 to 300 USD for loading their products and suppliers. For Salman, whose budget is Rs 1,000 to 3,000 a month, CLIENT.md records Rs 3,000 a month, which Naila reported he agreed to on 12 December 2026 (his own written confirmation is not in the file); the setup fee and the service start date are still pending. Reasoning for the general suggestion: the infrastructure is a small fraction of that; most of the price pays for my time to support it and for the work it saves (finding what is low and drafting orders weekly). A client with hundreds of SKUs needs the import extra first, and that is quoted separately.
+Suggested price for a small distributor (a general suggestion, before the client Client A told his budget): **39 USD a month per company** (up to 10 users), plus a one-time setup of 150 to 300 USD for loading their products and suppliers. For Client A, whose budget is Rs 1,000 to 3,000 a month, CLIENT.md records Rs 3,000 a month, which Naila reported he agreed to on 12 December 2026 (his own written confirmation is not in the file); the setup fee and the service start date are still pending. Reasoning for the general suggestion: the infrastructure is a small fraction of that; most of the price pays for my time to support it and for the work it saves (finding what is low and drafting orders weekly). A client with hundreds of SKUs needs the import extra first, and that is quoted separately.
 
 ## Required reading and what I would sell
 
-(Naila writes this herself after reading "Sell the work, not the software" and the three pages after it: which service she would sell first, to whom, and at what price per result.)
+Main Client A jaisi chhoti building-material dukanon ko stock aur purchase-order management ki service dena chahti hoon. Is mein low-stock list, supplier-wise reorder suggestions, damaged maal ka record aur malik aur staff ki alag permissions hongi. Client A ke liye monthly price Rs 3,000 hai, jiski approval maine report ki hai; setup fee aur start date abhi tay nahi.
 
 ## Architecture decisions to confirm (Naila)
 
@@ -122,4 +122,8 @@ ARCHITECTURE.md lists rules R1 to R9 proposed by Claude. Write here which ones y
 
 ## Reflection
 
-(To be written by Naila in her own words: what she learned, what was hard and how she got past it, what she will learn next on her own.)
+1. Step 21 mein maine apne PC par setup aur deploy commands chalaye, GitHub se changes pull kiye aur Claude aur ChatGPT mein khud live testing ki. Client ki zarooraton ke mutabiq staff permissions, units, damaged stock aur order confirmation check kiye aur screenshots diye. Code, tests aur documents banane mein Claude ne madad ki.
+
+2. Sab se mushkil admin aur staff ke alag accounts par permissions check karna tha. Purana deployed code aur purani tool descriptions se confusion bhi hui. Latest code pull aur deploy karke server ke actual responses aur stock movements dobara check kiye, tab clear hua ke kya sahi chal raha hai.
+
+3. Main deployment aur automated testing khud aur seekhna chahti hoon, khaas taur par GitHub Actions se checks chalana aur release ke baad masla aaye to safely rollback karna.
