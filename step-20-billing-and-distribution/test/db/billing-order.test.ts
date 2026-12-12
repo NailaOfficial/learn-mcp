@@ -38,7 +38,7 @@ describe("the write itself refuses to go back in time", () => {
     expect(await write("free", T + 50)).toBe(false);
     expect(await plan()).toBe("business");
   });
-  it("the same second overwrites (the one that arrives last wins), and a later change overwrites too", async () => {
+  it("the same second overwrites (the last processed write wins), and a later change overwrites too", async () => {
     expect(await write("team", T + 100)).toBe(true);
     expect(await plan()).toBe("team");
     expect(await write("business", T + 200)).toBe(true);

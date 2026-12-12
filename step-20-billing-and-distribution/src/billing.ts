@@ -254,7 +254,7 @@ export async function applyStripeEvent(event: StripeEvent): Promise<EventResult>
       // FOR UPDATE: two events for one company queue up here, so the "newest change" we read is the newest one stored.
       const [current] = await tx.query<{ changed_at_s: number }>("SELECT extract(epoch FROM changed_at)::bigint::float8 AS changed_at_s FROM company_billing WHERE org_id = $1 FOR UPDATE", [orgId]);
       const newest = current?.changed_at_s ?? 0;
-      // Stripe times have one-second resolution. Two events in the same second can't be put in order, so the one that arrives last wins ("<", not "<=").
+      // Stripe times have one-second resolution, so two events in the same second can't be put in order. Policy: the last one this server processes wins ("<", not "<="). That is the order our database sees them, not a guarantee about the order they were sent or arrived over the network.
       const older = event.created < newest;
       const change = decide(event, found.plan_code);
       const outcome = !change ? "ignored_type" : older ? "ignored_old" : "applied";

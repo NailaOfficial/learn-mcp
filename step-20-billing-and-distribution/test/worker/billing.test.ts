@@ -300,7 +300,7 @@ describe("the webhook", () => {
     }
   });
 
-  it("two different events with the same second: the one that arrives last wins, and a repeat of either is a duplicate", async () => {
+  it("two different events with the same second: the one processed last wins (no promise about network order), and a repeat of either is a duplicate", async () => {
     stubStripe();
     const who = await connect(unique("bill-same-second"));
     const { sessionId } = await createCheckoutLink(who, "team");

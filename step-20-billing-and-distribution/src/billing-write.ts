@@ -4,7 +4,7 @@ import type { Tx } from "./db";
 export type BillingChange = { plan: string; status: string; customer: string | null; subscription: string | null };
 
 /**
- * Stores a company's plan, but only if no NEWER change is stored already (equal times may overwrite, see applyStripeEvent). The WHERE is
+ * Stores a company's plan, but only if no NEWER change is stored already (an equal time may overwrite: the last processed write wins, see applyStripeEvent). The WHERE is
  * decided by the database in the same statement as the write, so a read made a moment earlier can't let an old event overwrite a new one.
  * Returns false when the stored change was newer and nothing was written.
  */
