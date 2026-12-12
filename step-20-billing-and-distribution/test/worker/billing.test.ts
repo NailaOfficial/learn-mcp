@@ -284,6 +284,36 @@ describe("the webhook", () => {
     expect((await planOf(who)).plan.code).toBe("free");
   });
 
+  it("an older and a newer event sent at the same moment: the newer one is what is stored, in either arrival order", async () => {
+    stubStripe();
+    for (const newerFirst of [true, false]) {
+      const who = await connect(unique(`bill-race-${newerFirst}`));
+      const { sessionId } = await createCheckoutLink(who, "team");
+      const t = now();
+      expect((await sendWebhook(completed(sessionId, t))).json.result).toBe("applied");
+      const newer = subscriptionEvent("customer.subscription.deleted", `sub_${sessionId}`, t + 100, "canceled");
+      const older = subscriptionEvent("customer.subscription.updated", `sub_${sessionId}`, t + 50, "active");
+      const results = await Promise.all(newerFirst ? [sendWebhook(newer), sendWebhook(older)] : [sendWebhook(older), sendWebhook(newer)]);
+      // Whichever way they interleave, the cancellation (the newer event) is what the company ends up with.
+      expect(results.map((r) => r.json.result)).toContain("applied");
+      expect((await planOf(who)).plan.code).toBe("free");
+    }
+  });
+
+  it("two different events with the same second: the one that arrives last wins, and a repeat of either is a duplicate", async () => {
+    stubStripe();
+    const who = await connect(unique("bill-same-second"));
+    const { sessionId } = await createCheckoutLink(who, "team");
+    const t = now();
+    const first = completed(sessionId, t);
+    const second = subscriptionEvent("customer.subscription.deleted", `sub_${sessionId}`, t, "canceled");
+    expect((await sendWebhook(first)).json.result).toBe("applied");
+    expect((await sendWebhook(second)).json.result).toBe("applied");
+    expect((await planOf(who)).plan.code).toBe("free");
+    expect((await sendWebhook(first)).json.result).toBe("duplicate");
+    expect((await planOf(who)).plan.code).toBe("free");
+  });
+
   it("a cancelled subscription puts the company back on Free; past_due keeps the plan", async () => {
     stubStripe();
     const who = await connect(unique("bill-cancel"));

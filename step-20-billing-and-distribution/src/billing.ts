@@ -3,6 +3,7 @@ import { getDb, pgCode } from "./db";
 import { periodOf, nextPeriodStart, type Take } from "./usage";
 import { companyUsage } from "./user-state";
 import type { TenantContext } from "./tenant";
+import { writeBillingChange } from "./billing-write";
 
 /**
  * Plans, limits and Stripe (step 20). Three rules this file keeps:
@@ -246,28 +247,30 @@ export async function applyStripeEvent(event: StripeEvent): Promise<EventResult>
   if (!found) return "unknown_company";
   const orgId = found.org_id;
 
-  return db.forTenant(orgId, "write", async (tx): Promise<EventResult> => {
-    const [current] = await tx.query<{ changed_at_s: number }>("SELECT extract(epoch FROM changed_at)::bigint::float8 AS changed_at_s FROM company_billing WHERE org_id = $1", [orgId]);
-    const newest = current?.changed_at_s ?? 0;
-    const older = event.created < newest;
-    const change = decide(event, found.plan_code);
-    const outcome = !change ? "ignored_type" : older ? "ignored_old" : "applied";
-    const inserted = await tx.query("INSERT INTO stripe_events (event_id, org_id, type, created_at, outcome) VALUES ($1, $2, $3, to_timestamp($4), $5) ON CONFLICT (event_id) DO NOTHING RETURNING event_id", [event.id, orgId, event.type, event.created, outcome]);
-    if (inserted.length === 0) return "duplicate";
-    if (outcome !== "applied" || !change) return outcome;
-    await tx.query(
-      `INSERT INTO company_billing (org_id, plan_code, status, stripe_customer_id, stripe_subscription_id, changed_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, to_timestamp($6), now())
-       ON CONFLICT (org_id) DO UPDATE SET plan_code = excluded.plan_code, status = excluded.status,
-         stripe_customer_id = coalesce(excluded.stripe_customer_id, company_billing.stripe_customer_id),
-         stripe_subscription_id = coalesce(excluded.stripe_subscription_id, company_billing.stripe_subscription_id),
-         changed_at = excluded.changed_at, updated_at = now()`,
-      [orgId, change.plan, change.status, change.customer, change.subscription, event.created],
-    );
-    // Remember the subscription, so later events about it (cancel, payment failed) find this company too.
-    if (change.subscription) await tx.query("SELECT billing_register_ref($1, 'subscription', $2, NULL)", [change.subscription, change.plan]);
-    return "applied";
-  });
+  // Raised inside the transaction when a newer change turns out to be stored already: the transaction rolls back and the event is "ignored_old".
+  const lostToNewer = new Error("a newer billing change is already stored");
+  try {
+    return await db.forTenant(orgId, "write", async (tx): Promise<EventResult> => {
+      // FOR UPDATE: two events for one company queue up here, so the "newest change" we read is the newest one stored.
+      const [current] = await tx.query<{ changed_at_s: number }>("SELECT extract(epoch FROM changed_at)::bigint::float8 AS changed_at_s FROM company_billing WHERE org_id = $1 FOR UPDATE", [orgId]);
+      const newest = current?.changed_at_s ?? 0;
+      // Stripe times have one-second resolution. Two events in the same second can't be put in order, so the one that arrives last wins ("<", not "<=").
+      const older = event.created < newest;
+      const change = decide(event, found.plan_code);
+      const outcome = !change ? "ignored_type" : older ? "ignored_old" : "applied";
+      const inserted = await tx.query("INSERT INTO stripe_events (event_id, org_id, type, created_at, outcome) VALUES ($1, $2, $3, to_timestamp($4), $5) ON CONFLICT (event_id) DO NOTHING RETURNING event_id", [event.id, orgId, event.type, event.created, outcome]);
+      if (inserted.length === 0) return "duplicate";
+      if (outcome !== "applied" || !change) return outcome;
+      const written = await writeBillingChange(tx, orgId, change, event.created);
+      if (!written) throw lostToNewer;
+      // Remember the subscription, so later events about it (cancel, payment failed) find this company too.
+      if (change.subscription) await tx.query("SELECT billing_register_ref($1, 'subscription', $2, NULL)", [change.subscription, change.plan]);
+      return "applied";
+    });
+  } catch (error) {
+    if (error === lostToNewer) return "ignored_old";
+    throw error;
+  }
 }
 
 type Change = { plan: PlanCode; status: CompanyPlan["status"]; customer: string | null; subscription: string | null };
