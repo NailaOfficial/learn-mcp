@@ -99,3 +99,9 @@ Questions to be ready for: Why is `set_config(..., true)` local to the transacti
 ## Found while testing
 
 claude.ai showed the model only the text of `list_orders`, not `structuredContent`, so on "next page" it couldn't see `nextCursor` and used a date filter instead. The cursor is now written into the text too (with a test), and the next live run sent it.
+
+## Reflection
+
+- **What I learned:** Is step mein samajh aaya ke orders ki lambi list pages mein dikhayi ja sakti hai aur cursor se agla page milta hai. Maine latest orders dekhe, agla page mangwaya aur Quetta Corner ke liye naya order bana kar test kiya.
+- **What was hard and how I got past it:** "Agla page" mangne par dikkat aayi, kyunke cursor model ko nazar nahi aa raha tha. Claude ki madad se cursor text response mein bhi add karwaya, phir redeploy karke dobara test kiya.
+- **What I will learn next on my own:** Main cursor pagination khud seekhna chahti hoon, taake samajh sakoon ke pages badalte waqt koi order dobara na aaye aur koi chhoot bhi na jaye.
