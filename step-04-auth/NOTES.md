@@ -89,3 +89,9 @@ npm run dev                          # http://localhost:8787
 ## Change on 5 Dec 2026 (own KV namespace)
 
 This step first used the step 02 `NOTES` namespace. The bootcamp's rule is that every step owns its resources, so on 5 Dec I created `learn-mcp-step-04-notes` and pointed this step at it. The code is unchanged. The old namespace is kept. The new namespace starts empty, so notes made in the earlier tests are not listed. Pushed as tag `step-04-done-v2`; `step-04-done` is not moved (SUBMITTING.md: tags are final).
+
+## Reflection
+
+- **What I learned:** Is step mein sign-in, company select karna aur permissions ka farq samajh aaya. Sirf login hona kaafi nahi; server ko yeh bhi check karna hota hai ke user kis company ka member hai aur usay kya karne ki ijazat hai.
+- **What was hard and how I got past it:** Testing mein sign-in page par "Your name" likha tha, lekin naam dalne ka box nahi dikh raha tha. Maine screenshot bhej kar masla bataya, phir CSS fix aur redeploy ke baad dobara check kiya.
+- **What I will learn next on my own:** Main authentication aur authorization ke bare mein khud parhna chahti hoon, khaas taur par ke kisi member ka role badalne ya usay company se hatane ke baad uska access kaise rukta hai.
