@@ -2,6 +2,12 @@
 
 Is file mein sirf wohi likha hai jo asal mein hua. Salman ki apni raay (section 4 aur 5) aur final price abhi baaqi hain.
 
+**Source labels (kis baat ka zariya kya hai):**
+- [Sawalnama] Salman ke apne online jawab (poll ke PDF se milaye gaye).
+- [WhatsApp 11 Dec] Salman ke WhatsApp par likhe 3 jawab, Naila ke paas chat mein hain.
+- [Call 12 Dec] 28 minute ki call; jo Naila ne bataya.
+- [Draft, tasdeeq baaqi] AI ya kisi aur ka likha hua khulasa; jab tak Salman khud confirm na kare, ye "Salman ke lafz" nahi hai.
+
 ## Client (final, 12 December 2026)
 Naam: Salman Rashid
 Business: building material ki dukaan (cement, sariya, eent, rait, bajri, pipes aur fittings)
@@ -10,6 +16,9 @@ Tareekh: 11 December 2026
 Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 sawal (11 December, likhe hue jawab). Phir 12 December ko WhatsApp call (28 minute) par screen share ke saath demo.
 
 ## 1. Discovery notes (interview)
+[Sawalnama, PDF se milaya gaya: kya bechte hain, kitni cheezein, hisab, kami ka pata, dono masle, pichli baar ka waqia ("Cement kam par gaya aur customer ka poora order nahi de sake, jabke kuch fittings kaafi arse se pari hain."), salesman, 2 se 3 log, staff ko kuch hi, roz "Kya khatam ho raha hai", kharcha, unit aur toota hua maal.]
+[WhatsApp 11 Dec: maal kitne din mein aata hai, sab se zyada kya bikta hai, kya para rehta hai, aur neeche ke 4 lafz.]
+
 - Abhi stock kaise track karte hain: register ya copy, aur WhatsApp.
 - Kab pata chalta hai ke cheez khatam ho rahi hai: staff bata deta hai.
 - Order kaun deta hai: staff kami batata hai, lekin salesman ko final order Salman khud deta hai. Salesman dukaan par aata hai.
@@ -20,7 +29,7 @@ Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 s
 - Kya chahta hai: roz sab se pehle "kya khatam ho raha hai" jaanna.
 - Alag hisab: cement bags, sariya ka weight, pipes ki length. Toota ya kharab maal bhi record ho.
 - Mahine ka kharcha: Rs 1,000 se 3,000 tak. Form mein ghalti se "Rs 3,000 se zyada" chun liya tha; Salman ne baad mein khud sahi kiya (11 December 2026).
-- Un ke apne lafzon mein:
+- Un ke apne lafzon mein [WhatsApp 11 Dec; Naila apni chat se lafz-ba-lafz milaye, maine ab tak sirf ye mana hai, PDF mein ye nahi hain]:
   - "Cement kabhi kam par jata hai aur customer ka poora order nahi de pate."
   - "Staff mujhe kami bata deta hai, lekin salesman ko final order main khud deta hoon."
   - "Purchase rate, supplier ki payment aur munafa sirf mujhe nazar aaye."
@@ -113,6 +122,16 @@ Demo ki tareekh: 12 December 2026, WhatsApp call (28 minute) par screen share. N
 Naila ke mutabiq Salman ne kaha ke wohi sawal kar lein, product se farq nahi padta, use sirf natija dekhna hai; jab software banega to wo unki apni product hogi, abhi sirf demo dekhna tha.
 Un ke apne comments (kya pasand aaya, kya badalna hai): abhi likhne baaqi hain, Salman ke apne lafz milne par yahan likhe jayenge.
 
+[Draft, tasdeeq baaqi] 12 December ko Naila ne Salman ke naam se 5 baaton ka ek khulasa bheja. Ye Salman ke apne lafz nahi lagte (jaise "Client acceptance: confirmation pending" kisi reviewer ka likha hua lagta hai), is liye maine ise Salman ke column mein nahi likha. Khulasa ye kehta hai:
+1. Kam stock ki list uski zaroorat se milti hai, apne products load hone par cement, sariya aur fittings isi tarah dekhna chahega.
+2. Toota hua maal alag reason se record hona kaam ka hai; quantity aur unit saaf honi chahiye taake pieces aur boxes mein ghalti na ho.
+3. Final order uski ijazat se submit ho; screen par saaf likha ho ke sirf system mein submitted hua hai, supplier ko message nahi gaya.
+4. Staff ko stock aur entries ka access chahiye, rate aur total nahi; staff ki live entry aur baaqi restricted actions ke tests baaqi hain.
+5. System ko apne products ke saath trial karna; Rs 2,000 mahina abhi sirf proposed price hai; setup fee aur purchase commitment pending hain.
+Jab Salman khud ye confirm karega (apne lafz mein), tab ye Salman ki raay ke column mein jayega.
+
+Demo ke baad do cheezein theek ki gayin (11 aur 12 Dec ke commit): list_products ke likhe jawab mein ab unit bhi aati hai, aur submit ke jawab mein saaf likha hai ke supplier ko kuch nahi bheja gaya. Ye deploy aur dobara live test ke baad hi "theek" kahenge.
+
 ## 5. Acceptance tests (un ke lafzon mein)
 Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo screen par dikha (Naila ne Claude mein chalaya). Salman ki apni raay (passed ya failed) abhi nahi mili, is liye us ka alag column khali hai.
 
@@ -122,5 +141,5 @@ Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo scre
 | 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | Aadha. Staff ko list aur draft order mein rate aur total nahi dikhe (11 Dec ke staff screenshots). Staff se stock ki entry (aaya ya bika) live nahi aazmayi. | abhi nahi mili | Staff entry ka live test baaqi. |
 | 3 | Staff rate na badal sake aur entry delete na kar sake. | Aadha. Rate badalne ka koi tool hi nahi hai, Claude ne admin ke account se bhi kaha "ye main nahi kar sakta". Entry delete ka staff ke account se test nahi hua. | abhi nahi mili | Ye rukawat tool na hone se hai, na ke staff ke role se. |
 | 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | Passed. PEN-BK-10 ka stock 14 se 12, reason "damaged"; Claude ne poochha ke "2 pieces" ka matlab 2 boxes hai (stock box mein hai). | abhi nahi mili | |
-| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Aadha. List mein har cheez ki unit (pack, pcs, box, ream) dikhi. Claude ke likhe jawab mein kai cheezon ki unit "naam mein nahin" likhi (tool ka text unit nahi bhejta). Order Claude ko likh kar submit hua: PO-1013, "Expected in about 7 days". | abhi nahi mili | Submit se supplier ko kuch nahi jata, sirf status "submitted" hota hai. Claude ne "bheja gaya" likha, ye galat tha. |
+| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Aadha. List mein har cheez ki unit (pack, pcs, box, ream) dikhi. Claude ke likhe jawab mein kai cheezon ki unit "naam mein nahin" likhi (tool ka text unit nahi bhejta). Code mein theek kar diya gaya hai, deploy aur retest baaqi. Order Claude ko likh kar submit hua: PO-1013, "Expected in about 7 days". | abhi nahi mili | Submit se supplier ko kuch nahi jata, sirf status "submitted" hota hai. Claude ne "bheja gaya" likha, ye galat tha (tool ki description ki galti). Code mein theek kar diya gaya hai, deploy aur retest baaqi. |
 
