@@ -34,6 +34,8 @@ jobs:
       - run: npm run secrets:check
       - run: npm run check:architecture
       - run: npm run check:architecture:selftest
+      # wrangler types needs the names of the secrets; the example file has placeholder values only (never a real secret).
+      - run: cp .dev.vars.example .dev.vars
       - run: npm run typecheck
       - run: npm test
 
