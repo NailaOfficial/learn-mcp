@@ -199,3 +199,20 @@ export async function confirmedCall<R = Record<string, unknown>>(token: string, 
   const second = (await (await mcpRequest(token, "tools/call", { name, arguments: { ...args, confirmation_token: sealed, confirmation_text: typed } }, name)).json()) as JsonRpcResponse<R>;
   return { first, second };
 }
+
+
+/**
+ * A normal tool call for the tests that are not about confirmation or units: it fills in the two things the
+ * server now insists on, the way a user's own words would. record_stock_movement gets unit_said "none" (the user
+ * gave no unit), and submit_purchase_order is approved by typing the order number, as the person would at the prompt.
+ * Tests ABOUT those two rules call mcpRequest directly instead.
+ */
+export async function callTool<R = Record<string, unknown>>(token: string, name: string, args: Record<string, unknown> = {}): Promise<JsonRpcResponse<R>> {
+  const a = name === "record_stock_movement" && args.unit_said === undefined ? { ...args, unit_said: "none" } : args;
+  const first = (await (await mcpRequest(token, "tools/call", { name, arguments: a }, name)).json()) as JsonRpcResponse<R & { structuredContent?: { confirmation_token?: string } }>;
+  const sealed = (first.result as { structuredContent?: { confirmation_token?: string } } | undefined)?.structuredContent?.confirmation_token;
+  if (name === "submit_purchase_order" && a.confirmation_token === undefined && sealed) {
+    return (await (await mcpRequest(token, "tools/call", { name, arguments: { ...a, confirmation_token: sealed, confirmation_text: a.po_no } }, name)).json()) as JsonRpcResponse<R>;
+  }
+  return first as unknown as JsonRpcResponse<R>;
+}

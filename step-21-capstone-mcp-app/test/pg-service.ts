@@ -48,6 +48,8 @@ export async function beginAsConnector(db: SqlClient, orgId: string | null, mode
  *   POST /end   {tx, commit}        -> {}    (COMMIT or ROLLBACK, then the next one may start)
  *   POST /seed  {orgId}             -> counts, like npm run db:seed
  *   POST /set-tier {orgId, tier}    -> {}    like npm run tenant:set-tier (owner, shared database)
+ *   POST /owner {text, params}      -> rows  one statement as the OWNER (not the connector), like the seed or a migration:
+ *                                            for what the owner does by hand, such as changing a rate or a supplier's details
  */
 export function makePgService(): (request: Request) => Promise<Response> {
   let ready: Promise<{ pg: PGlite; db: SqlClient }> | undefined;
@@ -90,6 +92,7 @@ export function makePgService(): (request: Request) => Promise<Response> {
     const body = (await request.json()) as Record<string, unknown>;
     try {
       if (path === "/seed") return Response.json(await runAlone(() => copyDemoData(db, body.orgId as string)));
+      if (path === "/owner") return Response.json(await runAlone(() => db.query(body.text as string, (body.params as unknown[]) ?? [])));
       if (path === "/set-tier") {
         await runAlone(async () => {
           await db.exec("BEGIN");

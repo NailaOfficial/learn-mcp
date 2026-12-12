@@ -34,3 +34,9 @@ export async function sqlAs<T = Record<string, unknown>>(orgId: string, text: st
     await post(db, "end", { tx, commit: mode === "write" });
   }
 }
+
+
+/** One statement as the OWNER (not the connector): what the owner does by hand, such as loading a product or a supplier's note. */
+export function ownerSql<T = Record<string, unknown>>(text: string, params: unknown[] = [], db: Which = "shared"): Promise<T[]> {
+  return post<T[]>(db, "owner", { text, params });
+}

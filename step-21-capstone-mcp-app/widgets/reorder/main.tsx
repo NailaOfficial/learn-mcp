@@ -5,7 +5,7 @@ import "../shared/styles.css";
 import { Panel } from "../shared/parts";
 import { useWidget } from "../shared/useWidget";
 
-type Line = { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; amount?: number };
+type Line = { sku: string; name: string; unit: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; amount?: number };
 type Group = { supplier: string; lead_time_days: number; total?: number; lines: Line[] };
 type Data = { groups: Group[]; products_to_reorder: number; total?: number };
 
@@ -61,7 +61,7 @@ function Reorder() {
               <tbody>
                 {g.lines.map((l) => (
                   <tr key={l.sku}>
-                    <td>{l.sku}</td><td>{l.name}</td><td className="num">{l.on_hand}</td><td className="num">{l.on_order}</td><td className="num">{l.quantity}</td>{l.amount !== undefined && <td className="num">{pkr(l.amount)}</td>}
+                    <td>{l.sku}</td><td>{l.name}</td><td className="num">{l.on_hand} {l.unit}</td><td className="num">{l.on_order} {l.unit}</td><td className="num">{l.quantity} {l.unit}</td>{l.amount !== undefined && <td className="num">{pkr(l.amount)}</td>}
                   </tr>
                 ))}
               </tbody>

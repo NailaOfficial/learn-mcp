@@ -7,7 +7,7 @@ import { useWidget } from "../shared/useWidget";
 type Po = {
   po_no: string; status: "draft" | "submitted" | "received" | "cancelled"; supplier: string; supplier_email: string; lead_time_days: number; note: string | null;
   created_at: string; submitted_at: string | null; closed_at: string | null;
-  lines: { sku: string; name: string; quantity: number; unit_cost?: number; amount?: number }[]; total?: number;
+  lines: { sku: string; name: string; unit: string; quantity: number; unit_cost?: number; amount?: number }[]; total?: number;
 };
 
 const STATUS_TEXT = { draft: "Draft: not sent yet", submitted: "Submitted: on its way", received: "Received: stock added", cancelled: "Cancelled" } as const;
@@ -35,7 +35,7 @@ function PurchaseOrder() {
           </thead>
           <tbody>
             {data.lines.map((l) => (
-              <tr key={l.sku}><td>{l.sku}</td><td>{l.name}</td><td className="num">{l.quantity}</td>{showMoney && <td className="num">{pkr(l.unit_cost ?? 0)}</td>}{showMoney && <td className="num">{pkr(l.amount ?? 0)}</td>}</tr>
+              <tr key={l.sku}><td>{l.sku}</td><td>{l.name}</td><td className="num">{l.quantity} {l.unit}</td>{showMoney && <td className="num">{pkr(l.unit_cost ?? 0)}</td>}{showMoney && <td className="num">{pkr(l.amount ?? 0)}</td>}</tr>
             ))}
             {showMoney && <tr><td colSpan={4}><strong>Total</strong></td><td className="num"><strong>{pkr(data.total ?? 0)}</strong></td></tr>}
           </tbody>

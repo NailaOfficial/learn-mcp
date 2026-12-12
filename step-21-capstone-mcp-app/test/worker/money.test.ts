@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
-import { confirmedCall, connect, mcpRequest, type Connection, type JsonRpcResponse } from "./helpers";
+import { confirmedCall, connect, mcpRequest, type Connection, type JsonRpcResponse, callTool } from "./helpers";
 import { seedCompany, sqlAs } from "./db-seed";
 
 /**
@@ -11,8 +11,7 @@ import { seedCompany, sqlAs } from "./db-seed";
  */
 type R = { isError?: boolean; content?: { text: string }[]; structuredContent?: Record<string, any> };
 const unique = (p: string) => `${p}-${crypto.randomUUID()}@example.com`;
-const call = async (who: Connection, name: string, args: Record<string, unknown> = {}) =>
-  (await (await mcpRequest(who.token, "tools/call", { name, arguments: args }, name)).json()) as JsonRpcResponse<R>;
+const call = (who: Connection, name: string, args: Record<string, unknown> = {}) => callTool<R>(who.token, name, args);
 const text = (r: JsonRpcResponse<R>) => r.result?.content?.map((c) => c.text).join("\n") ?? r.error?.message ?? "";
 const data = (r: JsonRpcResponse<R>) => r.result?.structuredContent as Record<string, any>;
 

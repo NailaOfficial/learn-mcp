@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (after the demo to Salman Rashid, 12 December 2026)
+
+- Units: every quantity now comes with its unit in the written answer as well as in the widget (stock list, reorder suggestions, order lines, low-stock panel, recorded movements). Before, the text of `list_products` left the unit out and the model guessed it from the product name.
+- Pieces are not boxes: `record_stock_movement` takes `unit_said` (the unit word the user used). If it is not the unit the product is counted in (for example "pieces" for something counted in boxes), nothing is recorded and the answer asks the user which they mean.
+- Submitting an order now needs the user's typed approval of the order number (the same confirmation as cancelling), and the answer says plainly that the order is only marked submitted in Stockroom and nothing is sent to the supplier. The tool description used to say "sent to the supplier"; that was wrong and made the model say so.
+- Migration 0006: the connector role loses UPDATE on `products` and `suppliers` (except the `active` column, which a row lock needs). No tool changed a rate, but now the database refuses it too. `stock_movements` was already insert-and-read only.
+- 127 tests (10 new, `test/worker/staff-flow.test.ts`: staff sale and receive with no money in any answer, pieces versus boxes, typed approval of a submit, and what is NOT supported: no tool to change a rate or delete an entry, and the database role can't either). Run `npm run db:migrate` before deploying; migrations are not undone by rolling the Worker back.
+
 ## 1.1.0 (client changes for Salman Rashid, a building-material shop)
 
 - Staff (role member) no longer receive purchase rates (unit cost), what stock is worth, line amounts or order totals. This is done on the server for every tool that could return money (`src/money.ts`), so the numbers are not in the structured result, not in the text and not in a widget's data. The admin sees everything as before. An error message for a member names no amount.

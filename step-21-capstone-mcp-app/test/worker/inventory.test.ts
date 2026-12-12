@@ -1,14 +1,13 @@
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import { PRODUCTS } from "../../data/demo-inventory";
-import { confirmedCall, connect, mcpRequest, type Connection, type JsonRpcResponse } from "./helpers";
+import { confirmedCall, connect, mcpRequest, type Connection, type JsonRpcResponse, callTool } from "./helpers";
 import { seedCompany, sqlAs } from "./db-seed";
 
 /** The inventory tools, through the real Worker: sign in, call a tool, check the result and what was really written. */
 type R = { isError?: boolean; content?: { text: string }[]; structuredContent?: Record<string, any> };
 const unique = (p: string) => `${p}-${crypto.randomUUID()}@example.com`;
-const call = async (who: Connection, name: string, args: Record<string, unknown> = {}) =>
-  (await (await mcpRequest(who.token, "tools/call", { name, arguments: args }, name)).json()) as JsonRpcResponse<R>;
+const call = (who: Connection, name: string, args: Record<string, unknown> = {}) => callTool<R>(who.token, name, args);
 const text = (r: JsonRpcResponse<R>) => r.result?.content?.[0]?.text ?? r.error?.message ?? "";
 const data = (r: JsonRpcResponse<R>) => r.result?.structuredContent as Record<string, any>;
 const onHand = async (who: Connection, sku: string) => (data(await call(who, "get_product", { sku })).product.on_hand as number);
@@ -227,8 +226,8 @@ describe("purchase orders", () => {
     const r = await call(admin, "submit_purchase_order", { po_no: created });
     expect(data(r)).toMatchObject({ po_no: created, status: "submitted" });
     // The text must not claim the supplier was told: submitting only changes the status inside Stockroom.
-    expect(text(r)).toMatch(/Nothing has been sent to the supplier/);
-    expect(text(r)).not.toMatch(/sent to the supplier\.? Expected/);
+    expect(text(r)).toMatch(/supplier ko message nahi bheja gaya/);
+    expect(text(r)).toMatch(/nothing was sent to/i);
     expect(data(await call(admin, "get_product", { sku: "CBL-ETH-5" })).product.on_order).toBe(100);
     // ... so it no longer appears in what to reorder.
     const lines = (data(await call(admin, "suggest_reorder")).groups as { lines: { sku: string }[] }[]).flatMap((g) => g.lines.map((l) => l.sku));

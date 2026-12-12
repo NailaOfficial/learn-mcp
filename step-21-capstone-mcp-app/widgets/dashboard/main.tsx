@@ -8,7 +8,7 @@ type Dashboard = {
   title: string;
   panels: string[];
   kpis?: { products: number; stock_value?: number; low_stock: number; open_orders: number; open_order_value?: number };
-  low_stock?: { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number }[];
+  low_stock?: { sku: string; name: string; unit: string; on_hand: number; on_order: number; reorder_point: number }[];
   top_sellers?: { sku: string; name: string; units: number }[];
   open_orders?: { po_no: string; supplier: string; submitted_at: string | null; total?: number }[];
   weekly_sales?: { week: string; units: number }[];
@@ -42,7 +42,7 @@ function DashboardView() {
         if (name === "low_stock" && data.low_stock) {
           return (
             <Panel key={name} title="Closest to running out">
-              <DataTable columns={["sku", "name", "on_hand", "on_order", "reorder_point"]} rows={data.low_stock} />
+              <DataTable columns={["sku", "name", "unit", "on_hand", "on_order", "reorder_point"]} rows={data.low_stock} />
             </Panel>
           );
         }

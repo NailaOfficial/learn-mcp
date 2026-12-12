@@ -104,23 +104,40 @@ export async function listSuppliers(tx: Tx, orgId: string): Promise<SupplierRow[
 // ------------------------------------------------------------------ movements
 
 export type Reason = "sale" | "return" | "adjustment" | "damaged";
+
+const UNIT_WORDS: Record<string, string> = { piece: "pcs", pieces: "pcs", pc: "pcs", pcs: "pcs", boxes: "box", packs: "pack", packet: "pack", packets: "pack", reams: "ream", sets: "set", rolls: "roll", bags: "bag", sheets: "sheet" };
+/** "Pieces", "pcs" and "pc" are one unit; "box" and "boxes" are one unit; "pcs" and "box" are not. */
+export const normalizeUnit = (u: string): string => {
+  const w = u.trim().toLowerCase();
+  return UNIT_WORDS[w] ?? w;
+};
+export const sameUnit = (a: string, b: string): boolean => normalizeUnit(a) === normalizeUnit(b);
 export type Who = { userId: string; requestId: string };
 
 /**
  * Records a stock change. `quantity` is what the person says: units sold, units returned, units damaged, or a signed correction.
  * The product row is locked first (FOR UPDATE), so two sales at the same moment can't both see "5 on hand" and take 4 each.
  */
-export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: string; reason: Reason; quantity: number; note?: string }) {
+export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: string; reason: Reason; quantity: number; note?: string; unitSaid?: string }) {
   if (a.quantity === 0) throw new InputProblem("The quantity can't be 0.");
   if (a.reason !== "adjustment" && a.quantity < 0) {
     throw new InputProblem(`For a ${a.reason}, give the number of units as a positive number (${a.reason === "sale" ? "units sold" : a.reason === "damaged" ? "units damaged" : "units returned"}). Use reason "adjustment" with a negative number to correct the count down.`);
   }
-  const [prod] = await tx.query<{ product_id: number; active: boolean }>(
-    "SELECT product_id, active FROM products WHERE org_id = $1 AND sku = $2 FOR UPDATE",
+  const [prod] = await tx.query<{ product_id: number; active: boolean; unit: string }>(
+    "SELECT product_id, active, unit FROM products WHERE org_id = $1 AND sku = $2 FOR UPDATE",
     [orgId, a.sku],
   );
   if (!prod) throw await notFoundSku(tx, orgId, a.sku);
   if (!prod.active) throw new InputProblem(`${a.sku} is not an active product, so its stock can't be changed.`);
+  // The person's own unit word must be the unit this product is counted in. "2 pieces" of something counted in boxes is NOT 2 boxes:
+  // stop before anything is written and let the person say which they mean.
+  if (a.unitSaid && !sameUnit(a.unitSaid, prod.unit)) {
+    throw new InputProblem(
+      `${a.sku} is counted in ${prod.unit}, but the quantity was given in ${a.unitSaid}. Nothing was recorded. Ask the user whether they mean ${a.quantity} ${prod.unit} (whole ${prod.unit}), ` +
+        `or only some loose ${a.unitSaid} out of a ${prod.unit}. Stockroom keeps the count in ${prod.unit}, so a part of a ${prod.unit} can't be recorded as it is: ` +
+        `once the user confirms a number of ${prod.unit}, call this tool again with unit_said "${prod.unit}".`,
+    );
+  }
   const change = a.reason === "sale" || a.reason === "damaged" ? -a.quantity : a.quantity;
   const [now] = await tx.query<{ on_hand: number }>(
     "SELECT COALESCE(sum(qty_change), 0)::int AS on_hand FROM stock_movements WHERE org_id = $1 AND product_id = $2",
@@ -134,14 +151,14 @@ export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: s
     "INSERT INTO stock_movements (org_id, product_id, qty_change, reason, note, created_by) VALUES ($1, $2, $3, $4, $5, $6)",
     [orgId, prod.product_id, change, a.reason, a.note ?? null, by.userId],
   );
-  return { sku: a.sku, reason: a.reason, qty_change: change, on_hand_before: now?.on_hand ?? 0, on_hand_after: after };
+  return { sku: a.sku, unit: prod.unit, reason: a.reason, qty_change: change, on_hand_before: now?.on_hand ?? 0, on_hand_after: after };
 }
 
 // ------------------------------------------------------------------- reorder
 
 export type ReorderGroup = {
   supplier: string; lead_time_days: number; total: number;
-  lines: { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; unit_cost: number; amount: number }[];
+  lines: { sku: string; name: string; unit: string; on_hand: number; on_order: number; reorder_point: number; quantity: number; unit_cost: number; amount: number }[];
 };
 
 /** Products at or under their reorder point (counting what is already on order), grouped by the supplier to order from. */
@@ -157,7 +174,7 @@ export async function suggestReorder(tx: Tx, orgId: string, supplier?: string): 
     let quantity = r.reorder_qty;
     while (r.on_hand + r.on_order + quantity <= r.reorder_point) quantity += r.reorder_qty;
     const amount = Math.round(quantity * r.unit_cost * 100) / 100;
-    g.lines.push({ sku: r.sku, name: r.name, on_hand: r.on_hand, on_order: r.on_order, reorder_point: r.reorder_point, quantity, unit_cost: r.unit_cost, amount });
+    g.lines.push({ sku: r.sku, name: r.name, unit: r.unit, on_hand: r.on_hand, on_order: r.on_order, reorder_point: r.reorder_point, quantity, unit_cost: r.unit_cost, amount });
     g.total = Math.round((g.total + amount) * 100) / 100;
     groups.set(r.supplier, g);
   }
@@ -167,7 +184,7 @@ export async function suggestReorder(tx: Tx, orgId: string, supplier?: string): 
 // ------------------------------------------------------------ purchase orders
 
 export type PoStatus = "draft" | "submitted" | "received" | "cancelled";
-export type PoLine = { sku: string; name: string; quantity: number; unit_cost: number; amount: number };
+export type PoLine = { sku: string; name: string; unit: string; quantity: number; unit_cost: number; amount: number };
 export type Po = {
   po_no: string; status: PoStatus; supplier: string; supplier_email: string; lead_time_days: number; note: string | null;
   created_at: string; submitted_at: string | null; closed_at: string | null; lines: PoLine[]; total: number;
@@ -183,7 +200,7 @@ type PoHead = Omit<Po, "lines" | "total"> & { po_id: number };
 
 async function withLines(tx: Tx, orgId: string, head: PoHead): Promise<Po> {
   const lines = await tx.query<PoLine & Record<string, unknown>>(
-    `SELECT p.sku, p.name, l.quantity, l.unit_cost::float8 AS unit_cost, (l.quantity * l.unit_cost)::float8 AS amount
+    `SELECT p.sku, p.name, p.unit, l.quantity, l.unit_cost::float8 AS unit_cost, (l.quantity * l.unit_cost)::float8 AS amount
      FROM po_lines l JOIN products p ON p.org_id = l.org_id AND p.product_id = l.product_id
      WHERE l.org_id = $1 AND l.po_id = $2 ORDER BY p.sku`,
     [orgId, head.po_id],
@@ -344,7 +361,7 @@ export type Dashboard = {
   title: string;
   panels: Panel[];
   kpis?: { products: number; stock_value: number; low_stock: number; open_orders: number; open_order_value: number };
-  low_stock?: { sku: string; name: string; on_hand: number; on_order: number; reorder_point: number }[];
+  low_stock?: { sku: string; name: string; unit: string; on_hand: number; on_order: number; reorder_point: number }[];
   top_sellers?: { sku: string; name: string; units: number }[];
   open_orders?: { po_no: string; supplier: string; submitted_at: string | null; total: number }[];
   weekly_sales?: { week: string; units: number }[];
@@ -368,7 +385,7 @@ export async function buildDashboard(tx: Tx, orgId: string, title: string, panel
       out.kpis = { products: k?.products ?? 0, stock_value: k?.stock_value ?? 0, low_stock: k?.low_stock ?? 0, open_orders: o?.n ?? 0, open_order_value: o?.v ?? 0 };
     } else if (panel === "low_stock") {
       out.low_stock = await tx.query(
-        `SELECT sku, name, on_hand, on_order, reorder_point FROM (${STOCK}) AS s WHERE active AND on_hand + on_order <= reorder_point
+        `SELECT sku, name, unit, on_hand, on_order, reorder_point FROM (${STOCK}) AS s WHERE active AND on_hand + on_order <= reorder_point
          ORDER BY (on_hand + on_order)::float8 / NULLIF(reorder_point, 0) NULLS FIRST, sku LIMIT 8`,
         [orgId],
       );
@@ -412,7 +429,7 @@ export function dashboardText(d: DashboardView): string {
         (k.open_order_value !== undefined ? ` worth ${k.open_order_value}` : "") + ".",
     );
   }
-  if (d.low_stock) parts.push(`Low stock: ${d.low_stock.map((r) => `${r.sku} ${r.on_hand} on hand (point ${r.reorder_point})`).join("; ") || "none"}.`);
+  if (d.low_stock) parts.push(`Low stock: ${d.low_stock.map((r) => `${r.sku} ${r.on_hand} ${r.unit} on hand (point ${r.reorder_point})`).join("; ") || "none"}.`);
   if (d.top_sellers) parts.push(`Top sellers, 30 days: ${d.top_sellers.map((r) => `${r.sku} ${r.units}`).join("; ") || "no sales"}.`);
   if (d.open_orders) parts.push(`Open orders: ${d.open_orders.map((r) => (r.total !== undefined ? `${r.po_no} ${r.supplier} ${r.total}` : `${r.po_no} ${r.supplier}`)).join("; ") || "none"}.`);
   if (d.weekly_sales) parts.push(`Units sold per week: ${d.weekly_sales.map((r) => `${r.week} ${r.units}`).join("; ") || "no sales"}.`);

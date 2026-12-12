@@ -344,7 +344,13 @@
           "type": "integer",
           "minimum": -100000,
           "maximum": 100000,
-          "description": "Units. Positive for a sale, return or damaged; signed for an adjustment. Not 0."
+          "description": "How many, in the product's own unit (see list_products: pcs, box, ream, pack...). Positive for a sale, return or damaged; signed for an adjustment. Not 0."
+        },
+        "unit_said": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "The unit word exactly as the user said it, e.g. 'pieces' or 'boxes'. If the user gave no unit, send 'none'. Do not copy the product's unit here unless the user said it. If it does not match the product's unit nothing is recorded and you must ask the user which they mean."
         },
         "note": {
           "description": "A short reason, e.g. 'stock count 5 Dec'.",
@@ -356,7 +362,8 @@
       "required": [
         "sku",
         "reason",
-        "quantity"
+        "quantity",
+        "unit_said"
       ]
     },
     "widget": null
@@ -433,7 +440,7 @@
   },
   {
     "name": "submit_purchase_order",
-    "description": "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. Only call this when the user asks to submit or send the order.",
+    "description": "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. Only call this when the user asks to submit the order. The server then asks the user to type the order number to approve it; do not answer that for them. A draft is never submitted without that typed approval.",
     "input_schema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -442,6 +449,18 @@
           "type": "string",
           "pattern": "^PO-\\d{1,8}$",
           "description": "The purchase order number, e.g. PO-1001."
+        },
+        "confirmation_token": {
+          "description": "Only for clients that cannot show a confirmation form: the confirmation_token from the first call. Send it only after the user has said yes.",
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2000
+        },
+        "confirmation_text": {
+          "description": "Only with confirmation_token: the exact word the user was asked to type.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       },
       "required": [
