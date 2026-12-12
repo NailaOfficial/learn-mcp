@@ -1,0 +1,1 @@
+{ "minimumChoiceScore": 0, "note": "Run npm run evals once, then set this to the score you measured (not higher). A drop below it fails the run." }

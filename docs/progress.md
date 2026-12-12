@@ -68,3 +68,12 @@ Previous: Step 11 (Durable Objects) is verified live and tagged `step-11-done` (
 - Step 11 verified and tagged `step-11-done` (8ed4611). Durable Object UserState per user (org:<orgId>:user:<userId>), 20 write calls per minute exactly, two-phase safe submit with orders.request_ref (migration 0010).
 
 - Step 14: Tasks code and 284 local tests done (uncommitted resources: none created). Waiting for Naila's 'Neon ho gaya' before any resource commands.
+
+- Step 17 (Testing, evals, observability): code and 390 local tests done (8 Dec), resources not created; checklist docs/step-17-resources.md. 30 eval prompts + tool snapshot, traces and spans, ARCHITECTURE.md with check and self-test, CI workflow (.github/workflows/step-17-ci.yml). Evals not run (need her API key and yes).
+- Step 16 (Security hardening): code and 381 local tests done (8 Dec), resources not created yet; checklist in docs/step-16-resources.md. Six irreversible tools confirm through elicitation (two-call fallback), audit_log (migration 0016), read limit, SECURITY.md.
+- Step 15 (Events): code and 357 local tests done (7 Dec night), resources not created yet; checklist in docs/step-15-resources.md. Steps 16 and later: code prepared in advance, deployed only after her resources.
+
+- Step 21 (Capstone, Stockroom Inventory): code and 106 local tests done (8 Dec), resources not created; checklist docs/step-21-resources.md. Her items: resources, deploy, client tests, CLIENT.md with a real client, videos, Reflection, required-reading paragraph, tag.
+
+## Step 15 (8 Dec 2026, night)
+Deployed and live-tested in claude.ai and ChatGPT (admin, member, other company). Reflection written by Naila. Tag `step-15-done` moved once to the finishing commit 614436c (branch step-15-finish, 614436c) because the first tag sat on 81d1b94, before the evidence and Reflection. Defence video (milestone) still to be recorded by Naila at the end. Helper video and points PDF made (out/Step-15-*).

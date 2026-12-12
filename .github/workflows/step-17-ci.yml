@@ -1,0 +1,28 @@
+# Step 17: runs the tests and the architecture check on every push that touches step 17 (and later steps' copies of it).
+name: step-17 checks
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17-ci.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The lock file is not committed in this bootcamp, so install from package.json.
+      - run: npm install --no-audit --no-fund
+      - name: Architecture rules (ARCHITECTURE.md)
+        run: npm run check:architecture
+      - name: The check itself must fail when it should
+        run: npm run check:architecture:selftest
+      - name: Types
+        run: npm run typecheck
+      - name: Tests (Workers runtime)
+        run: npm test

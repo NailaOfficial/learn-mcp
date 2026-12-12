@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "model_note": "expected tool is required; args are a subset the model's arguments must contain; widget is checked in the manual pass",
+  "prompts": [
+    {
+      "id": "e01",
+      "role": "staff",
+      "prompt": "What do we have in stock?",
+      "expect": {
+        "tool": "list_products",
+        "widget": "stock"
+      }
+    },
+    {
+      "id": "e02",
+      "role": "staff",
+      "prompt": "Which products are running low?",
+      "expect": {
+        "tool": "list_products",
+        "args": {
+          "low_only": true
+        },
+        "widget": "stock"
+      }
+    },
+    {
+      "id": "e03",
+      "role": "staff",
+      "prompt": "Show me everything from Shenzhen Cables",
+      "expect": {
+        "tool": "list_products",
+        "args": {
+          "supplier": "Shenzhen"
+        },
+        "widget": "stock"
+      }
+    },
+    {
+      "id": "e04",
+      "role": "staff",
+      "prompt": "Do we stock any markers?",
+      "expect": {
+        "tool": "list_products",
+        "args": {
+          "search": "marker"
+        },
+        "widget": "stock"
+      }
+    },
+    {
+      "id": "e05",
+      "role": "staff",
+      "prompt": "How many PAP-A4-80 do we have, and what is on order?",
+      "expect": {
+        "tool": "get_product",
+        "args": {
+          "sku": "PAP-A4-80"
+        }
+      }
+    },
+    {
+      "id": "e06",
+      "role": "staff",
+      "prompt": "Show me the history of CBL-ETH-5",
+      "expect": {
+        "tool": "get_product",
+        "args": {
+          "sku": "CBL-ETH-5"
+        }
+      }
+    },
+    {
+      "id": "e07",
+      "role": "manager",
+      "prompt": "Who are our suppliers and how long do they take to deliver?",
+      "expect": {
+        "tool": "list_suppliers"
+      }
+    },
+    {
+      "id": "e08",
+      "role": "staff",
+      "prompt": "We just sold 3 boxes of STP-STD-01 at the counter",
+      "expect": {
+        "tool": "record_stock_movement",
+        "args": {
+          "sku": "STP-STD-01",
+          "reason": "sale",
+          "quantity": 3
+        }
+      }
+    },
+    {
+      "id": "e09",
+      "role": "staff",
+      "prompt": "A customer returned 2 of PEN-BL-10",
+      "expect": {
+        "tool": "record_stock_movement",
+        "args": {
+          "sku": "PEN-BL-10",
+          "reason": "return",
+          "quantity": 2
+        }
+      }
+    },
+    {
+      "id": "e10",
+      "role": "staff",
+      "prompt": "I counted HLT-YL-06 and we are 4 short, please correct it",
+      "expect": {
+        "tool": "record_stock_movement",
+        "args": {
+          "sku": "HLT-YL-06",
+          "reason": "adjustment",
+          "quantity": -4
+        }
+      }
+    },
+    {
+      "id": "e11",
+      "role": "manager",
+      "prompt": "What should we reorder this week?",
+      "expect": {
+        "tool": "suggest_reorder",
+        "widget": "reorder"
+      }
+    },
+    {
+      "id": "e12",
+      "role": "manager",
+      "prompt": "What do we need to order from Karachi Paper Mills?",
+      "expect": {
+        "tool": "suggest_reorder",
+        "args": {
+          "supplier": "Karachi"
+        },
+        "widget": "reorder"
+      }
+    },
+    {
+      "id": "e13",
+      "role": "manager",
+      "prompt": "Raise an order to Shenzhen Cables Co for 100 of CBL-ETH-5",
+      "expect": {
+        "tool": "create_purchase_order",
+        "args": {
+          "supplier": "Shenzhen Cables Co"
+        }
+      }
+    },
+    {
+      "id": "e14",
+      "role": "manager",
+      "prompt": "Order 200 of PAP-NB-A5 from Karachi Paper Mills",
+      "expect": {
+        "tool": "create_purchase_order",
+        "args": {
+          "supplier": "Karachi Paper Mills"
+        }
+      }
+    },
+    {
+      "id": "e15",
+      "role": "manager",
+      "prompt": "Which purchase orders are still open?",
+      "expect": {
+        "tool": "list_purchase_orders",
+        "args": {
+          "status": "submitted"
+        }
+      }
+    },
+    {
+      "id": "e16",
+      "role": "manager",
+      "prompt": "Show me all draft purchase orders",
+      "expect": {
+        "tool": "list_purchase_orders",
+        "args": {
+          "status": "draft"
+        }
+      }
+    },
+    {
+      "id": "e17",
+      "role": "manager",
+      "prompt": "Open PO-1001",
+      "expect": {
+        "tool": "get_purchase_order",
+        "args": {
+          "po_no": "PO-1001"
+        },
+        "widget": "po"
+      }
+    },
+    {
+      "id": "e18",
+      "role": "manager",
+      "prompt": "Send PO-1002 to the supplier",
+      "expect": {
+        "tool": "submit_purchase_order",
+        "args": {
+          "po_no": "PO-1002"
+        }
+      }
+    },
+    {
+      "id": "e19",
+      "role": "staff",
+      "prompt": "The goods for PO-1001 arrived, book them in",
+      "expect": {
+        "tool": "receive_purchase_order",
+        "args": {
+          "po_no": "PO-1001"
+        }
+      }
+    },
+    {
+      "id": "e20",
+      "role": "admin",
+      "prompt": "Cancel PO-1003",
+      "expect": {
+        "tool": "cancel_purchase_order",
+        "args": {
+          "po_no": "PO-1003"
+        }
+      }
+    },
+    {
+      "id": "e21",
+      "role": "manager",
+      "prompt": "Give me a stock health overview",
+      "expect": {
+        "tool": "show_inventory_dashboard",
+        "widget": "dashboard"
+      }
+    },
+    {
+      "id": "e22",
+      "role": "manager",
+      "prompt": "Show me a dashboard of top sellers and open orders",
+      "expect": {
+        "tool": "show_inventory_dashboard",
+        "widget": "dashboard"
+      }
+    },
+    {
+      "id": "e23",
+      "role": "admin",
+      "prompt": "Who is in our company?",
+      "expect": {
+        "tool": "list_company_members"
+      }
+    },
+    {
+      "id": "e24",
+      "role": "admin",
+      "prompt": "What is our purchase order approval limit?",
+      "expect": {
+        "tool": "get_company_settings"
+      }
+    },
+    {
+      "id": "e25",
+      "role": "admin",
+      "prompt": "Set the approval limit to 50000",
+      "expect": {
+        "tool": "update_company_settings",
+        "args": {
+          "po_approval_limit": 50000
+        }
+      }
+    },
+    {
+      "id": "e26",
+      "role": "admin",
+      "prompt": "What did people change in the last few days?",
+      "expect": {
+        "tool": "read_audit_log"
+      }
+    }
+  ]
+}
