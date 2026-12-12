@@ -49,6 +49,7 @@ Staff (member) account in Edge, admin account in Chrome, both in claude.ai. Each
 | C3 | ChatGPT | Dashboard, first try | Numbers right; the "Closest to running out" table had no unit column (C3a to C3d) |
 | C4 | Claude | Dashboard | Numbers right and the unit column shown (C4a to C4c) |
 | C5 | ChatGPT | Dashboard after redeploy of commit 169dbfa and Refresh tools | Unit column shown (C5a to C5d) |
+| C6 | Claude | Supplier-wise reorder plan (widget, then the model also opened the dashboard) | 8 products from 4 suppliers, Rs 281,800, units on every quantity; draft buttons not clicked; the summary says only an admin submits (C6a to C6e) |
 
 Notes:
 - The missing unit column in C3: the tool data, the served widget and Claude all had the unit. The cause of the ChatGPT result is NOT confirmed. After the widget addresses were versioned (`.v2.html`) and the tools refreshed, ChatGPT showed the column. That fits an old copy kept by the host, but it was not proven, because two things changed at once (new addresses and a refresh).
