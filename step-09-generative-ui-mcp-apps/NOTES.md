@@ -36,3 +36,9 @@ npm run deploy           # builds the widgets first
 ## Defence notes
 
 Not a defence step. Things to be able to explain: why the widget has to be one file; how the model chooses between a widget and plain text; why the form's button calls `create_order` and not the model; why a widget cannot read another company's data.
+
+## Reflection
+
+- **What I learned:** Is step mein samajh aaya ke MCP App se chat ke andar orders ki table, sales ka chart aur order banane ka form dikhaya ja sakta hai. Maine Claude aur ChatGPT mein ye screens khud test ki.
+- **What was hard and how I got past it:** ChatGPT ke order form mein ghalti se quantity product wale box mein likh di thi, jis par laal error aaya. Phir product aur quantity sahi jagah bhar kar dobara try kiya to order ban gaya.
+- **What I will learn next on my own:** Main form validation khud seekhna chahti hoon, taake ghalat entry par user ko saaf message mile aur database mein koi ghalat order save na ho.
