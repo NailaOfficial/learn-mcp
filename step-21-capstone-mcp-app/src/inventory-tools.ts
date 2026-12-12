@@ -94,7 +94,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
         const text =
           `${page.matching.products} matching products, ${page.matching.low} low${page.matching.stock_value !== undefined ? `, stock worth ${page.matching.stock_value}` : ""}. This page shows ${page.products.length}` +
           (page.nextCursor ? `; more follow. For the next page call list_products again with the same filters and cursor "${page.nextCursor}".` : "; this is the last page.") +
-          "\n" + table(["sku", "name", "supplier", "on_hand", "on_order", "reorder_point", "low"], page.products, 50);
+          "\n" + table(["sku", "name", "unit", "supplier", "on_hand", "on_order", "reorder_point", "low"], page.products, 50);
         return { content: [{ type: "text", text }], structuredContent: page };
       } catch (error) {
         return failed(error);
@@ -305,7 +305,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
     {
       title: "Submit a purchase order",
       description:
-        "Submit a DRAFT purchase order, which means it is now sent to the supplier and counts as stock on its way. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. " +
+        "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. " +
         "Only call this when the user asks to submit or send the order.",
       inputSchema: z.object({ po_no: PoNo }),
       outputSchema: PoSchema,
@@ -320,7 +320,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
         const full = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, settings.po_approval_limit, po_no));
         const po = poFor(role, full);
         await recordAudit(db, ctx, "submit_purchase_order", "done", po.po_no);
-        return { content: [{ type: "text", text: `Submitted. ${poText(po)}\nExpected in about ${po.lead_time_days} days.` }], structuredContent: po };
+        return { content: [{ type: "text", text: `Submitted in Stockroom only. ${poText(po)}\nNothing has been sent to the supplier: place this order with ${po.supplier} yourself. Expected in about ${po.lead_time_days} days once it is placed.` }], structuredContent: po };
       } catch (error) {
         return failed(error);
       }

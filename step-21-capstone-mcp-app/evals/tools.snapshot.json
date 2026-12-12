@@ -433,7 +433,7 @@
   },
   {
     "name": "submit_purchase_order",
-    "description": "Submit a DRAFT purchase order, which means it is now sent to the supplier and counts as stock on its way. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. Only call this when the user asks to submit or send the order.",
+    "description": "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. Only call this when the user asks to submit or send the order.",
     "input_schema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",

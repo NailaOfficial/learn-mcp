@@ -51,7 +51,10 @@ describe("the tool list", () => {
 
 describe("products and stock", () => {
   it("lists every product with stock worked out from the movements, and flags the low ones (counting what is on order)", async () => {
-    const r = data(await call(admin, "list_products", { limit: 50 }));
+    const listed = await call(admin, "list_products", { limit: 50 });
+    // The written answer (what the model reads) must carry each product's unit, so it does not have to guess from the name.
+    expect(text(listed)).toMatch(/\|\s*unit\s*\|/);
+    const r = data(listed);
     expect(r.matching.products).toBe(PRODUCTS.length);
     for (const row of r.products as { sku: string; on_hand: number; on_order: number; low: boolean }[]) {
       const p = PRODUCTS.find((x) => x.sku === row.sku)!;
@@ -223,6 +226,9 @@ describe("purchase orders", () => {
   it("submitting moves a draft to submitted, and the goods now count as on order", async () => {
     const r = await call(admin, "submit_purchase_order", { po_no: created });
     expect(data(r)).toMatchObject({ po_no: created, status: "submitted" });
+    // The text must not claim the supplier was told: submitting only changes the status inside Stockroom.
+    expect(text(r)).toMatch(/Nothing has been sent to the supplier/);
+    expect(text(r)).not.toMatch(/sent to the supplier\.? Expected/);
     expect(data(await call(admin, "get_product", { sku: "CBL-ETH-5" })).product.on_order).toBe(100);
     // ... so it no longer appears in what to reorder.
     const lines = (data(await call(admin, "suggest_reorder")).groups as { lines: { sku: string }[] }[]).flatMap((g) => g.lines.map((l) => l.sku));
