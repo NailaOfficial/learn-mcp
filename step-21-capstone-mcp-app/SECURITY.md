@@ -46,7 +46,7 @@ I did not add finer scopes (for example `inventory:write`). The real permission 
 
 - Read tools: allowed, 120 a minute.
 - Stock movements, creating a draft order: allowed, 20 writes a minute. They are recorded with who and when, and a wrong movement is corrected with a new adjustment (history is never rewritten).
-- Submit and receive: allowed for the roles above; they are audited. Submit is for admins only, whatever the total. A member may cancel a draft but not a submitted order; the status is checked again in the same database statement that cancels.
+- Submit: admins only, whatever the total (a member is refused with a 403 and the order stays a draft). Receive: members and admins. Both are audited. A member may cancel a draft but not a submitted order; the status is checked again in the same database statement that cancels.
 - Cancel: only after the user types the PO number. With elicitation the client shows the form. Without it, the two-call fallback is weaker, because a model could pass the token and the word without asking. The tool description tells it not to, and the audit log shows every ask and answer. It is a fallback, not a guarantee.
 
 ## Rotating each secret

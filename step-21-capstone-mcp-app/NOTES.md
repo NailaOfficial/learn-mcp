@@ -7,7 +7,7 @@
 
 ## The product in one paragraph
 
-Stockroom Inventory helps a small distributor or shop answer three questions through Claude or ChatGPT: what do we have, what should we reorder, and what is on order. Staff record sales, returns and corrections; managers turn low stock into purchase orders (draft, submit, receive, cancel); admins set an approval limit above which only they can submit. The model chooses the screen from what the person asks: a stock table, a reorder form, a purchase-order card or a KPI dashboard.
+Stockroom Inventory helps a small distributor or shop answer three questions through Claude or ChatGPT: what do we have, what should we reorder, and what is on order. Staff record sales, returns and corrections; managers turn low stock into purchase orders (draft, submit, receive, cancel); only an admin can submit an order, whatever the total. The model chooses the screen from what the person asks: a stock table, a reorder form, a purchase-order card or a KPI dashboard.
 
 ## Architecture
 
