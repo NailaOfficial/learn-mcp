@@ -91,7 +91,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       try {
         const page = stockPageFor(role, await db.forTenant(orgId, "read", (tx) => listProducts(tx, orgId, { search, supplier, lowOnly: low_only, limit, cursor })));
         const text =
-          `${page.matching.products} matching products, ${page.matching.low} low${page.matching.stock_value !== undefined ? `, stock worth ${page.matching.stock_value}` : ""}. This page shows ${page.products.length}` +
+          `${page.matching.products} matching products, ${page.matching.low} low${page.matching.stock_value !== undefined ? `, stock worth ${page.matching.stock_value} for these matching products only` : ""}. This page shows ${page.products.length}` +
           (page.nextCursor ? `; more follow. For the next page call list_products again with the same filters and cursor "${page.nextCursor}".` : "; this is the last page.") +
           "\n" + table(["sku", "name", "unit", "supplier", "on_hand", "on_order", "reorder_point", "low"], page.products, 50);
         return { content: [{ type: "text", text }], structuredContent: page };

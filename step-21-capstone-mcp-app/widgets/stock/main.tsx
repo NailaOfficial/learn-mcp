@@ -44,7 +44,7 @@ function StockTable() {
     <div>
       <h2>Stock</h2>
       <div className="muted">
-        {data.matching.products} products, {data.matching.low} low{data.matching.stock_value !== undefined ? `, stock worth ${pkr(data.matching.stock_value)}` : ""}. Showing {data.products.length}.
+        {data.matching.products} products, {data.matching.low} low{data.matching.stock_value !== undefined ? `, stock worth ${pkr(data.matching.stock_value)} (these products only)` : ""}. Showing {data.products.length}.
       </div>
       {data.products.length === 0 ? (
         <p className="muted">No products match.</p>

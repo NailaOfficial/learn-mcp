@@ -174,3 +174,16 @@ describe("changing a rate or deleting an entry: what is really supported", () =>
     expect(rowsAfter).toBe(rowsBefore + 1); // one new row (the second call), none removed
   });
 });
+
+describe("what the dashboard widget draws", () => {
+  it("the served dashboard widget has a unit column for the low-stock table, and the data carries a unit on every row", async () => {
+    const uri = "ui://stockroom/inventory-dashboard.html";
+    const read = (await (await mcpRequest(admin.token, "resources/read", { uri }, uri)).json()) as JsonRpcResponse<{ contents: { text: string }[] }>;
+    const html = read.result!.contents[0]!.text;
+    expect(html).toMatch(/`sku`,`name`,`unit`,`on_hand`,`on_order`,`reorder_point`/);
+    const r = await raw(admin, "show_inventory_dashboard", { panels: ["low_stock"], title: "Low stock" });
+    const rows = (r.result!.structuredContent as { low_stock: { unit?: string }[] }).low_stock;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.unit).toBeTruthy();
+  });
+});
