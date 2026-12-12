@@ -35,7 +35,7 @@ Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 s
   - "Purchase rate, supplier ki payment aur munafa sirf mujhe nazar aaye."
   - "Stock ki entry staff kar sake, lekin rate badalne ya entry delete karne ki ijazat mere paas ho."
 
-## 1b. Doosri dukaan, Client B (an IT shop) (12 December 2026)
+## 1b. Doosri dukaan, Al Jammaz Technologies (12 December 2026)
 Ye doosri dukaan ka jawab 12 December ko aaya (online sawalnama, phir 3 sawalon ke likhe hue jawab). Live call nahi hui.
 
 - Kya bechte hain: IT ka samaan, jaise laptop, desktop, SSD, RAM, network cables.
@@ -63,7 +63,7 @@ Ye doosri dukaan ka jawab 12 December ko aaya (online sawalnama, phir 3 sawalon 
 | 1000 se zyada cheezein | Dikhane aur dhoondhne ke liye theek, lekin itni cheezein hath se daalna mushkil: product import ka tool maine nahi banaya. |
 | Pehle se software hai | Naya software badalne ki wajah chahiye; ye dukaan abhi mere system ke liye kamzor fit hai. |
 
-## 1d. Client B (an IT shop), 12 December 2026 (WhatsApp call, screen share, phir likhe jawab)
+## 1d. Al Jammaz Technologies, 12 December 2026 (WhatsApp call, screen share, phir likhe jawab)
 Naila ne WhatsApp call par screen share kar ke demo dikhaya (reorder suggestions, draft orders, damaged stock, tezi se kam hone wali cheezein). Phir un ke 6 jawab likh kar aaye:
 1. Abhi kaun sa software, badalna? Jawab: "Tranquil, change abhi kuch nhi" (software ka naam jaisa unho ne likha; abhi badalne ka irada nahi).
 2. Sale price: "her cheez ki alag alag sale price hai".
@@ -78,8 +78,8 @@ Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finan
 12 December 2026 ko dono dukanon ke jawab dekh kar maine Salman Rashid ko final client rakha. Wajah:
 - Salman ki zarooratein mere system se milti hain: staff ko paisa na dikhe aur toota hua maal alag record ho (ye dono maine uske jawab ke baad banaye aur test kiye), har cheez ki apni unit hai, aur "kya khatam ho raha hai" uska pehla sawal hai.
 - Uske paas pehle se software nahi, register aur WhatsApp hai, to badalne ki wajah saaf hai. Budget Rs 1,000 se 3,000 mahina hai aur mere tentative price se milta hai.
-- Client B (an IT shop) ko jo chahiye (sale price, profit ratio, har item ka ETA, bohat sari cheezon ka import) wo abhi nahi bana. Wo agla qadam hai, is baar nahi kiya.
-- Client B ka budget (Rs 3,000 se zyada) aur "profit ratio" ki zaroorat batati hai ke bade IT dukaan ke liye alag, mehngi shakal ho sakti hai. Isko maine aglay version ki ghair-aazmayi zaroorat ke taur par likha hai, kisi ne ise mere system par aazmaya nahi.
+- Al Jammaz Technologies ko jo chahiye (sale price, profit ratio, har item ka ETA, bohat sari cheezon ka import) wo abhi nahi bana. Wo agla qadam hai, is baar nahi kiya.
+- Al Jammaz ka budget (Rs 3,000 se zyada) aur "profit ratio" ki zaroorat batati hai ke bade IT dukaan ke liye alag, mehngi shakal ho sakti hai. Isko maine aglay version ki ghair-aazmayi zaroorat ke taur par likha hai, kisi ne ise mere system par aazmaya nahi.
 
 ## 2. Proposal (ek page)
 **Scope (kya milega):**
