@@ -54,6 +54,17 @@ Ye doosri dukaan ka jawab 12 December ko aaya (online sawalnama, phir 3 sawalon 
 | 1000 se zyada cheezein | Dikhane aur dhoondhne ke liye theek, lekin itni cheezein hath se daalna mushkil: product import ka tool maine nahi banaya. |
 | Pehle se software hai | Naya software badalne ki wajah chahiye; ye dukaan abhi mere system ke liye kamzor fit hai. |
 
+## 1d. Al Jammaz Technologies, 12 December 2026 (WhatsApp call, screen share, phir likhe jawab)
+Naila ne WhatsApp call par screen share kar ke demo dikhaya (reorder suggestions, draft orders, damaged stock, tezi se kam hone wali cheezein). Phir un ke 6 jawab likh kar aaye:
+1. Abhi kaun sa software, badalna? Jawab: "Tranquil, change abhi kuch nhi" (software ka naam jaisa unho ne likha; abhi badalne ka irada nahi).
+2. Sale price: "her cheez ki alag alag sale price hai".
+3. Profit: "Sale-purchase, profit Sirf authorized person ko hi dekhna chahi, like owner ya finance etc".
+4. 1000+ cheezein kahan: "Software main enter hain".
+5. Delivery: "Delivery time item by item mukhtalif hota hai, depend on availability".
+6. Demo aur price: "Haan try kia ja sakta hai, aur monthly 3000 ok hain".
+
+Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finance ko dikhe, ETA har item ka alag, aur Rs 3,000 mahina theek hai. Ye sab abhi nahi bana (sale price, profit, per-item ETA, import).
+
 ## 1c. Faisla: Salman Rashid final
 12 December 2026 ko dono dukanon ke jawab dekh kar maine Salman Rashid ko final client rakha. Wajah:
 - Salman ki zarooratein mere system se milti hain: staff ko paisa na dikhe aur toota hua maal alag record ho (ye dono maine uske jawab ke baad banaye aur test kiye), har cheez ki apni unit hai, aur "kya khatam ho raha hai" uska pehla sawal hai.
