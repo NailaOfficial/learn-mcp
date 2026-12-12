@@ -1,0 +1,36 @@
+# Submission history note
+
+This repository is a cleaned copy of my private working repository. I made the copy so that the full history, the `step-NN-done` tags and the evidence can be reviewed in one public place.
+
+## What was changed in the history
+
+- An internal planning note was removed from every commit, and my personal email address in commit authorship was replaced with my GitHub no-reply address.
+- Three step 12 screenshots had part of an email address visible in the browser tab title. They were replaced with blurred versions in every commit.
+- Because of this, commits after the original public commit `1f5b3b5` have new SHAs compared with the private repository. The first 38 commits, and the tags `step-01-done`, `step-02-done` and `step-03-done`, are unchanged.
+- Thirteen commits of mine were signed in the private repository. Rewriting a commit removes its signature, so those commits no longer show a "Verified" badge here. The changes inside them are the same.
+
+## What was not changed
+
+- Client names stay (I have permission). No phone numbers, personal emails or contact details are in the repository.
+- Original tags were not moved or deleted. Where a step needed a correction, the correction is a new commit and a new tag (`-v2` or `-v3`).
+
+## Corrections after the first tags
+
+The Reflection in `NOTES.md` was missing from steps 01 to 09 when their first tags were made. I wrote it afterwards, in my own words, and the correction tags point to those commits:
+
+| Step | Correction tag |
+| --- | --- |
+| 01 | `step-01-done-v2` |
+| 02 | `step-02-done-v2` |
+| 03 | `step-03-done-v3` |
+| 04 | `step-04-done-v3` |
+| 05 to 09 | `step-05-done-v2` to `step-09-done-v2` |
+| 10 | `step-10-done-v2` |
+
+Step 12 already has `step-12-done-v2` with its Reflection.
+
+## Known gaps
+
+- The GitHub Actions workflow has not been run.
+- The staff role was not tried in ChatGPT.
+- Why the unit column was missing in the first ChatGPT dashboard run is not confirmed.
