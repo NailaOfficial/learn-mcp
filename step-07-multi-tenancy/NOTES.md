@@ -38,3 +38,9 @@ npm run db:seed -- naila-ent07@example.com --db enterprise  # retailer's company
 ## Defence notes (step 08 video)
 
 Questions: why a dedicated database only for the enterprise tier; why a token speaks for one company for its whole life; why invitations are a link here; how a removed member is cut off on the next call.
+
+## Reflection
+
+- **What I learned:** Is step mein samajh aaya ke aik hi system mein alag companies ka data alag rehna chahiye. Maine Primary aur Enterprise accounts se settings aur data check kiya, aur doosri company ka data mangne par access nahi mila.
+- **What was hard and how I got past it:** ChatGPT purani sign-in cookie ki wajah se pehle wale account se connect ho raha tha. Claude ki rehnumai mein us site ki cookie saaf ki aur "Connect another account" se doosra account jor kar dobara test kiya.
+- **What I will learn next on my own:** Main row-level security khud parhna chahti hoon, taake samajh sakoon ke database har company ko sirf uska apna data kaise dikhata hai.
