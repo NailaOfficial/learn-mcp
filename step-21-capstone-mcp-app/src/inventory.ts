@@ -133,9 +133,9 @@ export async function recordMovement(tx: Tx, orgId: string, by: Who, a: { sku: s
   // stop before anything is written and let the person say which they mean.
   if (a.unitSaid && !sameUnit(a.unitSaid, prod.unit)) {
     throw new InputProblem(
-      `${a.sku} is counted in ${prod.unit}, but the quantity was given in ${a.unitSaid}. Nothing was recorded. Ask the user whether they mean ${a.quantity} ${prod.unit} (whole ${prod.unit}), ` +
-        `or only some loose ${a.unitSaid} out of a ${prod.unit}. Stockroom keeps the count in ${prod.unit}, so a part of a ${prod.unit} can't be recorded as it is: ` +
-        `once the user confirms a number of ${prod.unit}, call this tool again with unit_said "${prod.unit}".`,
+      `${a.sku} is counted in ${prod.unit}, but the quantity was given in ${a.unitSaid}. Nothing was recorded. ` +
+        `This product is counted in ${prod.unit}. Ask the user to confirm the number of whole ${prod.unit}; do not convert or guess. ` +
+        `Once they confirm, call this tool again with unit_said "${prod.unit}".`,
     );
   }
   const change = a.reason === "sale" || a.reason === "damaged" ? -a.quantity : a.quantity;
