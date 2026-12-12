@@ -58,3 +58,9 @@ Free plan: Workers KV allows a limited number of writes and reads per day, far a
 ## Prompts to test tool selection
 
 See the end of `DESIGN-COMPARISON.md`.
+
+## Reflection
+
+- **What I learned:** Is step mein maine note save karna, sirf call category ke notes dekhna aur note delete karna khud test kiya. Samajh aaya ke har kaam ka alag tool hota hai aur notes Workers KV mein save rehte hain.
+- **What was hard and how I got past it:** Koi bara error mujhe yaad nahi, lekin KV setup mein Wrangler ka "add it on your behalf?" wala sawal samajhne ke liye rehnumai leni pari. Config mein namespace ki entry pehle se thi, is liye n select kiya, phir git pull karke deploy kiya.
+- **What I will learn next on my own:** Main Workers KV ke bare mein khud parhna chahti hoon ke note update ya delete karne ke baad woh tabdeeli doosri requests mein kab nazar aati hai.
