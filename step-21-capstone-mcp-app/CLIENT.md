@@ -1,13 +1,13 @@
 # CLIENT.md
 
-Is file mein sirf wohi likha hai jo asal mein hua. Section 4 (demo) aur section 5 ke results demo ke baad bharne hain.
+Is file mein sirf wohi likha hai jo asal mein hua. Salman ki apni raay (section 4 aur 5) aur final price abhi baaqi hain.
 
 ## Client (final, 12 December 2026)
 Naam: Salman Rashid
 Business: building material ki dukaan (cement, sariya, eent, rait, bajri, pipes aur fittings)
 Kitne log, kitni cheezein: 2 se 3 log stock dekhte hain; 200 se 1000 cheezein
 Tareekh: 11 December 2026
-Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 sawal. Ye 30 minute ki live call nahi thi, likhe hue jawab the.
+Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 sawal (11 December, likhe hue jawab). Phir 12 December ko WhatsApp call (28 minute) par screen share ke saath demo.
 
 ## 1. Discovery notes (interview)
 - Abhi stock kaise track karte hain: register ya copy, aur WhatsApp.
