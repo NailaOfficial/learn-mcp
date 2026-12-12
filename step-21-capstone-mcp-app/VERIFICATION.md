@@ -30,7 +30,11 @@ Staff (member) account in Edge, admin account in Chrome, both in claude.ai. Each
 - Raw tool responses were checked for money in the expanded tool boxes (no cost, amount or total); the same is asserted in `money.test.ts` for the text and the structured data.
 - Not an access-token test: the "stolen token" case in `staff-flow.test.ts` uses an admin's confirmation token, not a sign-in access token.
 
+## Checked on 12 Dec 2026 after the review fixes (in a clean scratch install, not on the live server)
+- `npm ci` with the committed lockfile, then typecheck (0 errors), the architecture check (9 rules) and 132 tests: passed. The live Worker was not redeployed or re-tried at the time of writing; the live checks must be done again after the deploy.
+
 ## Not verified
+- Staging does not exist yet (placeholder ids in `wrangler.jsonc`).
 - In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
 - Staff in ChatGPT was not tried live (staff were tried in claude.ai only). Admin screens in ChatGPT: see "Screens checked on 12 Dec 2026" below.
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.

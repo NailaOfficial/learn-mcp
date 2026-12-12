@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (review fixes, 12 December 2026)
+
+- A member can cancel only a DRAFT: `cancelPo` now takes the role and the allowed statuses are part of the same UPDATE, so an order an admin submitted a moment after the member's check can't be cancelled by the member. Test: `test/db/po-concurrency.test.ts` (it fails without the fix). It checks the permission at write time; it does not run two requests at the same instant.
+- `createPo` takes the company's order-number lock before it looks for an earlier order with the same request reference, so a second request with the same reference waits and then returns the first order. The test sends the same reference twice one after the other; it does not prove two simultaneous requests.
+- If the same request reference is sent again with different lines, the first order is returned unchanged and the new lines are ignored (this is the existing behaviour, now written down).
+- `package-lock.json` is committed and the workflow uses `npm ci` on Node 24 (the package needs Node 24 or newer). A fresh `npm install` without the lockfile failed with a peer-dependency error.
+- The workflow now runs only the tests on a push. Staging, the paid evals and production run only when started by hand (`workflow_dispatch`).
+- 132 tests (3 new).
+
 ## 1.2.0 (after the demo to Salman Rashid, 12 December 2026)
 
 - Units: every quantity now comes with its unit in the written answer as well as in the widget (stock list, reorder suggestions, order lines, low-stock panel, recorded movements). Before, the text of `list_products` left the unit out and the model guessed it from the product name.

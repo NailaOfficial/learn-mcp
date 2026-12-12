@@ -43,8 +43,8 @@ Key design choices:
 | Business data | `db/migrations/0001-0005`, 3NF, seed for two sample companies |
 | Screens in the chat | `widgets/stock`, `reorder`, `po`, `dashboard` |
 | Safe against attack | SECURITY.md, injection tests on PO and supplier notes, confirmation before cancel |
-| Proven and observable | 117 tests, 26 eval prompts, logs and traces (OBSERVABILITY.md) |
-| Production | staging and production environments, CI/CD workflow, RELEASE.md |
+| Proven and observable | 132 tests (run in a clean install on 12 Dec 2026), 26 eval prompts written; the eval run (automated and manual) is not done yet, so there are no eval results; logs and traces (OBSERVABILITY.md) |
+| Production | Production is the deployed Worker `learn-mcp-step-21`. Staging is NOT set up: `wrangler.jsonc` still has `TODO-staging-...` ids, so there is no staging Worker yet. The CI/CD workflow file exists (tests on every push; staging, paid evals and production only when started by hand) but it has not been run yet. RELEASE.md describes the plan |
 | A price | below, and in CLIENT.md |
 
 ## The two extras I chose, and why (Naila decides; Claude proposed these, edit freely)
@@ -70,7 +70,7 @@ Key design choices:
 - Search by meaning (pgvector): there are no documents to search; products and suppliers are structured and found by filters.
 - Fast stale data (KV): used only for the tier and settings cache; a catalog cache isn't needed at 20 products.
 - Queues (bulk import): a small shop can add products by hand for now; a CSV import is the first thing to add if a client has hundreds of SKUs.
-- Workflows (approval with waiting): the approval limit and the typed confirmation cover the need without a waiting job.
+- Workflows (approval with waiting): the typed confirmation and the admin-only submit cover the need without a waiting job.
 - Tasks: no long-running work exists here.
 - Events: nobody consumes a `stock.low` feed yet.
 - Self-serve billing and Stripe: this is a bespoke build priced per client, so no checkout is needed.
@@ -78,7 +78,7 @@ Key design choices:
 
 ## Setup steps for a new client
 
-1. Fork the repo; in `step-21-capstone-mcp-app/` run `npm install`.
+1. Fork the repo; in `step-21-capstone-mcp-app/` run `npm ci` (the committed `package-lock.json` gives the same packages every time; a plain `npm install` can pick newer packages that do not fit together).
 2. Create a D1 database, a KV namespace, a Neon branch or project and Hyperdrive configs (`docs/step-21-resources.md` has each command).
 3. Put the ids into `wrangler.jsonc`; copy `.dev.vars.example` to `.dev.vars` and generate two secrets.
 4. `npm run db:migrate`, `npm run db:connector`, `npm run deploy`, apply the D1 migrations, `npm run db:seed` (or load the client's own products).

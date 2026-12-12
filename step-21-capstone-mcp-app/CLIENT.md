@@ -86,7 +86,7 @@ Is se saaf hua: har cheez ka apna sale price chahiye, profit sirf malik ya finan
 - Stock dekhna: har cheez ki quantity, kya kam hai, kya order par hai (Claude ya ChatGPT mein poochh kar).
 - Haftay ka reorder: kam hone wali cheezon ki list supplier ke hisab se, aur usse purchase order ka draft.
 - Staff stock ki entry kar sake: aaya hua maal, bika hua maal, wapas aaya hua maal, aur correction.
-- Salman (malik) final purchase order submit kare. Ek hadd (approval limit) se bade order sirf malik submit kare.
+- Salman (malik) final purchase order submit kare. Staff koi bhi order submit nahi kar sakta, raqam chhoti ho ya badi: sirf malik submit karta hai (pehle hadd wala rule tha, ab nahi hai; CHANGELOG 1.2.0 dekhein).
 - Har cheez ki apni unit (bag, kg, foot) taake cement, sariya aur pipes ka hisab alag rahe.
 - Staff ko sirf stock dikhe; malik ko baqi sab.
 
