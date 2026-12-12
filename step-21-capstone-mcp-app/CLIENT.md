@@ -2,7 +2,7 @@
 
 Is file mein sirf wohi likha hai jo asal mein hua. Section 4 (demo) aur section 5 ke results demo ke baad bharne hain.
 
-## Client
+## Client (final, 12 December 2026)
 Naam: Salman Rashid
 Business: building material ki dukaan (cement, sariya, eent, rait, bajri, pipes aur fittings)
 Kitne log, kitni cheezein: 2 se 3 log stock dekhte hain; 200 se 1000 cheezein
@@ -25,6 +25,41 @@ Kaise baat hui: online sawalnama (naam ke saath jawab) aur phir WhatsApp par 3 s
   - "Staff mujhe kami bata deta hai, lekin salesman ko final order main khud deta hoon."
   - "Purchase rate, supplier ki payment aur munafa sirf mujhe nazar aaye."
   - "Stock ki entry staff kar sake, lekin rate badalne ya entry delete karne ki ijazat mere paas ho."
+
+## 1b. Doosri dukaan, Al Jammaz Technologies (12 December 2026)
+Ye doosri dukaan ka jawab 12 December ko aaya (online sawalnama, phir 3 sawalon ke likhe hue jawab). Live call nahi hui.
+
+- Kya bechte hain: IT ka samaan, jaise laptop, desktop, SSD, RAM, network cables.
+- Kitni cheezein: 1000 se zyada.
+- Abhi hisab: koi software pehle se istemal hota hai.
+- Kam hone ka pata: khud shelf dekh kar.
+- Khatam ya zyada: dono.
+- Maal kaise mangwate hain: salesman aata hai.
+- Kitne log stock dekhte hain: sirf malik. Sab ko sab kuch nahi dikhna chahiye, staff ko kuch hi.
+- Roz kya jaanna chahte hain: kya khatam ho raha hai, aur kab kitna order dun.
+- Mahine ka kharcha: Rs 3,000 se zyada.
+- Un ke apne lafzon mein (3 sawalon ke jawab):
+  - Tezi se bikne wali cheezein: "SSD, Ram, Laptop, Desktop, Monitor, printer toner". Kam bikne wali: "Cables, fiber patch codes, cabinets etc".
+  - Maal kab aata hai: "depend if stock available with supplier then immediate deliver, otherwise delivery ETA always different depending nature of item".
+  - Staff ko kya dikhe: "Staff ko Sirf available stock quality and sale price" (unho ne quality likha, main ise quantity samajhta hoon). Malik ko: "sab kuch kia purchase ho raha hai kitna main ho raha aur kia sale ho raha hai aur kitna main sale hoo raha hai, kia profit ratio hai etc".
+
+**Is dukaan ki baaton ka mere banaye hue system se milan (honestly):**
+| Un ki baat | Mere system mein |
+| --- | --- |
+| Staff ko sirf quantity dikhe, malik ko purchase | Hai. Purchase rate aur total sirf admin ko milte hain (money.ts). |
+| Kab kitna order dun | Hai. suggest_reorder aur weekly review. |
+| Staff ko sale price dikhe | **Nahi hai.** Product mein sirf purchase cost (unit_cost) hai, sale price ka column hi nahi. |
+| Profit ratio, kitna bika (raqam mein) | **Nahi hai.** Bike hue units milte hain, bechi hui raqam ya profit nahi. |
+| Har cheez ka alag ETA | **Poora nahi.** Lead time supplier ke hisab se hai, har item ka alag nahi. |
+| 1000 se zyada cheezein | Dikhane aur dhoondhne ke liye theek, lekin itni cheezein hath se daalna mushkil: product import ka tool maine nahi banaya. |
+| Pehle se software hai | Naya software badalne ki wajah chahiye; ye dukaan abhi mere system ke liye kamzor fit hai. |
+
+## 1c. Faisla: Salman Rashid final
+12 December 2026 ko dono dukanon ke jawab dekh kar maine Salman Rashid ko final client rakha. Wajah:
+- Salman ki zarooratein mere system se milti hain: staff ko paisa na dikhe aur toota hua maal alag record ho (ye dono maine uske jawab ke baad banaye aur test kiye), har cheez ki apni unit hai, aur "kya khatam ho raha hai" uska pehla sawal hai.
+- Uske paas pehle se software nahi, register aur WhatsApp hai, to badalne ki wajah saaf hai. Budget Rs 1,000 se 3,000 mahina hai aur mere tentative price se milta hai.
+- Al Jammaz Technologies ko jo chahiye (sale price, profit ratio, har item ka ETA, bohat sari cheezon ka import) wo abhi nahi bana. Wo agla qadam hai, is baar nahi kiya.
+- Al Jammaz ka budget (Rs 3,000 se zyada) aur "profit ratio" ki zaroorat batati hai ke bade IT dukaan ke liye alag, mehngi shakal ho sakti hai. Isko maine aglay version ki ghair-aazmayi zaroorat ke taur par likha hai, kisi ne ise mere system par aazmaya nahi.
 
 ## 2. Proposal (ek page)
 **Scope (kya milega):**
