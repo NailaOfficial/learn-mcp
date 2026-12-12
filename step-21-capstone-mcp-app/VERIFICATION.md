@@ -17,9 +17,22 @@ Status: code and docs written 8 Dec 2026; client changes (money hidden from staf
 - Staff (member) live test, 11 Dec 2026: a second account (invited as `member` with `invite_member`, accepted at the invitation link, connected from a separate browser) chose the admin's company. `list_my_companies` showed the role as member. `list_products` returned SKU, product, supplier, on hand, on order and reorder point, with no cost column and no stock value (`claude-staff-products.png`). The same staff member created draft PO-1007 and opened it: the card shows SKU, product and quantity only, with no unit cost, amount or total (`claude-staff-po.png`).
 - Known issue, cause not found: on the company-choice page the first click showed "Failed to fetch" once in ChatGPT and twice in Edge (the connector stayed "not active"); starting the connect again from the Plugins page and waiting for the list to load worked each time. Not reproduced in a test; the page code is the same as in step 20.
 
+## Live (12 Dec 2026, deployed version 083d9b40-1e1a-4119-b994-6a9ae5c97cc1, screenshots in `evidence/`)
+Staff (member) account in Edge, admin account in Chrome, both in claude.ai. Each row is one test; the screenshot name starts with the ID.
+- T1 staff `submit_purchase_order` on a draft (PO-1018), approval limit 0: `Forbidden (403): submitting a purchase order is only for company admins`, no confirmation asked, order still draft (T1a, T1b, T1c).
+- T2 admin submit: wrong word in the confirmation box ("yes") did not submit (T2a, T2b); the typed order number `PO-1018` submitted it and the answer says nothing was sent to the supplier (T2c).
+- T3 staff `receive_purchase_order` PO-1018: on hand 22 to 32 pcs, a `receipt` movement, no cost or total anywhere in the answer (T3a, T3b, T3c).
+- T4 staff sale of 2 pcs: 32 to 30 (T4).
+- T5 staff `record_stock_movement` with `unit_said` "box" for a product counted in pcs: the server refused, nothing recorded, stock stayed 29, no new movement. Seen first with the older wording (T5a), then again after the plainer wording was deployed (T5b, T5c, T5d).
+- T6 staff damaged 1 pcs recorded (reason `damaged`). It was recorded twice because the test message was sent twice by mistake (a test instruction error, not a server fault; no investigation of idempotency was done), taking stock to 28 (T6a, T6b).
+- T7 staff `adjustment` of +1 corrected it to 29; the movements list keeps both damaged rows and adds the adjustment (T7a, T7b).
+- T8 staff `update_company_settings` and `read_audit_log` were refused by the server with 403 (T8a, T8b).
+- Raw tool responses were checked for money in the expanded tool boxes (no cost, amount or total); the same is asserted in `money.test.ts` for the text and the structured data.
+- Not an access-token test: the "stolen token" case in `staff-flow.test.ts` uses an admin's confirmation token, not a sign-in access token.
+
 ## Not verified
 - In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
-- Staff in ChatGPT was not tried live. Staff submit is now refused at any total (admin-only submit, 12 Dec); it is in the tests (`staff-flow.test.ts`) and the live staff test is still to be done.
+- Staff in ChatGPT was not tried live (claude.ai only).
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.
 - The GitHub Actions workflow has never run.
 - Trace spans were never seen in the Cloudflare dashboard.

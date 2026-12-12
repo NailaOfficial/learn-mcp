@@ -138,10 +138,10 @@ Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo scre
 | # | Test (unke lafzon mein) | Demo mein natija (12 Dec) | Salman ki raay | Note |
 | --- | --- | --- | --- | --- |
 | 1 | Main poochhun "kya khatam ho raha hai" aur cement jaisi kam hone wali cheezein dikhein. | Passed. 9 cheezein reorder point par ya neeche dikhin, sab se kam stock wali sab se oopar. | abhi nahi mili | Data stationery ka tha. |
-| 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | Aadha. Staff ko list aur draft order mein rate aur total nahi dikhe (11 Dec ke staff screenshots). Staff se stock ki entry (aaya ya bika) live nahi aazmayi. | abhi nahi mili | Staff entry ka live test baaqi. |
-| 3 | Staff rate na badal sake aur entry delete na kar sake. | Aadha. Rate badalne ka koi tool hi nahi hai, Claude ne admin ke account se bhi kaha "ye main nahi kar sakta". Entry delete ka staff ke account se test nahi hua. | abhi nahi mili | Ye rukawat tool na hone se hai, na ke staff ke role se. |
-| 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | Passed. PEN-BK-10 ka stock 14 se 12, reason "damaged"; Claude ne poochha ke "2 pieces" ka matlab 2 boxes hai (stock box mein hai). | abhi nahi mili | |
-| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Aadha. List mein har cheez ki unit (pack, pcs, box, ream) dikhi. Claude ke likhe jawab mein kai cheezon ki unit "naam mein nahin" likhi (tool ka text unit nahi bhejta). Code mein theek kar diya gaya hai, deploy aur retest baaqi. Order Claude ko likh kar submit hua: PO-1013, "Expected in about 7 days". | abhi nahi mili | Submit se supplier ko kuch nahi jata, sirf status "submitted" hota hai. Claude ne "bheja gaya" likha, ye galat tha (tool ki description ki galti). Code mein theek kar diya gaya hai, deploy aur retest baaqi. |
+| 2 | Staff stock ki entry kare (aaya aur bika hua maal), lekin purchase rate aur munafa usse nazar na aaye. | Passed (technical, live 12 Dec, staff account, deployed version 083d9b40). Staff ne PO-1018 receive kiya (stock +10, T3b/T3c) aur 2 pcs ki sale likhi (32 se 30, T4). Kisi jawab mein rate ya total nahi aaya. | abhi nahi mili | Saboot: `evidence/T3*.png`, `T4*.png`. Raw jawab mein bhi paisa nahi, ye `money.test.ts` mein text aur structured data dono par check hota hai. |
+| 3 | Staff rate na badal sake aur entry delete na kar sake. | Aadha, is ka sach yahi hai. Rate badalne ya entry mitane ka tool kisi ke liye bhi nahi hai (live mein Claude ne admin account se bhi "ye main nahi kar sakta" kaha); database mein connector role ko stock_movements par UPDATE/DELETE aur products/suppliers par UPDATE ki ijazat nahi (test mein check). Ye staff ki role-based rukawat nahi, sab ke liye rukawat hai. Staff ka count galat ho to correction nayi entry se judti hai (T7). | abhi nahi mili | Isko "staff entry delete nahi kar sakta" ka saboot na samjhein; delete ka feature maujood hi nahi. |
+| 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | Passed. 11 Dec: PEN-BK-10 14 se 12. 12 Dec staff account: BIN-DSK-OR 30 se 29 pcs, reason "damaged" (T6a). | abhi nahi mili | Testing ke dauran ek damaged entry do baar ban gayi (test ka message do baar diya gaya tha, server ki duplication nahi). Net -1 karne ke liye +1 adjustment judi (T6b, T7). Teeno entries record mein mojood hain. |
+| 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Passed (technical, live 12 Dec). Har jawab mein quantity ke saath unit likhi aati hai ("22 pcs"). Box likhne par (product pcs mein hai) server ne reject kiya, "Nothing was recorded", stock 29 pcs raha, koi naya movement nahi (T5). Submit sirf admin kar sakta hai: staff ko 403, order draft raha (T1); admin ke liye order ka number type karna zaroori, galat lafz par submit nahi hua (T2b), sahi par submitted (T2c). | abhi nahi mili | Jawab mein likha aata hai "Order ka status submitted hua; supplier ko message nahi bheja gaya". |
 
 
 ## Staff (member) kya kar sakta hai aur kya nahi (code aur tests ke mutabiq, 12 Dec)
@@ -161,3 +161,22 @@ Ye table sirf technical hai. Live test ke natije alag likhe jayenge; Salman ki m
 | Settings, member invite/remove, audit log, playbook | Nahi | Haan | |
 
 Do alag baatein: (1) "Entry delete" yani purani entry mitana kisi ke liye bhi supported nahi hai, na koi tool hai, na database mein connector role ko UPDATE ya DELETE ki ijazat (migration 0006 aur 0002, test mein check). Ye staff ki authorization ka saboot nahi, balki "kisi ke liye nahi" hai. (2) Rate badalne ka bhi koi tool nahi, aur database ab products aur suppliers par UPDATE nahi hone deta (sirf `active` column, row lock ke liye).
+
+
+## Live technical tests, 12 Dec 2026 (deployed version 083d9b40, Worker learn-mcp-step-21)
+
+Ye technical natije hain; Salman ki manzoori ya price ki baat in se alag hai. Har test ka screenshot `evidence/` mein hai (doosre tabs aur unrelated cheezein dhundli ki gayi hain). Staff = Edge, member account. Admin = Chrome, admin account.
+
+| ID | Test | Natija | Saboot |
+| --- | --- | --- | --- |
+| T1 | Staff submit PO-1018 (draft, approval limit 0) | 403 "only for company admins", order draft raha, number type karne ka sawal nahi aaya | T1a, T1b, T1c |
+| T2a | Admin submit, box mein galat lafz "yes" | Submit nahi hua, order draft raha | T2a, T2b |
+| T2b | Admin submit, sahi number PO-1018 | Submitted; "supplier ko message nahi bheja gaya" | T2c |
+| T3 | Staff PO-1018 receive | Stock 22 se 32 pcs, koi paisa nahi | T3a, T3b, T3c |
+| T4 | Staff sale 2 pcs | 32 se 30 pcs | T4 |
+| T5 | Staff damaged "box" (product pcs mein) | Server ne reject kiya (naya wording deploy ke baad dobara: 083d9b40), stock 29 pcs, koi naya movement nahi | T5a (purana wording), T5b, T5c, T5d |
+| T6 | Staff damaged 1 pcs | Entry bani (reason damaged). Test ka message do baar jane se do entries banin (30 se 28), ye test ki duplicate hidayat thi | T6a, T6b |
+| T7 | Staff +1 adjustment (correction) | 28 se 29 pcs, nayi entry judi, purani entries record mein rahin | T7a, T7b |
+| T8 | Staff settings badlay, audit log parhe | Dono par 403 (server ka jawab, Claude ka apna inkaar nahi) | T8a, T8b |
+
+Test T1 ke liye maine ek aur cheez note ki: Claude ki tool list mein staff ko admin-wale tools bhi dikhte hain (listing), magar server har call par role check karta hai (T8). Tool ki purani description claude.ai mein cache rehti hai, isliye connector dobara add karne par naya text dikhega.
