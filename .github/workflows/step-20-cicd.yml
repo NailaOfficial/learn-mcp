@@ -1,4 +1,4 @@
-# Step 20: test on every push; merges to main deploy to STAGING; a manual approval deploys to PRODUCTION.
+# Step 20: tests run on every push. Staging, paid evals and production run only when started by hand (see below); production also waits for the reviewer.
 #
 # One-time setup in your fork (GitHub: Settings):
 #   Secrets and variables > Actions > Secrets:  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY
@@ -6,7 +6,16 @@
 #   the production environment's required reviewer.
 # Never put a secret value in this file.
 name: step-20 cicd
+# SAFE BY DEFAULT: a push or pull request runs only the "test" job (no secrets, no deployment, no paid call).
+# Deploying to staging, the paid choice-only evals and the production deploy run only when you start this workflow by hand
+# (Actions > step-20 cicd > Run workflow) on main. The paid evals run only if you tick "run_paid_evals".
 on:
+  workflow_dispatch:
+    inputs:
+      run_paid_evals:
+        description: "Run the paid choice-only evals (uses ANTHROPIC_API_KEY; costs a little)"
+        type: boolean
+        default: false
   push:
     paths: ["step-20-billing-and-distribution/**", ".github/workflows/step-20-cicd.yml"]
   pull_request:
@@ -20,8 +29,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-audit --no-fund
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
       - run: npm run secrets:check
       - run: npm run check:architecture
       - run: npm run check:architecture:selftest
@@ -30,14 +39,14 @@ jobs:
 
   deploy-staging:
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-audit --no-fund
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
       - run: npm run deploy:staging
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -48,11 +57,13 @@ jobs:
   evals-gate:
     # The release is blocked if the model picks the right tool less often than evals/eval-baseline.json says.
     needs: deploy-staging
+    if: ${{ inputs.run_paid_evals }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
       - name: Choice-only evals (the Claude API; costs a little)
         run: npm run evals
         env:
@@ -63,14 +74,16 @@ jobs:
           path: step-20-billing-and-distribution/evals/results.md
 
   deploy-production:
-    needs: evals-gate
+    # Needs a green evals-gate, so it only runs after a manual run with run_paid_evals ticked, then the reviewer's approval.
+    needs: [deploy-staging, evals-gate]
+    if: ${{ !cancelled() && needs.evals-gate.result == 'success' }}
     runs-on: ubuntu-latest
     environment: production   # waits here until the required reviewer approves
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-audit --no-fund
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
       - run: npm run deploy:production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
