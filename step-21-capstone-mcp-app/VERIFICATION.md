@@ -50,8 +50,11 @@ Staff (member) account in Edge, admin account in Chrome, both in claude.ai. Each
 | C4 | Claude | Dashboard | Numbers right and the unit column shown (C4a to C4c) |
 | C5 | ChatGPT | Dashboard after redeploy of commit 169dbfa and Refresh tools | Unit column shown (C5a to C5d) |
 | C6 | Claude | Supplier-wise reorder plan (widget, then the model also opened the dashboard) | 8 products from 4 suppliers, Rs 281,800, units on every quantity; draft buttons not clicked; the summary says only an admin submits (C6a to C6e) |
+| C7 | Claude | Stock list (stock widget), deploy 674d125a from commit 2f1570f | Header reads "8 products, 8 low, stock worth Rs 54,210 (these products only)"; unit on every quantity in the widget (C7a, C7b) |
 
 Notes:
+- A stock list tried earlier the same day showed the header without "(these products only)". The deployed version at that time did not yet have that change; why it was not deployed is not confirmed. After the redeploy the label appeared (C7).
+- In C7b the table Claude itself wrote under the widget shows numbers without units. That table is the model's own writing; the widget and the tool text carry the units.
 - The missing unit column in C3: the tool data, the served widget and Claude all had the unit. The cause of the ChatGPT result is NOT confirmed. After the widget addresses were versioned (`.v2.html`) and the tools refreshed, ChatGPT showed the column. That fits an old copy kept by the host, but it was not proven, because two things changed at once (new addresses and a refresh).
 - Rs 54,210 on the C1 stock list is the stock value of the 8 low-stock products only (the matching products). Rs 532,015 on the dashboard is the value of the whole stock (20 products). They are different numbers, not a contradiction. The stock list now says "for these matching products only".
 - In C2 the total Rs 281,800 is the sum of the four supplier totals.
