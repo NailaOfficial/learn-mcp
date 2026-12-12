@@ -34,3 +34,8 @@ Step 12 already has `step-12-done-v2` with its Reflection.
 - The GitHub Actions workflow has not been run.
 - The staff role was not tried in ChatGPT.
 - Why the unit column was missing in the first ChatGPT dashboard run is not confirmed.
+
+## Tags
+
+- No existing tag was moved or deleted.
+- The tags for steps 13 to 20 were annotated tags in my private repository. The tags published here are lightweight tags at the same commits, so they are not an exact copy of the original tag objects (the tagger line and message are not carried over). The steps 01 to 12 tags were already lightweight. SUBMITTING.md asks for a tag on the step's last commit and does not ask for annotated tags.
