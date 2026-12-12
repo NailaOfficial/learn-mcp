@@ -83,7 +83,7 @@ Key design choices:
 3. Put the ids into `wrangler.jsonc`; copy `.dev.vars.example` to `.dev.vars` and generate two secrets.
 4. `npm run db:migrate`, `npm run db:connector`, `npm run deploy`, apply the D1 migrations, `npm run db:seed` (or load the client's own products).
 5. In Claude: Settings, Connectors, add the `/mcp` URL. In ChatGPT: Plugins, custom MCP server.
-6. Set the company's `po_approval_limit` with `update_company_settings`.
+6. (Optional) the company's `po_approval_limit` is kept in the settings but no longer decides who submits: only an admin can submit a purchase order.
 
 ## Known limits and fallbacks
 
@@ -101,7 +101,7 @@ Key design choices:
 1. (0:00) "What do we have in stock?" Show the stock widget; point at the low-stock marks.
 2. (0:30) "What should we reorder this week?" Show the reorder widget grouped by supplier, and that PAP-A4-80 is not there because 500 are already on order.
 3. (1:00) Press the order button for one supplier. It creates a DRAFT, not a submitted order. Say why.
-4. (1:20) Submit it as a member above the approval limit: refused with the limit named. Switch to an admin and submit it.
+4. (1:20) Try to submit it as a staff member: refused (403) and the order stays a draft. Switch to the owner (admin), submit it and type the order number when asked.
 5. (1:50) "Cancel PO-1001": show that the server asks you to type the number, and a wrong word does nothing.
 6. (2:20) "Show me a stock health dashboard." Show the KPI panels.
 7. (2:40) Sign in as the second company: none of the first company's data. One sentence on row-level security.

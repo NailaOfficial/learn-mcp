@@ -14,7 +14,7 @@ Run each row in Claude and in ChatGPT against the deployed server. Write what yo
 | 8 | Open PO-1001 | PO widget with lines and total | | |
 | 9 | Submit that draft | Status submitted; goods now count as on order | | |
 | 10 | Cancel PO-1001 | The server asks you to type PO-1001; the wrong word cancels nothing | | |
-| 11 | (as a member) submit an order above the approval limit | Refused with the limit named | | |
+| 11 | (as a member) submit any order | Refused with a 403, the order stays a draft | | |
 | 12 | Show me a stock health dashboard | Dashboard widget with the panels asked for | | |
 | 13 | Run the weekly reorder review | The skill steps are followed in order | | |
 | 14 | Sign in as a second company | None of the first company's products or orders appear | | |

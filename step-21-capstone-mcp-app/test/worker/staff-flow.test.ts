@@ -94,29 +94,56 @@ describe("pieces and boxes are not the same, and nothing is written until the pe
   });
 });
 
-describe("an order is submitted only after the person approves it", () => {
-  it("the first call only asks; a wrong word submits nothing; the order number submits; the answer says nothing was sent", async () => {
-    const po = data(await raw(admin, "create_purchase_order", { supplier: "Faisalabad Plastics", lines: [{ sku: "BIN-DSK-OR", quantity: 30 }] }));
-    const asked = await raw(admin, "submit_purchase_order", { po_no: po.po_no });
-    expect(asked.result?.structuredContent).toMatchObject({ needs_confirmation: true, expect: po.po_no });
-    expect(data(await raw(admin, "get_purchase_order", { po_no: po.po_no })).status).toBe("draft");
+describe("the final order is the owner's: only an admin submits, and only after typing the order number", () => {
+  const status = async (poNo: string) => data(await raw(admin, "get_purchase_order", { po_no: poNo })).status as string;
+  const newDraft = async (who: Connection, sku: string) =>
+    data(await raw(who, "create_purchase_order", { supplier: "Faisalabad Plastics", lines: [{ sku, quantity: 10 }] })).po_no as string;
+
+  it("1. staff + the correct order number as confirmation: access denied and the order stays a draft (approval limit 0, so no limit)", async () => {
+    expect((await raw(admin, "update_company_settings", { po_approval_limit: 0 })).result?.isError).toBeFalsy();
+    const po = await newDraft(staff, "BIN-DSK-OR"); // staff made it, so staff knows its number
+    // Plain call: refused before any question is asked.
+    const plain = await raw(staff, "submit_purchase_order", { po_no: po });
+    expect(plain.result?.isError).toBe(true);
+    expect(text(plain)).toMatch(/Forbidden \(403\): submitting a purchase order is only for company admins/);
+    // Staff holding a confirmation token the admin got for this very order, and typing the right number: still refused.
+    const adminToken = (await raw(admin, "submit_purchase_order", { po_no: po })).result!.structuredContent!.confirmation_token as string;
+    const stolen = await raw(staff, "submit_purchase_order", { po_no: po, confirmation_token: adminToken, confirmation_text: po });
+    expect(stolen.result?.isError).toBe(true);
+    expect(text(stolen)).toMatch(/Forbidden \(403\)/);
+    // Staff with a made-up token and the right number: refused too.
+    const made = await raw(staff, "submit_purchase_order", { po_no: po, confirmation_token: "x".repeat(40), confirmation_text: po });
+    expect(made.result?.isError).toBe(true);
+    expect(await status(po)).toBe("draft");
+  });
+
+  it("2. admin + missing or wrong confirmation: nothing is submitted", async () => {
+    const po = await newDraft(admin, "BAG-PLY-L");
+    const asked = await raw(admin, "submit_purchase_order", { po_no: po });
+    expect(asked.result?.structuredContent).toMatchObject({ needs_confirmation: true, expect: po });
+    expect(await status(po)).toBe("draft"); // missing: the first call only asks
     const token = asked.result!.structuredContent!.confirmation_token as string;
-    const wrong = await raw(admin, "submit_purchase_order", { po_no: po.po_no, confirmation_token: token, confirmation_text: "yes" });
+    const wrong = await raw(admin, "submit_purchase_order", { po_no: po, confirmation_token: token, confirmation_text: "yes" });
     expect(wrong.result?.isError).toBe(true);
-    expect(data(await raw(admin, "get_purchase_order", { po_no: po.po_no })).status).toBe("draft");
-    const done = await raw(admin, "submit_purchase_order", { po_no: po.po_no, confirmation_token: token, confirmation_text: po.po_no });
+    expect(await status(po)).toBe("draft"); // wrong word
+    const noToken = await raw(admin, "submit_purchase_order", { po_no: po, confirmation_text: po });
+    expect(noToken.result?.structuredContent).toMatchObject({ needs_confirmation: true }); // the word alone is not enough, a token is asked for again
+    expect(await status(po)).toBe("draft");
+    // A confirmation given for one order can't submit another.
+    const other = await newDraft(admin, "BAG-PLY-S");
+    const replay = await raw(admin, "submit_purchase_order", { po_no: other, confirmation_token: token, confirmation_text: po });
+    expect(replay.result?.isError).toBe(true);
+    expect(await status(other)).toBe("draft");
+  });
+
+  it("3. admin + the correct order number: submitted, and the answer says nothing was sent to the supplier", async () => {
+    const po = await newDraft(staff, "BIN-DSK-OR");
+    const token = (await raw(admin, "submit_purchase_order", { po_no: po })).result!.structuredContent!.confirmation_token as string;
+    const done = await raw(admin, "submit_purchase_order", { po_no: po, confirmation_token: token, confirmation_text: po });
     expect(data(done).status).toBe("submitted");
     expect(text(done)).toMatch(/Order ka status submitted hua; supplier ko message nahi bheja gaya/);
     expect(text(done)).not.toMatch(/has been sent to the supplier|bheja gaya hai/i);
-  });
-
-  it("a confirmation made for one order can't submit another", async () => {
-    const a = data(await raw(admin, "create_purchase_order", { supplier: "Faisalabad Plastics", lines: [{ sku: "BAG-PLY-L", quantity: 10 }] }));
-    const b = data(await raw(admin, "create_purchase_order", { supplier: "Faisalabad Plastics", lines: [{ sku: "BAG-PLY-S", quantity: 10 }] }));
-    const token = (await raw(admin, "submit_purchase_order", { po_no: a.po_no })).result!.structuredContent!.confirmation_token as string;
-    const replay = await raw(admin, "submit_purchase_order", { po_no: b.po_no, confirmation_token: token, confirmation_text: a.po_no });
-    expect(replay.result?.isError).toBe(true);
-    expect(data(await raw(admin, "get_purchase_order", { po_no: b.po_no })).status).toBe("draft");
+    expect(await status(po)).toBe("submitted");
   });
 });
 

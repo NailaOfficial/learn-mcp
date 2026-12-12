@@ -19,7 +19,7 @@ Status: code and docs written 8 Dec 2026; client changes (money hidden from staf
 
 ## Not verified
 - In ChatGPT only the companies list and the dashboard were tried; the other tools, widgets and the cancel confirmation were not. The reorder widget's order buttons were seen but not clicked.
-- Staff in ChatGPT, and the staff `submit_purchase_order` message above the approval limit, were not tried live (they are in the tests).
+- Staff in ChatGPT was not tried live. Staff submit is now refused at any total (admin-only submit, 12 Dec); it is in the tests (`staff-flow.test.ts`) and the live staff test is still to be done.
 - `npm run evals` was never run (it costs money and needs an `ANTHROPIC_API_KEY`), so `evals/eval-baseline.json` still says 0. Set it to the score you measure.
 - The GitHub Actions workflow has never run.
 - Trace spans were never seen in the Cloudflare dashboard.

@@ -78,7 +78,7 @@ export function registerCompanyTools(server: McpServer, ctx: TenantContext, db: 
     {
       title: "Get company settings",
       description:
-        "Show your company's settings: the currency amounts are reported in, the month the fiscal year starts (1 to 12) and the purchase order approval limit (an order above it can only be submitted by an admin; 0 means no limit). Every member can read them.",
+        "Show your company's settings: the currency amounts are reported in, the month the fiscal year starts (1 to 12) and the purchase order approval limit (a number kept for the company's records; purchase orders are submitted only by an admin whatever it says). Every member can read them.",
       inputSchema: z.object({}),
       outputSchema: z.object({ settings: SettingsSchema, tier: z.enum(["shared", "enterprise"]) }),
       annotations: READ_ONLY,
@@ -106,7 +106,7 @@ export function registerCompanyTools(server: McpServer, ctx: TenantContext, db: 
         .object({
           currency: z.enum(CURRENCIES).optional().describe("Currency amounts are reported in."),
           fiscal_year_start_month: z.number().int().min(1).max(12).optional().describe("Month the fiscal year starts, 1 to 12 (7 is July)."),
-          po_approval_limit: z.number().min(0).max(1_000_000_000).optional().describe("Purchase orders above this total need an admin to submit them, in the company's currency. 0 means no limit."),
+          po_approval_limit: z.number().min(0).max(1_000_000_000).optional().describe("Kept for the company's records, in the company's currency. It no longer decides who may submit: only an admin can submit a purchase order, whatever the total."),
         })
         .refine((a) => Object.keys(a).length > 0, { message: "Give at least one setting to change." }),
       outputSchema: z.object({ settings: SettingsSchema }),

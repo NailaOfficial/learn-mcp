@@ -143,3 +143,21 @@ Ye 5 tests Salman ki apni baaton se bane hain. "Demo mein natija" wo hai jo scre
 | 4 | Toota ya kharab maal alag record ho aur stock mein dikhe. | Passed. PEN-BK-10 ka stock 14 se 12, reason "damaged"; Claude ne poochha ke "2 pieces" ka matlab 2 boxes hai (stock box mein hai). | abhi nahi mili | |
 | 5 | Cement bags, sariya ka weight aur pipes ki length alag unit mein nazar aaye, aur final order main khud submit karun. | Aadha. List mein har cheez ki unit (pack, pcs, box, ream) dikhi. Claude ke likhe jawab mein kai cheezon ki unit "naam mein nahin" likhi (tool ka text unit nahi bhejta). Code mein theek kar diya gaya hai, deploy aur retest baaqi. Order Claude ko likh kar submit hua: PO-1013, "Expected in about 7 days". | abhi nahi mili | Submit se supplier ko kuch nahi jata, sirf status "submitted" hota hai. Claude ne "bheja gaya" likha, ye galat tha (tool ki description ki galti). Code mein theek kar diya gaya hai, deploy aur retest baaqi. |
 
+
+## Staff (member) kya kar sakta hai aur kya nahi (code aur tests ke mutabiq, 12 Dec)
+
+Ye table sirf technical hai. Live test ke natije alag likhe jayenge; Salman ki manzoori is se alag hai.
+
+| Kaam | Staff (member) | Malik (admin) | Kaise rokta hai |
+| --- | --- | --- | --- |
+| Stock dekhna (sirf quantity aur unit) | Haan | Haan, rate aur total bhi | Server paise hata deta hai (`money.ts`) |
+| Sale, aaya hua maal, wapsi ki entry | Haan | Haan | |
+| Damaged (toota hua) ki entry | Haan | Haan | Alag record, sale nahi gina jata |
+| Count correction (adjustment) | Haan | Haan | Nayi entry judti hai (galat ho to ulti entry); purani entry mitati nahi |
+| Draft order banana, draft cancel karna | Haan | Haan | |
+| Submitted order ka maal receive karna | Haan | Haan | Stock barhta hai |
+| Order submit karna (final) | Nahi, 403, order draft rahta hai | Haan, order ka number type karke | Tool aur `submitPo` dono mein role check; approval limit 0 ho tab bhi |
+| Submitted order cancel karna | Nahi | Haan, number type karke | |
+| Settings, member invite/remove, audit log, playbook | Nahi | Haan | |
+
+Do alag baatein: (1) "Entry delete" yani purani entry mitana kisi ke liye bhi supported nahi hai, na koi tool hai, na database mein connector role ko UPDATE ya DELETE ki ijazat (migration 0006 aur 0002, test mein check). Ye staff ki authorization ka saboot nahi, balki "kisi ke liye nahi" hai. (2) Rate badalne ka bhi koi tool nahi, aur database ab products aur suppliers par UPDATE nahi hone deta (sirf `active` column, row lock ke liye).

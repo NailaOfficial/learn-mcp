@@ -78,7 +78,7 @@ describe("staff never receive purchase rates, stock value or order totals", () =
 
     const refused = await call(member, "submit_purchase_order", { po_no: bigNo });
     expect(refused.result?.isError).toBe(true);
-    expect(text(refused)).toMatch(/Only a company admin can submit/);
+    expect(text(refused)).toMatch(/Forbidden \(403\): submitting a purchase order is only for company admins/);
     expectNoMoney("member submit refused", refused);
 
     expectNoMoney("member get_purchase_order", await call(member, "get_purchase_order", { po_no: bigNo }));
@@ -87,9 +87,11 @@ describe("staff never receive purchase rates, stock value or order totals", () =
     expect(data(await call(member, "list_purchase_orders", { limit: 50 })).orders[0]).toMatchObject({ po_no: expect.any(String), status: expect.any(String), lines: expect.any(Number) });
 
     const small = data(await call(member, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-PH-46", quantity: 5 }] }));
-    const submitted = await call(member, "submit_purchase_order", { po_no: small.po_no });
-    expect(submitted.result?.isError).toBeFalsy();
-    expectNoMoney("member submit", submitted);
+    // Not even a small one: the owner submits every order (the member is refused, and the admin submits it).
+    const smallRefused = await call(member, "submit_purchase_order", { po_no: small.po_no });
+    expect(smallRefused.result?.isError).toBe(true);
+    expectNoMoney("member submit small refused", smallRefused);
+    expect(data(await call(admin, "submit_purchase_order", { po_no: small.po_no })).status).toBe("submitted");
     const received = await call(member, "receive_purchase_order", { po_no: small.po_no });
     expect(received.result?.isError).toBeFalsy();
     expectNoMoney("member receive", received);

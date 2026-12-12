@@ -266,21 +266,18 @@ describe("purchase orders", () => {
 
 describe("the approval limit and roles", () => {
   beforeAll(freshCompany);
-  it("above the company's limit only an admin can submit; a member gets a clear message and nothing changes", async () => {
-    expect((await call(admin, "update_company_settings", { po_approval_limit: 10_000 })).result?.isError).toBeFalsy();
-    // The admin sees the total; a member's answers carry no amounts at all (test/worker/money.test.ts), so the order is made by the admin here.
-    const big = data(await call(admin, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-A3-80", quantity: 100 }] }));
-    expect(big.total).toBe(145_000);
-    const refused = await call(member, "submit_purchase_order", { po_no: big.po_no });
-    expect(refused.result?.isError).toBe(true);
-    // The message names no amount, only the rule.
-    expect(text(refused)).toMatch(/above your company's approval limit\. Only a company admin/);
-    expect(text(refused)).not.toMatch(/145000|10000/);
-    expect(data(await call(member, "get_purchase_order", { po_no: big.po_no })).status).toBe("draft");
-    expect(data(await call(admin, "submit_purchase_order", { po_no: big.po_no })).status).toBe("submitted");
-    // Below the limit a member may submit.
-    const small = data(await call(member, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-PH-46", quantity: 5 }] }));
-    expect(data(await call(member, "submit_purchase_order", { po_no: small.po_no })).status).toBe("submitted");
+  it("only an admin submits an order, whatever its total and whatever the approval limit says; a member gets a 403 and the order stays a draft", async () => {
+    // With no limit at all (0), and with a limit far above the order: a member is refused either way.
+    for (const limit of [0, 1_000_000]) {
+      expect((await call(admin, "update_company_settings", { po_approval_limit: limit })).result?.isError).toBeFalsy();
+      const small = data(await call(member, "create_purchase_order", { supplier: "Karachi Paper Mills", lines: [{ sku: "PAP-PH-46", quantity: 5 }] }));
+      const refused = await call(member, "submit_purchase_order", { po_no: small.po_no });
+      expect(refused.result?.isError).toBe(true);
+      expect(text(refused)).toMatch(/Forbidden \(403\): submitting a purchase order is only for company admins/);
+      expect(text(refused)).not.toMatch(/\d{4,}/); // no amount in the message
+      expect(data(await call(member, "get_purchase_order", { po_no: small.po_no })).status).toBe("draft");
+      expect(data(await call(admin, "submit_purchase_order", { po_no: small.po_no })).status).toBe("submitted");
+    }
     await call(admin, "update_company_settings", { po_approval_limit: 0 });
   });
 

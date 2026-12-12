@@ -24,7 +24,6 @@ import {
 } from "./inventory";
 import { canSeeMoney, dashboardFor, groupsFor, poFor, poPageFor, stockPageFor, stockRowFor, type PoView } from "./money";
 import { READ_ONLY, checkWriteLimit, databaseError, forbidden, inputProblem, table } from "./server";
-import { getSettings } from "./settings";
 import type { TenantContext } from "./tenant";
 import { WIDGET_URI } from "./widgets";
 
@@ -307,7 +306,7 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       title: "Submit a purchase order",
       description:
         "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. " +
-        "If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. " +
+        "Only a company admin (the owner) can submit an order, whatever its total; a member gets a clear 403 and the order stays a draft, so do not retry for them: tell them to ask an admin. " +
         "Only call this when the user asks to submit the order. The server then asks the user to type the order number to approve it; do not answer that for them. A draft is never submitted without that typed approval.",
       inputSchema: z.object({ po_no: PoNo, ...ConfirmFields }),
       outputSchema: PoSchema,
@@ -317,8 +316,11 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
       const { po_no } = input;
       const limited = await checkWriteLimit(ctx);
       if (limited) return limited;
+      // The owner submits the final order. A member is turned away first, before any question is asked, so no typed word from anyone can change that.
+      if (ctx.role !== "admin") {
+        return forbidden("submitting a purchase order");
+      }
       try {
-        const { settings } = await getSettings(ctx, db);
         // Ask the person to approve only a draft; any other status falls through to submitPo, which says why it can't be submitted.
         const before = poFor(role, await db.forTenant(orgId, "read", (tx) => getPo(tx, orgId, po_no)));
         if (before.status === "draft") {
@@ -328,8 +330,8 @@ export function registerInventoryTools(server: McpServer, ctx: TenantContext, db
           });
           if (!sure.proceed) return sure.result;
         }
-        // The limit is read fresh (cached for 5 minutes at most, cleared when an admin changes it), and the role is the one looked up for this very request.
-        const full = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, settings.po_approval_limit, po_no));
+        // The role is the one looked up for this very request.
+        const full = await db.forTenant(orgId, "write", (tx) => submitPo(tx, orgId, ctx.role, po_no));
         const po = poFor(role, full);
         await recordAudit(db, ctx, "submit_purchase_order", "done", po.po_no);
         return {

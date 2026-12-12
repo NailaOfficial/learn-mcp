@@ -100,7 +100,7 @@
   },
   {
     "name": "get_company_settings",
-    "description": "Show your company's settings: the currency amounts are reported in, the month the fiscal year starts (1 to 12) and the purchase order approval limit (an order above it can only be submitted by an admin; 0 means no limit). Every member can read them.",
+    "description": "Show your company's settings: the currency amounts are reported in, the month the fiscal year starts (1 to 12) and the purchase order approval limit (a number kept for the company's records; purchase orders are submitted only by an admin whatever it says). Every member can read them.",
     "input_schema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -440,7 +440,7 @@
   },
   {
     "name": "submit_purchase_order",
-    "description": "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. If its total is above your company's approval limit (see get_company_settings), only a company admin can submit it; a member gets a clear message to ask an admin. Only call this when the user asks to submit the order. The server then asks the user to type the order number to approve it; do not answer that for them. A draft is never submitted without that typed approval.",
+    "description": "Submit a DRAFT purchase order. This only marks it as submitted inside Stockroom and counts it as stock on its way. It does NOT send anything to the supplier: the owner places the order with the supplier themselves. Only a company admin (the owner) can submit an order, whatever its total; a member gets a clear 403 and the order stays a draft, so do not retry for them: tell them to ask an admin. Only call this when the user asks to submit the order. The server then asks the user to type the order number to approve it; do not answer that for them. A draft is never submitted without that typed approval.",
     "input_schema": {
       "type": "object",
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -532,7 +532,7 @@
           "maximum": 12
         },
         "po_approval_limit": {
-          "description": "Purchase orders above this total need an admin to submit them, in the company's currency. 0 means no limit.",
+          "description": "Kept for the company's records, in the company's currency. It no longer decides who may submit: only an admin can submit a purchase order, whatever the total.",
           "type": "number",
           "minimum": 0,
           "maximum": 1000000000

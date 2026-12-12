@@ -308,16 +308,14 @@ async function moveStatus(tx: Tx, orgId: string, poNo: string, from: PoStatus[],
   throw new InputProblem(`${poNo} is ${now!.status}, so it can't be ${to === "submitted" ? "submitted" : to}. ${now!.status === to ? "It is already in that state; nothing to do." : `Only ${from.join(" or ")} orders can be ${to}.`}`);
 }
 
-/** Draft -> submitted. Above the company's approval limit only an admin may do it. */
-export async function submitPo(tx: Tx, orgId: string, role: "admin" | "member", limit: number, poNo: string): Promise<Po> {
+/**
+ * Draft -> submitted. Only a company admin (the owner) may do it, whatever the amount: "the final order is mine". The tool refuses a
+ * member before anything else; this check is the second lock, so a new caller of this function can't forget it.
+ */
+export async function submitPo(tx: Tx, orgId: string, role: "admin" | "member", poNo: string): Promise<Po> {
+  if (role !== "admin") throw new InputProblem(`Only a company admin can submit a purchase order. ${poNo} was not changed. Ask an admin to submit ${poNo}.`);
   const before = await getPo(tx, orgId, poNo);
-  if (before.status === "draft") {
-    if (before.lines.length === 0) throw new InputProblem(`${poNo} has no lines.`);
-    if (limit > 0 && before.total > limit && role !== "admin") {
-      // No amounts here: a member must not learn what an order costs from an error message.
-      throw new InputProblem(`${poNo} is above your company's approval limit. Only a company admin can submit it. Ask an admin to submit ${poNo}.`);
-    }
-  }
+  if (before.status === "draft" && before.lines.length === 0) throw new InputProblem(`${poNo} has no lines.`);
   await moveStatus(tx, orgId, poNo, ["draft"], "submitted", "submitted_at = now()");
   return getPo(tx, orgId, poNo);
 }
