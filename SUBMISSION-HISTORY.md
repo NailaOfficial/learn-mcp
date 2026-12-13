@@ -38,13 +38,13 @@ All tags are on GitHub. Where a step has more than one tag, read the latest one 
 | 01 | `step-01-done-v2` | 11 | `step-11-done` |
 | 02 | `step-02-done-v2` | 12 | `step-12-done-v2` |
 | 03 | `step-03-done-v3` | 13 | `step-13-done` |
-| 04 | `step-04-done-v3` | 14 | `step-14-done` |
-| 05 | `step-05-done-v2` | 15 | `step-15-done` |
+| 04 | `step-04-done-v4` | 14 | `step-14-done` |
+| 05 | `step-05-done-v2` | 15 | `step-15-done-v2` |
 | 06 | `step-06-done-v2` | 16 | `step-16-done` |
 | 07 | `step-07-done-v2` | 17 | `step-17-done` |
-| 08 | `step-08-done-v2` | 18 | `step-18-done` |
+| 08 | `step-08-done-v3` | 18 | `step-18-done-v2` |
 | 09 | `step-09-done-v2` | 19 | `step-19-done` |
-| 10 | `step-10-done-v2` | 20 | `step-20-done` |
+| 10 | `step-10-done-v3` | 20 | `step-20-done` |
 
 Step 21 (the capstone) is the last folder, `step-21-capstone-mcp-app`. Its tag is `step-21-done` and is added when the step is finished.
 
