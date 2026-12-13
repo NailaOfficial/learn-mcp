@@ -54,7 +54,7 @@ The [MCP client support matrix](https://modelcontextprotocol.io/extensions/clien
 
 ## Defence video (milestone step)
 
-Step 15 is a milestone: record the project defence yourself (up to five minutes, in your own words) and add the link here.
+**Project defence video:** https://youtu.be/Fm4JaHDUMQQ
 
 ## Reflection
 

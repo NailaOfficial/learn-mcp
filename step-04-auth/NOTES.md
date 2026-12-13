@@ -4,7 +4,7 @@
 
 > Status (2026-11-28): deployed (D1 created and migrated, secret set, discovery live). Tested in claude.ai and ChatGPT (sign-in, company, consent, own notes, admin tool; both used CIMD). Tagged `step-04-done`. The project defence video will be recorded later (planned around 10 to 12 Dec 2026) and its link added here.
 
-**Project defence video:** not recorded yet; the link goes here.
+**Project defence video:** https://youtu.be/y3Z1zhbcmv8
 
 ## What changed from step 03
 

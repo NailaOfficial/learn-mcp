@@ -51,3 +51,5 @@ Questions to think about: why the threshold and what happens when it is too low 
 - **What I learned:** Is step mein samajh aaya ke policy ka jawab sirf andazay se nahi dena chahiye; relevant document aur line ka hawala bhi hona chahiye. Maine discount aur annual leave jaise sawal poochh kar dekha, aur jahan policy mein jawab nahi tha wahan saaf inkaar bhi check kiya.
 - **What was hard and how I got past it:** ChatGPT mein Enterprise ka test karte waqt Primary account use ho gaya tha. Company aur tier check kiya, phir sawal mein "Use the Enterprise connected account" saaf likh kar sahi account se dobara test kiya.
 - **What I will learn next on my own:** Main semantic search khud parhna chahti hoon, taake samajh sakoon ke sawal ke lafz document se alag hon tab bhi relevant policy ka hissa kaise milta hai.
+
+**Project defence video:** https://youtu.be/daj5hcxv-QQ

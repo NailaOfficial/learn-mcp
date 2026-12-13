@@ -48,3 +48,5 @@ Be ready to explain: one tool end to end (`update_company_playbook`: role check,
 - **What I learned:** Step 10 se pehle mujhe tool aur skill ka farq clear nahi tha. Claude ki explanation aur monthly sales review ka test dekh kar samajh aaya ke tool sales ka data nikalta hai, jabke skill batati hai ke kin tools ko kis tarteeb se use karke review likhna hai.
 - **What was hard and how I got past it:** ChatGPT mein skill nazar nahi aa rahi thi, is liye pehle samajh nahi aaya ke test kaise hoga. Claude ke saath check kiya to pata chala ke ChatGPT skill read nahi kar pa raha tha; phir `get_company_playbook` tool se playbook parh kar review banwaya aur ye limitation NOTES mein likh di.
 - **What I will learn next on my own:** Main prompt injection ke bare mein aur seekhna chahti hoon ke admin ki playbook mein galat hidayaat hon to model ko unse kaise bachaya jaye; is ke liye MCP ki security docs khud parhungi.
+
+**Project defence video:** https://youtu.be/FmHeuB3L8m0

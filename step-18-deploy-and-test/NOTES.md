@@ -40,3 +40,5 @@ It runs part 1 (the model chooses a tool, nothing runs) against the tool snapsho
 2. ChatGPT mein widget timeout hua to uska banaya hua chart dekh kar widget ko pass nahi maana. Dono clients ke results alag note kiye, taake jo chala aur jo nahi chala woh saaf rahe.
 
 3. Main staging aur rollback ke bare mein khud parhna chahti hoon, khaas taur par yeh ke purana code wapas lane par database ki nayi migration ke saath kya masla aa sakta hai.
+
+**Project defence video:** https://youtu.be/jKMZLoLP2Nc

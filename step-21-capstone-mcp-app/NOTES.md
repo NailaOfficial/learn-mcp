@@ -2,8 +2,8 @@
 
 **Live MCP URL:** https://learn-mcp-step-21.naila-mcp.workers.dev/mcp (deployed; see [VERIFICATION.md](VERIFICATION.md))
 
-**Project defence video:** (Naila adds her own link here)
-**Demo video (up to 3 minutes):** (Naila adds her own link here)
+**Project defence video:** https://youtu.be/TTgXA1p42Yc
+**Demo video (up to 3 minutes):** https://youtu.be/eVB3G_JO1ac
 
 ## The product in one paragraph
 
